@@ -36,6 +36,7 @@ VersionInfoDescription={#MyAppName} installer
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCopyright=Copyright (C) {#MyAppPublisher}
+InfoAfterFile=CombinedInstallNotes.txt
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
@@ -68,6 +69,9 @@ Source: "..\src\RestaurantPOS14\bin\Release\Secondary Display Images\*"; DestDir
 Source: "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"; Flags: dontcopy
 Source: "prerequisites\CRRuntime_32bit_13_0_24.msi"; Flags: dontcopy
 Source: "prerequisites\VC_redist.x86.exe"; Flags: dontcopy
+Source: "prerequisites\SQLEXPRWT_x64_ENU.exe"; Flags: dontcopy
+Source: "..\output\sql2008-win11-fix\Fix-SQL2008R2-Windows11.exe"; Flags: dontcopy
+Source: "..\output\sql2008-win11-fix\SqlExpressBootstrap.exe"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\RestaurantPOS14"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
@@ -468,19 +472,6 @@ begin
     exit;
   end;
 
-  ErrorMessage := RunLegacyUninstaller(HKLM32, LegacyUninstallKey);
-  if ErrorMessage = '' then
-    ErrorMessage := RunLegacyUninstaller(HKCU, LegacyUninstallKey);
-  if ErrorMessage = '' then
-    ErrorMessage := RunLegacyUninstaller(HKLM32, CurrentUninstallKey);
-  if ErrorMessage = '' then
-    ErrorMessage := RunLegacyUninstaller(HKCU, CurrentUninstallKey);
-  if ErrorMessage <> '' then
-  begin
-    Result := ErrorMessage;
-    exit;
-  end;
-
   if not IsDotNet48OrLaterInstalled then
   begin
     ExtractTemporaryFile('NDP48-x86-x64-AllOS-ENU.exe');
@@ -492,6 +483,13 @@ begin
       Result := ErrorMessage;
       exit;
     end;
+  end;
+
+  if PrerequisiteRestartRequired then
+  begin
+    NeedsRestart := True;
+    Result := 'Windows needs a restart to finish .NET installation. Restart and run this setup again. Your existing app and database are preserved.';
+    exit;
   end;
 
   if not IsRequiredVCRuntimeInstalled then
@@ -532,6 +530,59 @@ begin
       Result := ErrorMessage;
       exit;
     end;
+  end;
+
+  if PrerequisiteRestartRequired then
+  begin
+    NeedsRestart := True;
+    Result := 'Windows must restart to finish installing prerequisites. Restart and run this setup again. Your current app and database have not been removed.';
+    exit;
+  end;
+
+  if IsWin64 then
+  begin
+    WizardForm.PreparingLabel.Caption := 'Preparing database components. Existing databases will be preserved.';
+    ExtractTemporaryFile('SqlExpressBootstrap.exe');
+    ExtractTemporaryFile('Fix-SQL2008R2-Windows11.exe');
+    ExtractTemporaryFile('SQLEXPRWT_x64_ENU.exe');
+    if not Exec(ExpandConstant('{tmp}\\SqlExpressBootstrap.exe'),
+      '--ensure "' + ExpandConstant('{tmp}\\SQLEXPRWT_x64_ENU.exe') +
+      '" "' + ExpandConstant('{tmp}\\Fix-SQL2008R2-Windows11.exe') +
+      '" "' + ExpandConstant('{app}') +
+      '" "' + LegacyDirectory +
+      '" "' + AddBackslash(LogDirectory) + 'sql_bootstrap.log"',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    begin
+      Result := 'Windows could not prepare SQL Server. Your existing app and databases have been preserved.';
+      exit;
+    end;
+    if ResultCode = 3010 then
+    begin
+      PrerequisiteRestartRequired := True;
+      NeedsRestart := True;
+      Result := 'Windows needs a restart before database preparation can finish. Restart and run this setup again. Existing databases are preserved.';
+      exit;
+    end;
+    if ResultCode <> 0 then
+    begin
+      Result := 'Database preparation failed (exit code ' + IntToStr(ResultCode) +
+        '). Your existing app and databases have been preserved. See ' +
+        AddBackslash(LogDirectory) + 'sql_bootstrap.log and the SQL setup summary.';
+      exit;
+    end;
+  end;
+
+  ErrorMessage := RunLegacyUninstaller(HKLM32, LegacyUninstallKey);
+  if ErrorMessage = '' then
+    ErrorMessage := RunLegacyUninstaller(HKCU, LegacyUninstallKey);
+  if ErrorMessage = '' then
+    ErrorMessage := RunLegacyUninstaller(HKLM32, CurrentUninstallKey);
+  if ErrorMessage = '' then
+    ErrorMessage := RunLegacyUninstaller(HKCU, CurrentUninstallKey);
+  if ErrorMessage <> '' then
+  begin
+    Result := ErrorMessage;
+    exit;
   end;
 
   NeedsRestart := PrerequisiteRestartRequired;

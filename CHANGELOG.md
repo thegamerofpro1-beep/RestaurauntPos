@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-24 — Combined new-PC setup (14.1.5.14)
+
+- Bundled the user's Microsoft-signed SQL Server 2008 R2 Express x64 with management tools, the verified PowerShell compatibility repair, and the existing app/runtime prerequisites in one setup.
+- Fresh-deployment-only SQL bootstrap guards preserve any existing engine, service, standard SQL data directory or POS connection configuration, including other SQL versions and remote deployments. No existing SQL instance is upgraded, repaired, removed, stopped or reconfigured.
+- A clean PC gets a new SQLEXPRESS engine and management tools using Windows authentication for the installing account. No SQL password or database backup is embedded. Setup never restores/deletes/rewrites a customer database; the operator selects their freshest backup through Database Setup.
+- The compatibility repair now registers both legacy registry views and verifies genuine x64 and x86 PowerShell 2.0/CLR 2 runspaces, retaining execution policies. Silent mode returns a restart code when Windows needs to finish .NET 3.5 preparation.
+- Moved prerequisite completion before removal of the previous POS app, so prerequisite failures/restarts leave the old app in place. Kept schema version 6 and all application business behavior from 14.1.5.13.
+
 ## 2026-10-24 — Optional legacy SQL prerequisite repair
 
 - Added a standalone x64 SQL Server 2008 R2 PowerShell dependency repair for recent Windows 11, using Microsoft's official temporary compatibility archive with pinned integrity checks. Existing execution policies and modern PowerShell registrations are preserved.

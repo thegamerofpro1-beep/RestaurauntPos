@@ -1,0 +1,11 @@
+Restaurant POS setup
+
+The package includes the POS application, SQL Server 2008 R2 Express with management tools, the required PowerShell compatibility repair, .NET 4.8, the x86 Visual C++ runtime, Crystal Reports runtime and barcode font.
+
+Existing SQL installations, database files and POS connection settings are preserved. SQL is installed automatically only for a new local deployment. The installer never restores a backup, replaces a database, deletes records or recalculates historical bills.
+
+On a new PC, the new local SQL instance is .\SQLEXPRESS and uses Windows authentication. After installation, use Database Setup to select the customer's latest backup or create a new database. Keep their original image folders as well as the backup. Do not restore an older test backup over newer sales.
+
+Windows may need internet access to enable its .NET 3.5 component, and a restart may be required. If setup asks you to restart, restart Windows and run this same setup again.
+
+The bundled compatibility repair addresses the removed PowerShell dependency. Microsoft does not support SQL Server 2008 R2 on Windows 11, so the package does not guarantee every hardware/Windows configuration. Check the receipt printer and cash drawer on the customer's PC.

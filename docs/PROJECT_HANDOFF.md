@@ -3,7 +3,7 @@
 - Last updated: 24 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.13`
+- Application file version: `14.1.5.14`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -149,8 +149,10 @@ Receipt `.rpt` resources are binary. Use the existing Crystal updater/verificati
 
 ### SQL Server 2008 R2 on recent Windows 11
 
-- The user supplies `SQLEXPRWT_x64_ENU.exe` 10.50.1600.1 from E:. Recent Windows 11 removed PowerShell 2.0. `installer/legacy-sql` builds a separate opt-in prerequisite repair using Microsoft's pinned official temporary mitigation archive, with execution policies preserved and a real CLR 2/PowerShell 2 runspace verification.
-- See `installer/legacy-sql/README.md` for sources, build/use instructions and tested behavior. The fix was applied and verified on development Windows 11 build 26200 without touching the running SQL instance or database. The original SQL installer remains unchanged. Do not silently install legacy PowerShell on every POS workstation or claim SQL Server 2008 R2 is supported on Windows 11.
+- The user supplies `SQLEXPRWT_x64_ENU.exe` 10.50.1600.1 (the removable drive moved from E: to F:). Recent Windows 11 removed PowerShell 2.0. `installer/legacy-sql` builds a prerequisite repair using Microsoft's pinned official temporary mitigation archive, with execution policies preserved and real x64/x86 CLR 2/PowerShell 2 runspace verification.
+- See `installer/legacy-sql/README.md` and `installer/README.md` for sources, instructions and tested behavior. The fix was applied and verified on development Windows 11 build 26200 without touching the running SQL instance or database. The original SQL installer remains unchanged. SQL Server 2008 R2 is not supported on Windows 11.
+- The user's later explicit request authorizes bundling SQL and the repair in the main 14.1.5.14 setup for a clean PC. `SqlExpressBootstrap` must preserve any existing registered SQL engine, service, standard data directory or POS connection configuration. Only a fresh deployment gets `SQLEXPRESS` plus management tools and the compatibility repair. It uses Windows authentication, no embedded SQL password, and no restore/upgrade/repair/uninstall/DML command. The fresh-server validation query reads only its `master` server version. Existing/remote deployments skip these actions entirely.
+- Prepare all prerequisites before removing the previous POS app; stop on failure/restart. Never restore a stale bundled backup automatically. New-PC database restore requires selecting the customer's freshest backup in Database Setup. The combined installer must not reconfigure existing credentials/services/network protocols or create/overwrite customer databases.
 
 ### Image and customer-data safety in 14.1.5.11-14.1.5.13
 
@@ -176,10 +178,11 @@ The generated setup is deliberately ignored by Git and is written under `output\
 - Microsoft Visual C++ 2015-2022 Redistributable x86, validated at 14.44.35211.0.
 - SAP Crystal Reports runtime for .NET Framework x86, validated at 13.0.24.2970.
 - IDAutomationHC39M barcode font.
+- SQL Server 2008 R2 Express x64 with management tools and the PowerShell/.NET 3.5 compatibility preparation, only when the deployment guards identify a clean local PC.
 
 The installer migrates the original `%ProgramFiles(x86)%\Hi Tech Computers\Rest Touch\RestaurantPOS14` installation to `%ProgramFiles(x86)%\Hitech Computers\RestaurantPOS14`. It preserves licence/configuration files, menu images, PDF exports and secondary-display images before removing the former installation. A stable Inno Setup AppId supports future in-place upgrades.
 
-Do not commit the large prerequisite installers or generated setup executable. On a new build PC, obtain/verify the prerequisites through the installer build workflow. SQL Server, Microsoft Office and printer/payment-terminal drivers remain external dependencies.
+Do not commit the large prerequisite installers or generated setup executable. On a new build PC, obtain/verify the prerequisites through the installer build workflow. The supplied SQL package is now bundled for clean PCs; Microsoft Office and printer/payment-terminal drivers remain external dependencies. Windows may download .NET 3.5 through servicing and request a restart.
 
 ## Build and validation
 

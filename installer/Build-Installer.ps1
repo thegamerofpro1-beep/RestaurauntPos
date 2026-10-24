@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [switch]$SkipAppBuild
+    [switch]$SkipAppBuild,
+    [string]$SqlInstallerPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -9,6 +10,7 @@ $solutionPath = Join-Path $repoRoot 'src\RestaurantPOS14\RestaurantPOS14.sln'
 $releaseExe = Join-Path $repoRoot 'src\RestaurantPOS14\bin\Release\RestaurantPOS14.exe'
 $setupScript = Join-Path $PSScriptRoot 'RestaurantPOS14.iss'
 $prerequisiteDirectory = Join-Path $PSScriptRoot 'prerequisites'
+$sqlInstaller = Join-Path $prerequisiteDirectory 'SQLEXPRWT_x64_ENU.exe'
 
 $msbuildCandidates = @(
     'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe',
@@ -77,6 +79,15 @@ Assert-FileHash -Path (Join-Path $prerequisiteDirectory 'VC_redist.x86.exe') `
     -ExpectedSha256 '0C09F2611660441084CE0DF425C51C11E147E6447963C3690F97E0B25C55ED64'
 Assert-FileHash -Path (Join-Path $prerequisiteDirectory 'NDP48-x86-x64-AllOS-ENU.exe') `
     -ExpectedSha256 '0A3A390C47E639D0F7FC65B21195FEE6B7F65B066F80F70C60FAB191D14B7E40'
+
+if ($SqlInstallerPath) {
+    Assert-FileHash -Path $SqlInstallerPath -ExpectedSha256 'C2210394515A96DBA37B88EA3B1E87659AA5984026AB97D0EAA63E7AE42F6F1B'
+    Copy-Item -LiteralPath $SqlInstallerPath -Destination $sqlInstaller -Force
+}
+Assert-FileHash -Path $sqlInstaller -ExpectedSha256 'C2210394515A96DBA37B88EA3B1E87659AA5984026AB97D0EAA63E7AE42F6F1B'
+if ((Get-AuthenticodeSignature -LiteralPath $sqlInstaller).Status -ne 'Valid') { throw 'The original Microsoft SQL installer signature did not validate.' }
+& (Join-Path $PSScriptRoot 'legacy-sql\Build-LegacySqlFix.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'Legacy SQL prerequisite tools failed to build.' }
 
 & $innoCompiler $setupScript
 if ($LASTEXITCODE -ne 0) {

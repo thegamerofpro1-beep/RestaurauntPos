@@ -24,40 +24,54 @@ internal static class FixSql2008PowerShell
         "Microsoft.PowerShell.ConsoleHost", "Microsoft.PowerShell.Security",
         "Microsoft.WSMan.Management", "Microsoft.WSMan.Runtime", "pspluginwkr" };
     private static string logPath;
+    private static bool quiet;
+    private sealed class RestartRequiredException : Exception
+    {
+        internal RestartRequiredException(string message) : base(message) { }
+    }
 
     [STAThread]
     private static int Main(string[] args)
     {
         try
         {
+            quiet = args.Length == 1 && args[0] == "--apply-quiet";
             if (args.Length == 1 && args[0] == "--check") { Check(); return 0; }
             if (args.Length == 1 && args[0] == "--verify-runtime")
             {
                 string temporary = Path.Combine(Path.GetTempPath(), "Hitech-Ps2Probe-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(temporary);
                 try { RunProbe(temporary); }
-                finally { File.Delete(Path.Combine(temporary, "LegacyPowerShellProbe.exe")); Directory.Delete(temporary); }
+                finally { File.Delete(Path.Combine(temporary, "LegacyPowerShellProbe.exe")); File.Delete(Path.Combine(temporary, "LegacyPowerShellProbeX86.exe")); Directory.Delete(temporary); }
                 return 0;
             }
             if (args.Length == 1 && args[0] == "--self-test") { VerifyPayload(); Console.WriteLine("PASS|OfficialPayloadHash|SafeArchivePaths|NoScriptsExecuted"); return 0; }
-            if (args.Length > 1 || (args.Length == 1 && args[0] != "--apply")) throw new ArgumentException("Supported options: --check, --self-test, --verify-runtime, --apply.");
+            if (args.Length > 1 || (args.Length == 1 && args[0] != "--apply" && !quiet)) throw new ArgumentException("Supported options: --check, --self-test, --verify-runtime, --apply, --apply-quiet.");
             if (!Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess) throw new InvalidOperationException("Use this helper on x64 Windows for the x64 SQL Server installer.");
             if (!IsAdmin())
             {
+                if (quiet) throw new UnauthorizedAccessException("The unattended dependency repair must be started by an elevated installer.");
                 var info = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--apply") {
                     UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
                 using (var elevated = Process.Start(info)) { elevated.WaitForExit(); return elevated.ExitCode; }
             }
             Apply();
-            MessageBox.Show("The SQL Server 2008 R2 PowerShell dependency repair is complete.\n\nRetry your original SQLEXPRWT_x64_ENU.exe on the new PC. No SQL instance or database was changed.\n\nThis is a temporary workaround. SQL Server 2008 R2 is not supported on Windows 11.\n\nLog: " + logPath,
+            if (!quiet) MessageBox.Show("The SQL Server 2008 R2 PowerShell dependency repair is complete.\n\nRetry your original SQLEXPRWT_x64_ENU.exe on the new PC. No SQL instance or database was changed.\n\nThis is a temporary workaround. SQL Server 2008 R2 is not supported on Windows 11.\n\nLog: " + logPath,
                 "SQL Server legacy dependency repair", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
+        }
+        catch (RestartRequiredException ex)
+        {
+            Log(ex.Message);
+            Console.Error.WriteLine(ex.Message);
+            if (!quiet) MessageBox.Show(ex.Message, "Restart needed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return 3010;
         }
         catch (Exception ex)
         {
             Log("FAILED: " + ex);
             Console.Error.WriteLine(ex.Message);
-            if (!(args.Length == 1 && (args[0] == "--check" || args[0] == "--self-test" || args[0] == "--verify-runtime")))
+            if (!quiet && !(args.Length == 1 && (args[0] == "--check" || args[0] == "--self-test" || args[0] == "--verify-runtime")))
                 MessageBox.Show(ex.Message + "\n\nLog: " + (logPath ?? "No system changes made."), "SQL dependency repair", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
@@ -149,7 +163,7 @@ internal static class FixSql2008PowerShell
             {
                 var output = process.StandardOutput.ReadToEndAsync(); var errors = process.StandardError.ReadToEndAsync();
                 process.WaitForExit(); Log(output.Result); Log(errors.Result);
-                if (process.ExitCode == 3010) throw new InvalidOperationException("Windows enabled .NET 3.5 and needs a restart. Restart Windows, then run this repair again.");
+                if (process.ExitCode == 3010) throw new RestartRequiredException("Windows enabled .NET 3.5 and needs a restart. Restart Windows, then run setup again.");
                 if (process.ExitCode != 0 || !Net35Installed()) throw new InvalidOperationException("Windows could not enable .NET 3.5. Check Windows Update or provide matching Windows installation media. See the repair log.");
             }
         }
@@ -179,53 +193,65 @@ internal static class FixSql2008PowerShell
 
     private static void RegisterEngine()
     {
-        string basePath = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0");
-        using (var previous = Registry.LocalMachine.OpenSubKey(Engine))
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        using (var hive = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+        using (var previous = hive.OpenSubKey(Engine))
         {
             Version version;
             if (previous != null && Version.TryParse(Convert.ToString(previous.GetValue("PowerShellVersion")), out version) && version > new Version(2, 0))
                 throw new InvalidOperationException("A newer legacy-engine registration exists; refusing to replace it.");
         }
-        using (var root = Registry.LocalMachine.CreateSubKey(LegacyRoot)) root.SetValue("Install", 1, RegistryValueKind.DWord);
-        using (var engine = Registry.LocalMachine.CreateSubKey(Engine))
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        using (var hive = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
         {
-            Version existing;
-            if (Version.TryParse(Convert.ToString(engine.GetValue("PowerShellVersion")), out existing) && existing > new Version(2, 0))
-                throw new InvalidOperationException("A newer legacy-engine registration exists; refusing to replace it.");
-            engine.SetValue("ApplicationBase", basePath);
-            engine.SetValue("ConsoleHostAssemblyName", "Microsoft.PowerShell.ConsoleHost, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, ProcessorArchitecture=msil");
-            engine.SetValue("ConsoleHostModuleName", Path.Combine(basePath, "Microsoft.PowerShell.ConsoleHost.dll"));
-            engine.SetValue("PowerShellVersion", "2.0");
-            engine.SetValue("PSCompatibleVersion", "1.0, 2.0");
-            engine.SetValue("RuntimeVersion", "v2.0.50727");
+            string system = view == RegistryView.Registry64 ? Environment.SystemDirectory : Environment.GetFolderPath(Environment.SpecialFolder.SystemX86);
+            string basePath = Path.Combine(system, "WindowsPowerShell", "v1.0");
+            using (var root = hive.CreateSubKey(LegacyRoot)) root.SetValue("Install", 1, RegistryValueKind.DWord);
+            using (var engine = hive.CreateSubKey(Engine))
+            {
+                engine.SetValue("ApplicationBase", basePath);
+                engine.SetValue("ConsoleHostAssemblyName", "Microsoft.PowerShell.ConsoleHost, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, ProcessorArchitecture=msil");
+                engine.SetValue("ConsoleHostModuleName", Path.Combine(basePath, "Microsoft.PowerShell.ConsoleHost.dll"));
+                engine.SetValue("PowerShellVersion", "2.0");
+                engine.SetValue("PSCompatibleVersion", "1.0, 2.0");
+                engine.SetValue("RuntimeVersion", "v2.0.50727");
+            }
         }
-        // Intentionally do not import Microsoft's .reg files: they set Bypass/Unrestricted execution policy.
-        // Modern PowerShell 3/5.1/7 registrations and all SQL Server keys remain untouched.
+        // No execution-policy, modern PowerShell or SQL Server key is written.
     }
 
     private static void RunProbe(string folder)
     {
-        string path = Path.Combine(folder, "LegacyPowerShellProbe.exe");
-        using (var input = Assembly.GetExecutingAssembly().GetManifestResourceStream("LegacyPowerShellProbe"))
-        using (var output = File.Create(path)) { input.CopyTo(output); }
-        var info = new ProcessStartInfo(path) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        using (var process = Process.Start(info))
+        foreach (string name in new[] { "LegacyPowerShellProbe", "LegacyPowerShellProbeX86" })
         {
-            var output = process.StandardOutput.ReadToEndAsync(); var errors = process.StandardError.ReadToEndAsync();
-            process.WaitForExit(); Console.Write(output.Result); Log(output.Result); Log(errors.Result);
-            if (process.ExitCode != 0) throw new InvalidOperationException("The genuine PowerShell 2.0/CLR 2 runtime check failed. " + errors.Result);
+            string path = Path.Combine(folder, name + ".exe");
+            using (var input = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+            using (var output = File.Create(path)) { input.CopyTo(output); }
+            var info = new ProcessStartInfo(path) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            using (var process = Process.Start(info))
+            {
+                var output = process.StandardOutput.ReadToEndAsync(); var errors = process.StandardError.ReadToEndAsync();
+                process.WaitForExit(); Console.WriteLine("Probe=" + name); Console.Write(output.Result); Log(output.Result); Log(errors.Result);
+                if (process.ExitCode != 0) throw new InvalidOperationException("The genuine PowerShell 2.0/CLR 2 runtime check failed: " + name + ". " + errors.Result);
+            }
         }
     }
 
     private static void BackupRegistry(string folder)
     {
-        using (var key = Registry.LocalMachine.OpenSubKey(LegacyRoot))
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
-            if (key == null) { File.WriteAllText(Path.Combine(folder, "legacy-key-was-absent.txt"), LegacyRoot); return; }
+            using (var hive = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+            using (var key = hive.OpenSubKey(LegacyRoot))
+            {
+                if (key == null) { File.WriteAllText(Path.Combine(folder, "legacy-key-was-absent-" + view + ".txt"), LegacyRoot); continue; }
+            }
+            string target = Path.Combine(folder, "PowerShell1-before-" + view + ".reg");
+            string parameters = @"export HKLM\SOFTWARE\Microsoft\PowerShell\1 " + (char)34 + target + (char)34 + " /y /reg:" + (view == RegistryView.Registry64 ? "64" : "32");
+            var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "reg.exe"), parameters) {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            using (var process = Process.Start(info)) { process.WaitForExit(); if (process.ExitCode != 0) throw new IOException("Could not back up the legacy PowerShell registration: " + view); }
         }
-        var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "reg.exe"), "export HKLM\\SOFTWARE\\Microsoft\\PowerShell\\1 \"" + Path.Combine(folder, "PowerShell1-before.reg") + "\" /y") {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        using (var process = Process.Start(info)) { process.WaitForExit(); if (process.ExitCode != 0) throw new IOException("Could not back up the existing legacy PowerShell registration."); }
     }
 
     private static void Log(string message)

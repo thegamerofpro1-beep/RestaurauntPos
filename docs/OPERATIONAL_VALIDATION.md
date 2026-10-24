@@ -1,5 +1,17 @@
 # Operational validation
 
+## 24 October 2026 - combined new-PC setup 14.1.5.14
+
+- Release x86 rebuilt with zero reported errors/warnings. The application changes in this release are version metadata only; the resource fixes and schema version 6 from 14.1.5.13 remain in place.
+- The combined installer includes the exact original Microsoft-signed SQL Server 2008 R2 Express 10.50.1600.1 installer (259,545,952 bytes, SHA-256 `C2210394515A96DBA37B88EA3B1E87659AA5984026AB97D0EAA63E7AE42F6F1B`), the compatibility helper and all previously bundled workstation prerequisites. The original SQL file was not altered.
+- The quiet compatibility repair passed on Windows 11 Pro build 26200. Real x64 and x86 CLR 2 runspaces both reported PowerShell 2.0 / CLR 2.0.50727.9188. Execution policies were unchanged, and the existing SQL service remained running.
+- The bootstrap passed all 32 combinations of its preservation decision inputs. On this actual workstation, `--ensure` with deliberately nonexistent SQL/repair payload paths returned `PRESERVE_EXISTING` and exit 0 before invoking either executable or opening a connection. Existing engine/services and POS settings were detected. The new-install command uses Windows authentication, with no embedded SQL password or upgrade/repair/uninstall/restore action.
+- Source inspection confirms prerequisite preparation, restart boundaries and SQL preparation precede legacy POS removal. A required restart or prerequisite failure stops setup while preserving the old application. Restart requires rerunning this same setup; no automatic resume is claimed.
+- The completed Release application passed the read-only customer-fixture snapshot verification: all SHA-256 row signatures matched across 108 tables / 1,802,515 rows. No customer record, database script or migration changed in this release. The installed live application and customer database were not upgraded by the test.
+- Inno Setup compiled the final combined installer successfully: 498,475,894 bytes, SHA-256 `025C71F2D35BF0F9C6FDA6769FE396CFF0319252F465F3BF583945265E6BF9E4`. The generated checksum sidecar matches.
+
+The fresh SQL installation branch has not been executed on a clean Windows 11 PC; this workstation already contains a customer SQL instance and correctly takes the preservation branch. SQL Server 2008 R2 remains unsupported on Windows 11 despite the PowerShell prerequisite mitigation. Enabling .NET 3.5 may require Windows Update or matching installation media. Backup restoration is deliberately manual: choose the customer's latest backup and retain external image folders. Physical receipt-printer/cash-drawer checks remain necessary on the target PC.
+
 ## 24 October 2026 - full resource audit release 14.1.5.13
 
 - `Audit-ResourceOwnership.ps1` scanned 611 application VB files: 78 scoped report allocations and 83 explicitly owned/scoped runtime font sites, with zero flagged ownership patterns. Designer-generated shared resources and normal framework-owned control components are distinguished from repeated runtime allocations.

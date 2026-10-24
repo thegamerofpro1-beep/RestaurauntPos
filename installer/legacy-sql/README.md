@@ -11,7 +11,15 @@ Microsoft removed PowerShell 2.0 from recent Windows 11 releases and published `
 3. If the tool requests a restart, restart and rerun it.
 4. On successful repair, run the original `SQLEXPRWT_x64_ENU.exe` and complete the SQL installation normally.
 
-The tool does not start SQL setup, uninstall/upgrade any SQL instance, stop SQL services, open a database connection or restore/delete/update customer records. A PC already running a customer SQL instance should retain that instance. This prerequisite repair is separate from the POS installer and is not silently applied to every till.
+The repair tool itself does not start SQL setup, uninstall/upgrade any SQL instance, stop SQL services, open a database connection or restore/delete/update customer records. A PC already running a customer SQL instance should retain that instance.
+
+## Combined POS setup (14.1.5.14)
+
+At the user's explicit request, the combined POS installer now embeds this repair and the original signed SQL installer. `SqlExpressBootstrap.exe` checks both registry views, SQL services (including stopped services), standard SQL data directories and existing POS connection/settings markers. Finding any of these returns `PRESERVE_EXISTING` before running either payload or opening any database connection. This also preserves configured remote-server deployments.
+
+Only a fresh x64 deployment runs the repair with `--apply-quiet`, followed by the original SQL installer for a new local `SQLEXPRESS` engine and management tools. It uses Windows authentication and the installing Windows account as SQL administrator; it embeds no SQL password. TCP and named pipes are disabled for this local deployment. There is no upgrade, repair, uninstall or backup-restore action. A successful fresh installation is checked through a read-only server-version query against `master`.
+
+Exit code 3010 stops preparation for a restart before the old POS is removed. Restart and rerun the same setup. Customer backup selection/restoration remains an explicit step in the application's Database Setup. Always use the latest customer backup, not an older development fixture.
 
 Logs, the original legacy-registration backup and the verified payload are retained under `%ProgramData%\Hitech Computers\Sql2008R2Compat\<timestamp>`.
 
@@ -24,11 +32,11 @@ Logs, the original legacy-registration backup and the verified payload are retai
 .\output\sql2008-win11-fix\Fix-SQL2008R2-Windows11.exe --verify-runtime
 ```
 
-The build PC needs .NET 3.5's CLR 2 compiler and the .NET 4.x compiler. The output is a self-contained x64 helper containing the Microsoft archive and a tiny CLR 2 probe. The probe creates a real PowerShell runspace and evaluates only `$PSVersionTable.PSVersion.ToString()`; success requires PowerShell 2.0 on CLR 2, rather than trusting registry values alone.
+The build PC needs .NET 3.5's CLR 2 compilers and the .NET 4.x compiler. The output is a self-contained x64 helper containing the Microsoft archive and two tiny CLR 2 probes, one x64 and one x86. Each probe creates a real PowerShell runspace and evaluates only `$PSVersionTable.PSVersion.ToString()`; success requires PowerShell 2.0 on CLR 2, rather than trusting registry values alone. Both legacy registry views are backed up and registered without changing execution policies.
 
-On Windows 11 Pro build 26200, the repair was applied with administrator elevation and verified: all nine legacy assemblies resolved, the engine registration became 2.0, and the real runspace reported `LegacyPowerShell=2.0`, `CLR=2.0.50727.9188`. Execution policy values before/after were identical. The existing SQLEXPRESS service stayed running. SQL setup itself was not run over the active customer instance, so no claim is made that every subsequent SQL setup rule or Windows 11 behavior is supported.
+On Windows 11 Pro build 26200, the repair was applied with administrator elevation in quiet mode and verified: all nine legacy assemblies resolved, both engine registrations became 2.0, and both real runspaces reported `LegacyPowerShell=2.0`, `CLR=2.0.50727.9188`. Execution policy values before/after were identical. The existing SQLEXPRESS service stayed running. The bootstrap's 32-case preservation decision matrix passed. An actual `--ensure` run on this workstation with deliberately nonexistent SQL/repair executable paths returned success with `PRESERVE_EXISTING`, confirming neither payload was invoked. SQL setup itself was not run over the active customer instance. A clean-PC SQL installation has not been performed, so no claim is made that every subsequent SQL setup rule or Windows 11 behavior is supported.
 
-The original SQL installer was verified as Microsoft-signed and left unchanged. A repair helper and its checksum were placed beside it on E: for transfer to the new PC. Current PowerShell 5.1/7 hosts can still report a fallback when invoked with `-Version 2`; the separate CLR 2 probe verifies the restored legacy hosting components used by old software.
+The original SQL installer was verified as Microsoft-signed and left unchanged. The reconnected drive is F: on this workstation; a repair helper and its checksum were placed beside the original installer there for transfer. The exact 259,545,952-byte SQL payload is pinned to SHA-256 `C2210394515A96DBA37B88EA3B1E87659AA5984026AB97D0EAA63E7AE42F6F1B`. Current PowerShell 5.1/7 hosts can still report a fallback when invoked with `-Version 2`; the separate CLR 2 probes verify the restored legacy hosting components used by old software.
 
 ## Official sources
 
