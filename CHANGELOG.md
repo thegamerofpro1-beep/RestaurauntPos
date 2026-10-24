@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-24 — Optional legacy SQL prerequisite repair
+
+- Added a standalone x64 SQL Server 2008 R2 PowerShell dependency repair for recent Windows 11, using Microsoft's official temporary compatibility archive with pinned integrity checks. Existing execution policies and modern PowerShell registrations are preserved.
+- The helper verifies actual PowerShell 2.0 execution under CLR 2, retains repair logs/registration backups, and never invokes SQL setup or a database command. Validated on Windows 11 build 26200; the running SQLEXPRESS instance stayed running. SQL Server 2008 R2 remains unsupported on Windows 11.
+- This opt-in deployment tool is separate from the POS package; application version 14.1.5.13 and schema version 6 remain unchanged.
+
 ## 2026-10-24 — Application-wide resource audit (14.1.5.13)
 
 - Modifier, topping, pizza, note, waiter, wallet and printer list refreshes dispose old control trees and owned fonts. Removed all remaining historical dynamic-button retention lists.

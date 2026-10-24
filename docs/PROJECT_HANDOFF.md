@@ -147,6 +147,11 @@ Receipt `.rpt` resources are binary. Use the existing Crystal updater/verificati
 
 ## Installer and upgrades
 
+### SQL Server 2008 R2 on recent Windows 11
+
+- The user supplies `SQLEXPRWT_x64_ENU.exe` 10.50.1600.1 from E:. Recent Windows 11 removed PowerShell 2.0. `installer/legacy-sql` builds a separate opt-in prerequisite repair using Microsoft's pinned official temporary mitigation archive, with execution policies preserved and a real CLR 2/PowerShell 2 runspace verification.
+- See `installer/legacy-sql/README.md` for sources, build/use instructions and tested behavior. The fix was applied and verified on development Windows 11 build 26200 without touching the running SQL instance or database. The original SQL installer remains unchanged. Do not silently install legacy PowerShell on every POS workstation or claim SQL Server 2008 R2 is supported on Windows 11.
+
 ### Image and customer-data safety in 14.1.5.11-14.1.5.13
 
 - `Customization/ImageResources.vb` owns application-created bitmaps/fonts and releases input streams before images enter controls. Use its detached file/blob loaders and owned picture/background/font setters for runtime resources. Pass `takeOwnership:=False` for shared background resources.
