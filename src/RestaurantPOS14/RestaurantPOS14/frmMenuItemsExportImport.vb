@@ -613,7 +613,7 @@ Namespace RestaurantPOS14
             Me.DataGridView1.DataSource = Nothing
             Me.DataGridView1.Visible = False
             Me.btnUpdate.Enabled = False
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
             Me.Getdata()
         End Sub
 
@@ -761,7 +761,7 @@ Namespace RestaurantPOS14
                         Call System.Data.SqlClient.SqlConnection.ClearAllPools()
                         Me.GenerateDishID()
                         Me.GenerateBarcode()
-                        Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+                        RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
                         RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                         RestaurantPOS14.ModClasses.con.Open()
                         RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("Insert Into Dish (DishName,DishNameArabic,Category,DIRate,TARate,HDRate,BackColor,MI_Status,Barcode,DishID,Photo,FColor) Values(@d1,@d2,@d3," & Microsoft.VisualBasic.CompilerServices.Conversions.ToString(Microsoft.VisualBasic.Conversion.Val(System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(dataGridViewRow.Cells(CInt((3))).Value))) & "," & Microsoft.VisualBasic.CompilerServices.Conversions.ToString(Microsoft.VisualBasic.Conversion.Val(System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(dataGridViewRow.Cells(CInt((4))).Value))) & "," & Microsoft.VisualBasic.CompilerServices.Conversions.ToString(Microsoft.VisualBasic.Conversion.Val(System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(dataGridViewRow.Cells(CInt((5))).Value))) & ",-10065303,'Active',@d4,@d5,@d6,'White')")
@@ -782,7 +782,7 @@ Namespace RestaurantPOS14
                             Call System.IO.Directory.CreateDirectory(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory())
                         End If
 
-                        Me.Picture.Image.Save(System.IO.Path.Combine(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory(), Me.ImagePath & ".jpg"))
+                        RestaurantPOS14.Customization.ImageResources.SaveJpeg(Me.Picture.Image, System.IO.Path.Combine(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory(), Me.ImagePath & ".jpg"))
                         RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                         RestaurantPOS14.ModClasses.cmd.ExecuteNonQuery()
                         RestaurantPOS14.ModClasses.con.Close()
@@ -893,7 +893,7 @@ Namespace RestaurantPOS14
             panel2.Size = size
             Me.Panel1.TabIndex = 2
             Me.Picture.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
             Dim picture As System.Windows.Forms.PictureBox = Me.Picture
             location = New System.Drawing.Point(868, 29)
             picture.Location = location

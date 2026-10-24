@@ -1,5 +1,7 @@
 # RestaurantPOS14 Phase 2 architecture
 
+Runtime image ownership is centralized in `Customization/ImageResources.vb` (14.1.5.11). File/blob decoders return detached bitmaps; controls release registered bitmaps/fonts on replacement or disposal. Dynamic menu/category/table panels dispose old controls through `ClearDynamicControls`. Shared designer/resource images remain shared. Image file updates use explicit JPEG encoding and same-directory temporary-file replacement.
+
 Phase 2 is additive and backward-compatible. Existing SQL consumers still compile against the static `ConnectionString.cs` field and Crystal Reports remains the default report engine, but those compatibility paths now resolve through the settings, printing, payment, report, and integration hosts.
 
 ## Configuration flow

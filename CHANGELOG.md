@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-24 — Image safety and menu resource cleanup (14.1.5.11)
+
+- File and database images are decoded into independent bitmaps while the input stream is open, releasing the original file immediately. Missing, corrupt, empty and oversized optional images fall back safely.
+- Menu-image updates encode JPEG explicitly, write a new file in the destination directory, and atomically replace the previous file. Failed writes preserve the original. Image updates use the configured menu directory and log the real failure.
+- Menu, category, table and search refreshes dispose removed controls, owned bitmaps and custom fonts. Removed the unused lists that retained every historical menu button. Shared resource placeholders are never disposed by individual buttons.
+- Restaurant logos, employee photos, menu imports and secondary-display slides use the same managed image lifetime. Temporary bitmap/stream allocations are disposed, and database JPEG writes store actual bytes rather than unused stream capacity.
+- Setup retains pre-upgrade assets/configuration under ProgramData UpgradeBackups and checks restoration failures. SQL business records are not rewritten or cleaned up by this release.
+- Kept schema version 6; changes require no new business-data migration. Customer-backup upgrade and repeated menu-handler regression coverage is in `build/phase3/ImageResourceUpgradeSmoke.vb`.
+
 ## 2026-09-04 — Final payable totals rounded to 10 sen
 
 - New/recalculated bills round the final payable amount to the nearest RM0.10, with midpoint values rounded away from zero (RM1.65/RM1.67 become RM1.70).

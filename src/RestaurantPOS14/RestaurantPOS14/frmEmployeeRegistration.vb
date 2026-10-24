@@ -717,7 +717,7 @@ Namespace RestaurantPOS14
                 Me.btnSave.Enabled = False
             End If
 
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources.photo
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources.photo))
             Me.auto()
             Me.txtEmployeeName.Focus()
         End Sub
@@ -789,9 +789,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d5", Me.txtContactNo.Text)
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d6", Me.txtEmail.Text)
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d7", Me.dtpDateOfJoining.Value.[Date])
-                Dim memoryStream As System.IO.MemoryStream = New System.IO.MemoryStream()
-                Call New System.Drawing.Bitmap(CType((Me.Picture.Image), System.Drawing.Image)).Save(memoryStream, System.Drawing.Imaging.ImageFormat.Jpeg)
-                Dim buffer As Byte() = memoryStream.GetBuffer()
+                Dim buffer As Byte() = RestaurantPOS14.Customization.ImageResources.EncodeJpeg(Me.Picture.Image)
                 Dim sqlParameter As System.Data.SqlClient.SqlParameter = New System.Data.SqlClient.SqlParameter("@d8", System.Data.SqlDbType.Image)
                 sqlParameter.Value = buffer
                 RestaurantPOS14.ModClasses.cmd.Parameters.Add(sqlParameter)
@@ -814,7 +812,7 @@ Namespace RestaurantPOS14
                 openFileDialog.FilterIndex = 4
                 Me.OpenFileDialog1.FileName = ""
                 If Me.OpenFileDialog1.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
-                    Me.Picture.Image = System.Drawing.Image.FromFile(Me.OpenFileDialog1.FileName)
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.LoadFile(Me.OpenFileDialog1.FileName))
                 End If
             Catch ex As System.Exception
                 Call Microsoft.VisualBasic.Interaction.MsgBox(ex.ToString())
@@ -822,7 +820,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Private Sub BRemove_Click(sender As Object, e As System.EventArgs)
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources.photo
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources.photo))
         End Sub
 
         Private Sub btnDelete_Click(sender As Object, e As System.EventArgs)
@@ -916,9 +914,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d6", Me.txtContactNo.Text)
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d7", Me.txtEmail.Text)
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d11", Me.dtpDateOfJoining.Value.[Date])
-                Dim memoryStream As System.IO.MemoryStream = New System.IO.MemoryStream()
-                Call New System.Drawing.Bitmap(CType((Me.Picture.Image), System.Drawing.Image)).Save(memoryStream, System.Drawing.Imaging.ImageFormat.Jpeg)
-                Dim buffer As Byte() = memoryStream.GetBuffer()
+                Dim buffer As Byte() = RestaurantPOS14.Customization.ImageResources.EncodeJpeg(Me.Picture.Image)
                 Dim sqlParameter As System.Data.SqlClient.SqlParameter = New System.Data.SqlClient.SqlParameter("@d14", System.Data.SqlDbType.Image)
                 sqlParameter.Value = buffer
                 RestaurantPOS14.ModClasses.cmd.Parameters.Add(sqlParameter)
@@ -1107,7 +1103,7 @@ Namespace RestaurantPOS14
             Me.lblUser.Text = "Label8"
             Me.lblUser.Visible = False
             Me.Picture.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources.photo
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources.photo))
             Dim picture As System.Windows.Forms.PictureBox = Me.Picture
             location = New System.Drawing.Point(11, 23)
             picture.Location = location

@@ -1,5 +1,20 @@
 # Operational validation
 
+## 24 October 2026 - image/resource release 14.1.5.11
+
+- Rebuilt Release x86 successfully, with zero build errors/warnings in the validation output.
+- Restored the supplied customer backup into a separate `CodexCustomerUpgrade_*` SQL database. The active `RPOS_DB` and its running installation were not upgraded or used for mutation tests.
+- Seeded a synthetic newer invoice, an additional table and an unknown column only in the restored fixture. SHA-256 signatures of every row value in every pre-existing column matched across migration and after menu browsing: 106 baseline tables and 1,802,515 rows, including the synthetic fixtures. Migration-history metadata was excluded from the preservation contract. Newly added feature/schema fields were allowed; existing business values were not rewritten.
+- A second schema migration preserved the complete upgraded snapshot, confirming idempotence.
+- The 32-bit `ImageResourceUpgradeSmoke.vb` harness passed 558 assertions covering same-file image saves, external-lock failure preserving the original bytes, invalid/missing/null images, explicit JPEG encoding, detached blob images, resource replacement/disposal and actual category/search handlers.
+- Actual customer menu handlers passed 96 reloads and 12 searches across all four modes and all three layouts, including the customer's 259-item category and 618 missing external photo files. Old control trees were disposed before replacement.
+- The defensive-guard harness passed. All four current receipt wrapper types passed the stale Service Charge/SST formula repair regression test.
+- Inno Setup compiled the 14.1.5.11 installer successfully; bundled prerequisite hashes and the generated installer SHA-256 sidecar were verified.
+
+This is validation of the supplied backup and the tested upgrade paths, not a guarantee for arbitrary future data, absent printer drivers or every customer hardware configuration. Deployment must use the customer's latest live database/fresh backup and preserve the external image directories. Do not overwrite later sales with the older development test backup.
+
+The installer was built and inspected; it was not installed over the active customer's restored database on the development PC. An attended customer-PC receipt/device check remains necessary after upgrade.
+
 Validation was performed against the recovered `RestaurantPOS14` source and the locally configured workstation. Operational checks avoid financial side effects; the additive schema-version upgrade was explicitly applied to the configured database as part of the requested compatibility work.
 
 ## Verified

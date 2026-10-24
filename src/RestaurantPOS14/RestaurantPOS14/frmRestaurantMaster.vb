@@ -1339,9 +1339,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d14", Me.s1)
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d15", Microsoft.VisualBasic.Conversion.Val(Me.txtCapitalAccount.Text))
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d16", Me.txtDBBackupLocation.Text)
-                Dim memoryStream As System.IO.MemoryStream = New System.IO.MemoryStream()
-                Call New System.Drawing.Bitmap(CType((Me.PictureBox1.Image), System.Drawing.Image)).Save(memoryStream, System.Drawing.Imaging.ImageFormat.Jpeg)
-                Dim buffer As Byte() = memoryStream.GetBuffer()
+                Dim buffer As Byte() = RestaurantPOS14.Customization.ImageResources.EncodeJpeg(Me.PictureBox1.Image)
                 Dim sqlParameter As System.Data.SqlClient.SqlParameter = New System.Data.SqlClient.SqlParameter("@d8", System.Data.SqlDbType.Image)
                 sqlParameter.Value = buffer
                 RestaurantPOS14.ModClasses.cmd.Parameters.Add(sqlParameter)
@@ -1460,9 +1458,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d14", Me.s1)
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d15", Microsoft.VisualBasic.Conversion.Val(Me.txtCapitalAccount.Text))
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d16", Me.txtDBBackupLocation.Text)
-                Dim memoryStream As System.IO.MemoryStream = New System.IO.MemoryStream()
-                Call New System.Drawing.Bitmap(CType((Me.PictureBox1.Image), System.Drawing.Image)).Save(memoryStream, System.Drawing.Imaging.ImageFormat.Jpeg)
-                Dim buffer As Byte() = memoryStream.GetBuffer()
+                Dim buffer As Byte() = RestaurantPOS14.Customization.ImageResources.EncodeJpeg(Me.PictureBox1.Image)
                 Dim sqlParameter As System.Data.SqlClient.SqlParameter = New System.Data.SqlClient.SqlParameter("@d8", System.Data.SqlDbType.Image)
                 sqlParameter.Value = buffer
                 RestaurantPOS14.ModClasses.cmd.Parameters.Add(sqlParameter)
@@ -1518,8 +1514,7 @@ Namespace RestaurantPOS14
                         Me.chkShowQRCode.Checked = False
                     End If
 
-                    Dim stream As System.IO.MemoryStream = New System.IO.MemoryStream(CType(dataGridViewRow.Cells(CInt((13))).Value, Byte()))
-                    Me.PictureBox1.Image = System.Drawing.Image.FromStream(stream)
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.PictureBox1, RestaurantPOS14.Customization.ImageResources.LoadBytesOrNothing(dataGridViewRow.Cells(CInt((13))).Value))
                     Me.txtBaseCurrency.Text = dataGridViewRow.Cells(CInt((10))).Value.ToString()
                     Me.txtCurrencyCode.Text = dataGridViewRow.Cells(CInt((11))).Value.ToString()
                     Me.txtcCode.Text = dataGridViewRow.Cells(CInt((11))).Value.ToString()
@@ -1559,7 +1554,7 @@ Namespace RestaurantPOS14
                 openFileDialog.FilterIndex = 4
                 Me.OpenFileDialog1.FileName = ""
                 If Me.OpenFileDialog1.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
-                    Me.PictureBox1.Image = System.Drawing.Image.FromFile(Me.OpenFileDialog1.FileName)
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.PictureBox1, RestaurantPOS14.Customization.ImageResources.LoadFile(Me.OpenFileDialog1.FileName))
                 End If
             Catch ex As System.Exception
                 Call Microsoft.VisualBasic.Interaction.MsgBox(ex.ToString())

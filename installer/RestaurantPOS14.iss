@@ -56,6 +56,7 @@ Name: "{app}\Menu Items Image"; Permissions: users-modify; Flags: uninsneverunin
 Name: "{app}\PDF Reports"; Permissions: users-modify; Flags: uninsneveruninstall
 Name: "{app}\Secondary Display Images"; Permissions: users-modify; Flags: uninsneveruninstall
 Name: "{commonappdata}\RestaurantPOS14\InstallLogs"; Permissions: users-modify; Flags: uninsneveruninstall
+Name: "{commonappdata}\RestaurantPOS14\UpgradeBackups"; Flags: uninsneveruninstall
 
 [Files]
 Source: "..\src\RestaurantPOS14\bin\Release\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,ReportLayoutProbe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -324,10 +325,11 @@ begin
     'Secondary Display Images') and Result;
 end;
 
-procedure RestoreLegacyData;
+function RestoreLegacyData: Boolean;
 var
   AppDirectory: String;
 begin
+  Result := True;
   if (LegacyBackupDirectory = '') or
     (not DirExists(LegacyBackupDirectory)) then
     exit;
@@ -335,26 +337,26 @@ begin
   AppDirectory := ExpandConstant('{app}');
   Log('Restoring preserved user data to ' + AppDirectory);
   if FileExists(AddBackslash(LegacyBackupDirectory) + 'LC.txt') then
-    CopyFile(AddBackslash(LegacyBackupDirectory) + 'LC.txt',
-      AddBackslash(AppDirectory) + 'LC.txt', False);
+    Result := CopyFile(AddBackslash(LegacyBackupDirectory) + 'LC.txt',
+      AddBackslash(AppDirectory) + 'LC.txt', False) and Result;
   if FileExists(AddBackslash(LegacyBackupDirectory) + 'SQLSettings.dat') then
-    CopyFile(AddBackslash(LegacyBackupDirectory) + 'SQLSettings.dat',
-      AddBackslash(AppDirectory) + 'SQLSettings.dat', False);
+    Result := CopyFile(AddBackslash(LegacyBackupDirectory) + 'SQLSettings.dat',
+      AddBackslash(AppDirectory) + 'SQLSettings.dat', False) and Result;
   if FileExists(AddBackslash(LegacyBackupDirectory) + 'EInvoiceConfig.json') then
-    CopyFile(AddBackslash(LegacyBackupDirectory) + 'EInvoiceConfig.json',
-      AddBackslash(AppDirectory) + 'EInvoiceConfig.json', False);
+    Result := CopyFile(AddBackslash(LegacyBackupDirectory) + 'EInvoiceConfig.json',
+      AddBackslash(AppDirectory) + 'EInvoiceConfig.json', False) and Result;
   if FileExists(AddBackslash(LegacyBackupDirectory) +
     'RestaurantPOS14.exe.config.legacy') then
-    CopyFile(AddBackslash(LegacyBackupDirectory) +
+    Result := CopyFile(AddBackslash(LegacyBackupDirectory) +
       'RestaurantPOS14.exe.config.legacy', AddBackslash(AppDirectory) +
-      'RestaurantPOS14.exe.config.legacy', False);
-  CopyDirectoryTree(AddBackslash(LegacyBackupDirectory) + 'Menu Items Image',
-    AddBackslash(AppDirectory) + 'Menu Items Image');
-  CopyDirectoryTree(AddBackslash(LegacyBackupDirectory) + 'PDF Reports',
-    AddBackslash(AppDirectory) + 'PDF Reports');
-  CopyDirectoryTree(AddBackslash(LegacyBackupDirectory) +
+      'RestaurantPOS14.exe.config.legacy', False) and Result;
+  Result := CopyDirectoryTree(AddBackslash(LegacyBackupDirectory) + 'Menu Items Image',
+    AddBackslash(AppDirectory) + 'Menu Items Image') and Result;
+  Result := CopyDirectoryTree(AddBackslash(LegacyBackupDirectory) + 'PDF Reports',
+    AddBackslash(AppDirectory) + 'PDF Reports') and Result;
+  Result := CopyDirectoryTree(AddBackslash(LegacyBackupDirectory) +
     'Secondary Display Images', AddBackslash(AppDirectory) +
-    'Secondary Display Images');
+    'Secondary Display Images') and Result;
 end;
 
 function RunLegacyUninstaller(const RootKey: Integer;
@@ -448,7 +450,8 @@ var
   ResultCode: Integer;
 begin
   Result := '';
-  LegacyBackupDirectory := ExpandConstant('{tmp}\RestaurantPOS14-LegacyData');
+  LegacyBackupDirectory := ExpandConstant('{commonappdata}\RestaurantPOS14\UpgradeBackups\') +
+    GetDateTimeString('yyyymmdd-hhnnss', '-', ':') + '-{#MyAppVersion}';
   LogDirectory := ExpandConstant('{commonappdata}\RestaurantPOS14\InstallLogs');
   ForceDirectories(LegacyBackupDirectory);
   ForceDirectories(LogDirectory);
@@ -537,7 +540,9 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
-    RestoreLegacyData;
+    if not RestoreLegacyData then
+      RaiseException('Some preserved files could not be restored. Your original files are retained at ' +
+        LegacyBackupDirectory + '. Close applications using these files and restore them before starting the POS.');
 end;
 
 function NeedRestart: Boolean;

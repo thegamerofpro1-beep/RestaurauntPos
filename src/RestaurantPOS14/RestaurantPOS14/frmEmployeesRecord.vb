@@ -515,8 +515,7 @@ Namespace RestaurantPOS14
                     RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand(Microsoft.VisualBasic.CompilerServices.Conversions.ToString(Microsoft.VisualBasic.CompilerServices.Operators.ConcatenateObject(Microsoft.VisualBasic.CompilerServices.Operators.ConcatenateObject("SELECT Photo from EmployeeRegistration where EmployeeRegistration.EmployeeID='", dataGridViewRow.Cells(CInt((1))).Value), "'")), RestaurantPOS14.ModClasses.con)
                     RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader(System.Data.CommandBehavior.CloseConnection)
                     While RestaurantPOS14.ModClasses.rdr.Read()
-                        Dim stream As System.IO.MemoryStream = New System.IO.MemoryStream(CType(RestaurantPOS14.ModClasses.rdr(0), Byte()))
-                        RestaurantPOS14.My.MyProject.Forms.frmEmployeeRegistration.Picture.Image = System.Drawing.Image.FromStream(stream)
+                        RestaurantPOS14.Customization.ImageResources.SetPictureImage(RestaurantPOS14.My.MyProject.Forms.frmEmployeeRegistration.Picture, RestaurantPOS14.Customization.ImageResources.LoadBytesOrNothing(RestaurantPOS14.ModClasses.rdr(0)))
                     End While
 
                     RestaurantPOS14.ModClasses.con.Close()

@@ -16,6 +16,16 @@ Namespace RestaurantPOS14.Customization
             Return ResolveDirectory(SettingsHost.Current.Paths.SecondaryDisplayImageDirectory, "Secondary Display Images")
         End Function
 
+        Public Shared Function GetMenuImagePath(storedPath As Object) As String
+            If storedPath Is Nothing OrElse Convert.IsDBNull(storedPath) Then Return Nothing
+            Dim value = Convert.ToString(storedPath).Trim()
+            If value.Length = 0 Then Return Nothing
+            Dim fileName = Path.GetFileName(value.Replace("/"c, "\"c))
+            If String.IsNullOrWhiteSpace(fileName) OrElse fileName = "." OrElse fileName = ".." Then Return Nothing
+            ' Legacy rows store relative Windows paths; only the leaf is resolved in the configured directory.
+            Return Path.Combine(GetMenuImageDirectory(), fileName)
+        End Function
+
         Public Shared Function GetBackupDirectory() As String
             Dim configured = SettingsHost.Current.Paths.BackupDirectory
             If String.IsNullOrWhiteSpace(configured) Then

@@ -479,8 +479,7 @@ Namespace RestaurantPOS14
                     Me.lblAddress1.Text = RestaurantPOS14.ModClasses.rdr.GetValue(CInt((1))).ToString()
                     Me.lblAddress2.Text = RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                     Me.lblContactNo.Text = "Tel. : " & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))).ToString()
-                    Dim stream As System.IO.MemoryStream = New System.IO.MemoryStream(CType(RestaurantPOS14.ModClasses.rdr.GetValue(4), Byte()))
-                    Me.PictureBox1.Image = System.Drawing.Image.FromStream(stream)
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.PictureBox1, RestaurantPOS14.Customization.ImageResources.LoadBytesOrNothing(RestaurantPOS14.ModClasses.rdr.GetValue(4)))
                 End If
 
                 RestaurantPOS14.ModClasses.con.Close()
@@ -492,7 +491,7 @@ Namespace RestaurantPOS14
                     Call RestaurantPOS14.frmSecondaryDisplay.ShowImage(Me.imageFiles(Me.selected), Me.pbSlideShow)
                     Me.Timer1.Enabled = True
                 Else
-                    Me.pbSlideShow.Image = Nothing
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.pbSlideShow, Nothing)
                     Me.Timer1.Enabled = False
                 End If
                 Me.lblHST.Location = New System.Drawing.Point(Me.Label4.Right + 10, Me.lblHST.Location.Y)
@@ -506,7 +505,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Shared Sub ShowImage(path As String, pct As System.Windows.Forms.PictureBox)
-            pct.ImageLocation = path
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(pct, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(path, Nothing))
         End Sub
 
         Public Shared Function GetFiles(path As String, searchPattern As String) As String()

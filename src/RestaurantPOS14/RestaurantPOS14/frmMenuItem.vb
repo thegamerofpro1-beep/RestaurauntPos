@@ -1318,7 +1318,7 @@ Namespace RestaurantPOS14
             Me.chkActive.Checked = True
             Me.txtBarcode.Text = ""
             Me.txtBCode.Text = ""
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
             Me.txtImagePath.Text = ""
             Me.cmbFColor.SelectedIndex = 0
             Me.txtSearchByCategory.Text = ""
@@ -1418,7 +1418,7 @@ Namespace RestaurantPOS14
                 End If
 
                 Me.ImagePath = System.Guid.NewGuid().ToString()
-                Me.Picture.Image.Save(System.IO.Path.Combine(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory(), Me.ImagePath & ".jpg"))
+                RestaurantPOS14.Customization.ImageResources.SaveJpeg(Me.Picture.Image, System.IO.Path.Combine(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory(), Me.ImagePath & ".jpg"))
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d7", "\Menu Items Image\" & Me.ImagePath & ".jpg")
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.cmd.ExecuteNonQuery()
@@ -1439,7 +1439,7 @@ Namespace RestaurantPOS14
                 End If
 
                 Me.GenerateBarcode()
-                Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+                RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1647,7 +1647,7 @@ Namespace RestaurantPOS14
                 End If
 
                 Me.ImagePath = System.Guid.NewGuid().ToString()
-                Me.Picture.Image.Save(System.IO.Path.Combine(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory(), Me.ImagePath & ".jpg"))
+                RestaurantPOS14.Customization.ImageResources.SaveJpeg(Me.Picture.Image, System.IO.Path.Combine(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory(), Me.ImagePath & ".jpg"))
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d9", "\Menu Items Image\" & Me.ImagePath & ".jpg")
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.cmd.ExecuteNonQuery()
@@ -1725,15 +1725,15 @@ Namespace RestaurantPOS14
 
                 Me.txtImagePath.Text = dataGridViewRow.Cells(CInt((9))).Value.ToString()
                 If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(dataGridViewRow.Cells(CInt((9))).Value.ToString(), "", TextCompare:=False) = 0 Then
-                    Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
                 Else
                     Dim path As String = System.Windows.Forms.Application.StartupPath & dataGridViewRow.Cells(CInt((9))).Value.ToString()
                     Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                     Dim fileName As String = System.IO.Path.GetFileName(path)
                     If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                        Me.Picture.Image = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                        RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                     Else
-                        Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+                        RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
                     End If
                 End If
 
@@ -1887,7 +1887,7 @@ Namespace RestaurantPOS14
                 openFileDialog.FilterIndex = 4
                 Me.OpenFileDialog1.FileName = ""
                 If Me.OpenFileDialog1.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
-                    Me.Picture.Image = System.Drawing.Image.FromFile(Me.OpenFileDialog1.FileName)
+                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.LoadFile(Me.OpenFileDialog1.FileName))
                 End If
             Catch ex As System.Exception
                 Call Microsoft.VisualBasic.Interaction.MsgBox(ex.ToString())
@@ -1895,7 +1895,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Private Sub BRemove_Click(sender As Object, e As System.EventArgs)
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
         End Sub
 
         Private Sub btnUpdateImage_Click(sender As Object, e As System.EventArgs)
@@ -1904,12 +1904,13 @@ Namespace RestaurantPOS14
                     Call System.IO.Directory.CreateDirectory(RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory())
                 End If
 
-                Me.Picture.Image.Save(System.Windows.Forms.Application.StartupPath & Me.txtImagePath.Text)
+                RestaurantPOS14.Customization.ImageResources.SaveJpeg(Me.Picture.Image, RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImagePath(Me.txtImagePath.Text))
                 Call System.Windows.Forms.MessageBox.Show("Successfully updated", "Item Image", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
                 Me.Getdata()
                 Me.Reset()
-            Catch __unusedException1__ As System.Exception
-                Call System.Windows.Forms.MessageBox.Show("Unable to update image because same image is " & Global.Microsoft.VisualBasic.Constants.vbCrLf & "already used by another process." & Global.Microsoft.VisualBasic.Constants.vbCrLf & "restart the application and try again!", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
+            Catch ex As System.Exception
+                RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Update menu item image", ex)
+                Call System.Windows.Forms.MessageBox.Show(ex.Message, "Item Image", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
         End Sub
 
@@ -2170,7 +2171,7 @@ Namespace RestaurantPOS14
             Me.txtImagePath.TabIndex = 295
             Me.txtImagePath.Visible = False
             Me.Picture.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
-            Me.Picture.Image = RestaurantPOS14.My.Resources.Resources._12
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.Picture, RestaurantPOS14.Customization.ImageResources.CloneDetached(RestaurantPOS14.My.Resources.Resources._12))
             Dim picture As System.Windows.Forms.PictureBox = Me.Picture
             location = New System.Drawing.Point(530, 47)
             picture.Location = location

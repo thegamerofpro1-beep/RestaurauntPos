@@ -2320,9 +2320,7 @@ Namespace RestaurantPOS14
 
         Private C6 As Integer
 
-        Private UserButtons As System.Collections.Generic.List(Of System.Windows.Forms.Button)
 
-        Private UserBtn As System.Collections.Generic.List(Of CButtonLib.CButton)
 
         Private sign_Indicator As Integer
 
@@ -15083,8 +15081,6 @@ Namespace RestaurantPOS14
             AddHandler MyBase.Resize, AddressOf Me.frmRestaurantPOS_Resize
             AddHandler MyBase.Load, AddressOf Me.frmRestaurantPOS_Load
             Call RestaurantPOS14.frmPOS.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of System.Windows.Forms.Button)()
-            Me.UserBtn = New System.Collections.Generic.List(Of CButtonLib.CButton)()
             Me.sign_Indicator = 0
             Me.fl = False
             Me.str2 = 0
@@ -15861,7 +15857,7 @@ Namespace RestaurantPOS14
                     RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.lblUserVAL.Text)
                     RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                     Dim sqlDataReader As System.Data.SqlClient.SqlDataReader = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                    Me.flpTables.Controls.Clear()
+                    RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpTables)
                     While sqlDataReader.Read()
                         Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
                         cbutton.Text = "Table No. : " & sqlDataReader.GetValue(CInt((0))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "OID : " & sqlDataReader.GetValue(CInt((1))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "ODN : " & sqlDataReader.GetValue(CInt((2))).ToString()
@@ -15879,8 +15875,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpTables.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonTables_Click
                     End While
@@ -15892,7 +15887,7 @@ Namespace RestaurantPOS14
                     RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                     RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                     Dim sqlDataReader2 As System.Data.SqlClient.SqlDataReader = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                    Me.flpTables.Controls.Clear()
+                    RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpTables)
                     While sqlDataReader2.Read()
                         Dim cbutton2 As CButtonLib.CButton = New CButtonLib.CButton()
                         cbutton2.Text = "Table No. : " & sqlDataReader2.GetValue(CInt((0))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "OID : " & sqlDataReader2.GetValue(CInt((1))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "ODN : " & sqlDataReader2.GetValue(CInt((2))).ToString()
@@ -15910,8 +15905,7 @@ Namespace RestaurantPOS14
                         cbutton2.UseMnemonic = False
                         cbutton2.BackColor = System.Drawing.Color.Transparent
                         cbutton2.BorderShow = False
-                        cbutton2.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton2)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton2, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpTables.Controls.Add(cbutton2)
                         AddHandler cbutton2.Click, AddressOf Me.ButtonTables_Click
                     End While
@@ -16485,7 +16479,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpCategoriesKOT.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpCategoriesKOT)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
                     Dim name As String =(If(RestaurantPOS14.ModClasses.rdr.IsDBNull(0), "", Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))))
@@ -16516,8 +16510,7 @@ Namespace RestaurantPOS14
                     cbutton.UseMnemonic = False
                     cbutton.BackColor = System.Drawing.Color.Transparent
                     cbutton.BorderShow = False
-                    cbutton.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserBtn.Add(cbutton)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpCategoriesKOT.Controls.Add(cbutton)
                     AddHandler cbutton.Click, AddressOf Me.Button_Click
                 End While
@@ -16532,7 +16525,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpCategoriesTA.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpCategoriesTA)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton2 As CButtonLib.CButton = New CButtonLib.CButton()
                     Dim name2 As String =(If(RestaurantPOS14.ModClasses.rdr.IsDBNull(0), "", Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))))
@@ -16563,8 +16556,7 @@ Namespace RestaurantPOS14
                     cbutton2.UseMnemonic = False
                     cbutton2.BackColor = System.Drawing.Color.Transparent
                     cbutton2.BorderShow = False
-                    cbutton2.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserBtn.Add(cbutton2)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton2, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpCategoriesTA.Controls.Add(cbutton2)
                     AddHandler cbutton2.Click, AddressOf Me.ButtonTA_Click
                 End While
@@ -16579,7 +16571,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpCategoriesHD.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpCategoriesHD)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton3 As CButtonLib.CButton = New CButtonLib.CButton()
                     Dim name3 As String =(If(RestaurantPOS14.ModClasses.rdr.IsDBNull(0), "", Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))))
@@ -16610,8 +16602,7 @@ Namespace RestaurantPOS14
                     cbutton3.UseMnemonic = False
                     cbutton3.BackColor = System.Drawing.Color.Transparent
                     cbutton3.BorderShow = False
-                    cbutton3.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserBtn.Add(cbutton3)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton3, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpCategoriesHD.Controls.Add(cbutton3)
                     AddHandler cbutton3.Click, AddressOf Me.ButtonHD_Click
                 End While
@@ -16626,7 +16617,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpCategoriesEB.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpCategoriesEB)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton4 As CButtonLib.CButton = New CButtonLib.CButton()
                     Dim name4 As String =(If(RestaurantPOS14.ModClasses.rdr.IsDBNull(0), "", Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))))
@@ -16657,8 +16648,7 @@ Namespace RestaurantPOS14
                     cbutton4.UseMnemonic = False
                     cbutton4.BackColor = System.Drawing.Color.Transparent
                     cbutton4.BorderShow = False
-                    cbutton4.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserBtn.Add(cbutton4)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton4, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpCategoriesEB.Controls.Add(cbutton4)
                     AddHandler cbutton4.Click, AddressOf Me.ButtonEB_Click
                 End While
@@ -16696,7 +16686,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsKOT.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsKOT)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -16711,17 +16701,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -16729,7 +16719,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -16739,13 +16729,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsKOT.Controls.Add(flowLayoutPanel)
@@ -16774,19 +16762,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((4))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsKOT.Controls.Add(flowLayoutPanel2)
@@ -16813,8 +16800,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsKOT.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.Button1_Click
                     End If
@@ -16839,7 +16825,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsTA.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsTA)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -16854,17 +16840,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -16872,7 +16858,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -16882,13 +16868,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsTA.Controls.Add(flowLayoutPanel)
@@ -16917,19 +16901,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((4))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsTA.Controls.Add(flowLayoutPanel2)
@@ -16956,8 +16939,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsTA.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonTA1_Click
                     End If
@@ -16982,7 +16964,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsEB.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsEB)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -16997,17 +16979,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -17016,7 +16998,7 @@ Namespace RestaurantPOS14
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
                         button.UseMnemonic = False
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -17025,13 +17007,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsEB.Controls.Add(flowLayoutPanel)
@@ -17060,19 +17040,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((4))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsEB.Controls.Add(flowLayoutPanel2)
@@ -17099,8 +17078,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsEB.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonEB1_Click
                     End If
@@ -17125,7 +17103,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsHD.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsHD)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -17140,17 +17118,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -17158,7 +17136,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -17168,13 +17146,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsHD.Controls.Add(flowLayoutPanel)
@@ -17203,19 +17179,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((4))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsHD.Controls.Add(flowLayoutPanel2)
@@ -17242,8 +17217,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsHD.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonHD1_Click
                     End If
@@ -27147,7 +27121,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsKOT.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsKOT)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -27162,17 +27136,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -27180,7 +27154,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -27190,13 +27164,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsKOT.Controls.Add(flowLayoutPanel)
@@ -27225,19 +27197,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsKOT.Controls.Add(flowLayoutPanel2)
@@ -27264,8 +27235,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsKOT.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.Button1_Click
                     End If
@@ -27296,7 +27266,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsTA.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsTA)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -27311,17 +27281,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -27329,7 +27299,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -27339,13 +27309,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsTA.Controls.Add(flowLayoutPanel)
@@ -27374,19 +27342,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsTA.Controls.Add(flowLayoutPanel2)
@@ -27413,8 +27380,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsTA.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonTA1_Click
                     End If
@@ -27445,7 +27411,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsHD.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsHD)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -27460,17 +27426,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -27478,7 +27444,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -27488,13 +27454,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsHD.Controls.Add(flowLayoutPanel)
@@ -27523,19 +27487,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsHD.Controls.Add(flowLayoutPanel2)
@@ -27562,8 +27525,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsHD.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonHD1_Click
                     End If
@@ -27594,7 +27556,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpItemsEB.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpItemsEB)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.txtSMII.Text, "Show Menu Item Image", TextCompare:=False) = 0 Then
                         Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -27609,17 +27571,17 @@ Namespace RestaurantPOS14
                         button.Width = posLayout.ImageButtonWidth
                         button.Height = posLayout.ImageButtonHeight
                         If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "", TextCompare:=False) = 0 Then
-                            button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                            RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                             button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                         Else
                             Dim path As String = System.Windows.Forms.Application.StartupPath & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString()
                             Dim path2 As String = RestaurantPOS14.Customization.ApplicationPathResolver.GetMenuImageDirectory()
                             Dim fileName As String = System.IO.Path.GetFileName(path)
                             If System.IO.File.Exists(System.IO.Path.Combine(path2, fileName)) Then
-                                button.BackgroundImage = System.Drawing.Image.FromFile(System.IO.Path.Combine(path2, fileName))
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.Customization.ImageResources.LoadFileOrFallback(System.IO.Path.Combine(path2, fileName), RestaurantPOS14.My.Resources.Resources._12))
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             Else
-                                button.BackgroundImage = RestaurantPOS14.My.Resources.Resources._12
+                                RestaurantPOS14.Customization.ImageResources.SetBackground(button, RestaurantPOS14.My.Resources.Resources._12, False)
                                 button.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
                             End If
                         End If
@@ -27627,7 +27589,7 @@ Namespace RestaurantPOS14
                         button.FlatStyle = System.Windows.Forms.FlatStyle.Flat
                         button.FlatAppearance.BorderSize = 0
                         button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button.Font = New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 1F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button.TextAlign = System.Drawing.ContentAlignment.BottomCenter
                         button.ForeColor = System.Drawing.Color.Black
                         button.UseMnemonic = False
@@ -27637,13 +27599,11 @@ Namespace RestaurantPOS14
                         button2.Height = posLayout.ImageCaptionHeight
                         button2.FlatAppearance.BorderSize = 0
                         button2.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                        button2.Font = New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button2, New System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         button2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                         button2.ForeColor = System.Drawing.Color.White
                         button2.BackColor = System.Drawing.Color.Crimson
                         button2.UseMnemonic = False
-                        Me.UserButtons.Add(button)
-                        Me.UserButtons.Add(button2)
                         flowLayoutPanel.Controls.Add(button)
                         flowLayoutPanel.Controls.Add(button2)
                         Me.flpItemsEB.Controls.Add(flowLayoutPanel)
@@ -27672,19 +27632,18 @@ Namespace RestaurantPOS14
                         button3.Width = posLayout.RateButtonWidth
                         button3.Height = posLayout.RateButtonHeight
                         button3.UseMnemonic = False
-                        button3.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(button3, New System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Dim label As System.Windows.Forms.Label = New System.Windows.Forms.Label()
                         label.Text = Microsoft.VisualBasic.Conversion.Val(CObj((System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(CObj((RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))))))))).ToString("F")
                         label.Width = posLayout.RatePanelWidth
                         label.Height = posLayout.RateLabelHeight
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         label.ForeColor = System.Drawing.Color.White
                         label.BackColor = System.Drawing.Color.Crimson
                         label.AutoSize = True
                         label.TextAlign = System.Drawing.ContentAlignment.MiddleRight
                         label.Anchor = System.Windows.Forms.AnchorStyles.Right
                         label.UseMnemonic = False
-                        Me.UserButtons.Add(button3)
                         flowLayoutPanel2.Controls.Add(button3)
                         flowLayoutPanel2.Controls.Add(label)
                         Me.flpItemsEB.Controls.Add(flowLayoutPanel2)
@@ -27711,8 +27670,7 @@ Namespace RestaurantPOS14
                         cbutton.UseMnemonic = False
                         cbutton.BackColor = System.Drawing.Color.Transparent
                         cbutton.BorderShow = False
-                        cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
-                        Me.UserBtn.Add(cbutton)
+                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", Me.C6, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                         Me.flpItemsEB.Controls.Add(cbutton)
                         AddHandler cbutton.Click, AddressOf Me.ButtonEB1_Click
                     End If

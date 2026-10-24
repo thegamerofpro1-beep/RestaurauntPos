@@ -17,6 +17,16 @@ The setup recognizes the former Inno Setup product and legacy location at `%Prog
 
 The database is stored in SQL Server and is not deleted by setup or uninstall. Database schema upgrades are performed by the application at startup. SQL Server itself, Microsoft Office, printer/terminal drivers, and other hardware-specific drivers are external services or licensed integrations and are not installed by this workstation package.
 
+From 14.1.5.11, files preserved before removing an older installation are retained under `%ProgramData%\RestaurantPOS14\UpgradeBackups\<timestamp>-<version>`. Setup checks restoration results and reports an error if it cannot return preserved files to the new installation. These recovery copies remain after setup exits.
+
+## Customer database upgrade
+
+Keep using the customer's latest live database. Take a fresh SQL backup and copy the original Menu Items Image and Secondary Display Images folders before deployment. A SQL `.bak` contains the database; menu-image paths do not include the external files themselves.
+
+Close the POS on every till sharing that database, install the update, then start one updated till first and allow the compatibility migration to finish. Update the remaining tills before opening them. Check terminal-specific printer/device settings and perform an attended receipt test.
+
+Setup never restores the development/customer test backup or replaces SQL sales tables. Do not restore an older backup over a customer's newer live database to install this update. If moving to a replacement PC, restore the customer's freshest backup into the intended SQL instance and migrate external assets and local connection/device configuration.
+
 ## Build
 
 From the repository root:
