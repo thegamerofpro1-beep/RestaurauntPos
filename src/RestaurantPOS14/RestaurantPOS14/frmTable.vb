@@ -527,7 +527,7 @@ Namespace RestaurantPOS14
                 Dim sqlConnection As System.Data.SqlClient.SqlConnection = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 sqlConnection.Open()
                 RestaurantPOS14.ModClasses.adp = New System.Data.SqlClient.SqlDataAdapter()
-                RestaurantPOS14.ModClasses.adp.SelectCommand = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(FloorNo) FROM R_Table where FloorNo is not NULL and FloorNo <> '' order by 1", sqlConnection)
+                RestaurantPOS14.ModClasses.adp.SelectCommand = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(FloorNo) FROM R_Table where " & RestaurantPOS14.Tables.TableDeletion.VisibleStatusSql & " and FloorNo is not NULL and FloorNo <> '' order by 1", sqlConnection)
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet("ds")
                 RestaurantPOS14.ModClasses.adp.Fill(RestaurantPOS14.ModClasses.ds)
                 Dim dataTable As System.Data.DataTable = RestaurantPOS14.ModClasses.ds.Tables(0)
@@ -543,6 +543,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub Reset()
+            Me.txtTable.Text = ""
             Me.txtTableNo.Text = ""
             If RestaurantPOS14.ModFunc.IsSaveAllowed(Me.lblUser.Text, "Tables") Then
                 Me.btnSave.Enabled = True
@@ -665,92 +666,29 @@ Namespace RestaurantPOS14
 
         Private Sub DeleteRecord()
             Try
-                RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select R_Table.TableNo from TableReservation,R_Table where TableReservation.TableNo=R_Table.TableNo and R_Table.TableNo=@d1")
-                RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTableNo.Text)
-                RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                If RestaurantPOS14.ModClasses.rdr.Read() Then
-                    Call System.Windows.Forms.MessageBox.Show("Unable to delete..Already in use in Table Reservation", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
-                    If RestaurantPOS14.ModClasses.rdr IsNot Nothing Then
-                        RestaurantPOS14.ModClasses.rdr.Close()
+                Using connection As New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
+                    connection.Open()
+                    If RestaurantPOS14.Tables.TableDeletion.Delete(connection, Me.txtTable.Text, Me.lblUser.Text) Then
+                        System.Windows.Forms.MessageBox.Show("Table deleted. Existing orders, bills and reservations have been kept. Open orders can still be settled in Dine In Billing.", "Tables", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information)
+                    Else
+                        System.Windows.Forms.MessageBox.Show("This table has already been deleted or is no longer available. Refresh the table list.", "Tables", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information)
                     End If
-
-                    Return
-                End If
-
-                RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select R_Table.TableNo from RestaurantPOS_OrderedProductBillKOT,R_Table where RestaurantPOS_OrderedProductBillKOT.TableNo=R_Table.TableNo and R_Table.TableNo=@d1")
-                RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTableNo.Text)
-                RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                If RestaurantPOS14.ModClasses.rdr.Read() Then
-                    Call System.Windows.Forms.MessageBox.Show("Unable to delete..Already in use in Restaurant POS", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
-                    If RestaurantPOS14.ModClasses.rdr IsNot Nothing Then
-                        RestaurantPOS14.ModClasses.rdr.Close()
-                    End If
-
-                    Return
-                End If
-
-                RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select R_Table.TableNo from RestaurantPOS_OrderInfoKOT,R_Table where RestaurantPOS_OrderInfoKOT.TableNo=R_Table.TableNo and R_Table.TableNo=@d1")
-                RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTableNo.Text)
-                RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                If RestaurantPOS14.ModClasses.rdr.Read() Then
-                    Call System.Windows.Forms.MessageBox.Show("Unable to delete..Already in use in Restaurant POS", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
-                    If RestaurantPOS14.ModClasses.rdr IsNot Nothing Then
-                        RestaurantPOS14.ModClasses.rdr.Close()
-                    End If
-
-                    Return
-                End If
-
-                RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select R_Table.TableNo from RestaurantPOS_OrderInfoKOT,R_Table where RestaurantPOS_OrderInfoKOT.TableNo=R_Table.TableNo and R_Table.TableNo=@d1")
-                RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTableNo.Text)
-                RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                If RestaurantPOS14.ModClasses.rdr.Read() Then
-                    Call System.Windows.Forms.MessageBox.Show("Unable to delete..Already in use in Restaurant POS", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
-                    If RestaurantPOS14.ModClasses.rdr IsNot Nothing Then
-                        RestaurantPOS14.ModClasses.rdr.Close()
-                    End If
-
-                    Return
-                End If
-
-                RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("delete from R_Table where TableNo=@d1")
-                RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTable.Text)
-                RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                If RestaurantPOS14.ModClasses.cmd.ExecuteNonQuery() > 0 Then
-                    Dim st As String = "deleted the table '" & Me.txtTableNo.Text & "'"
-                    RestaurantPOS14.ModFunc.LogFunc(Me.lblUser.Text, st)
-                    Call System.Windows.Forms.MessageBox.Show("Successfully deleted", "Record", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
-                    Me.Reset()
-                Else
-                    Call System.Windows.Forms.MessageBox.Show("No Record found", "Sorry", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
-                    Me.Reset()
-                End If
-
-                If RestaurantPOS14.ModClasses.con.State = System.Data.ConnectionState.Open Then
-                    RestaurantPOS14.ModClasses.con.Close()
-                End If
+                End Using
+                Me.Reset()
             Catch ex As System.Exception
+                RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Delete Back Office table", ex)
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
         End Sub
 
         Private Sub btnDelete_Click(sender As Object, e As System.EventArgs)
             Try
-                If System.Windows.Forms.MessageBox.Show("Do you really want to delete this record?", "Confirmation", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Exclamation) = System.Windows.Forms.DialogResult.Yes Then
+                If Not RestaurantPOS14.ModFunc.IsDeleteAllowed(Me.lblUser.Text, "Tables") Then Return
+                If String.IsNullOrWhiteSpace(Me.txtTable.Text) Then
+                    System.Windows.Forms.MessageBox.Show("Please select a table to delete.", "Tables", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information)
+                    Return
+                End If
+                If System.Windows.Forms.MessageBox.Show("Delete table '" & Me.txtTable.Text.Trim() & "' from table selection, even if it is open?" & Environment.NewLine & Environment.NewLine & "Existing orders, bills and reservations will be kept. Settle open orders in Dine In Billing. The table name stays reserved for its history.", "Delete table", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Exclamation, System.Windows.Forms.MessageBoxDefaultButton.Button2) = System.Windows.Forms.DialogResult.Yes Then
                     Me.DeleteRecord()
                 End If
             Catch ex As System.Exception
@@ -823,7 +761,7 @@ Namespace RestaurantPOS14
                 Call System.Data.SqlClient.SqlConnection.ClearAllPools()
                 RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT RTRIM(TableNo),RTRIM(FloorNo),RTRIM(ShapeX),RTRIM(Status) from R_Table ORDER BY " & RestaurantPOS14.Customization.TableButtonLayout.NaturalTableOrderSql & "", RestaurantPOS14.ModClasses.con)
+                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT RTRIM(TableNo),RTRIM(FloorNo),RTRIM(ShapeX),RTRIM(Status) from R_Table WHERE " & RestaurantPOS14.Tables.TableDeletion.VisibleStatusSql & " ORDER BY " & RestaurantPOS14.Customization.TableButtonLayout.NaturalTableOrderSql & "", RestaurantPOS14.ModClasses.con)
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader(System.Data.CommandBehavior.CloseConnection)
                 Me.dgw.Rows.Clear()
@@ -864,11 +802,11 @@ Namespace RestaurantPOS14
                 If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.btnActivate_Deactivate.Text, "Activate", TextCompare:=False) = 0 Then
                     RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                     RestaurantPOS14.ModClasses.con.Open()
-                    RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("Update R_Table set TableNo=@d1,Status='Activate' where TableNo=@d2")
+                    RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("Update R_Table set TableNo=@d1,Status='Activate' where TableNo=@d2 AND " & RestaurantPOS14.Tables.TableDeletion.VisibleStatusSql)
                     RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                     RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTableNo.Text)
                     RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d2", Me.txtTable.Text)
-                    RestaurantPOS14.ModClasses.cmd.ExecuteReader()
+                    If RestaurantPOS14.ModClasses.cmd.ExecuteNonQuery() = 0 Then Throw New System.InvalidOperationException("This table has been deleted or changed. Refresh the table list.")
                     RestaurantPOS14.ModClasses.con.Close()
                     Dim st As String = "activated the table '" & Me.txtTableNo.Text & "'"
                     RestaurantPOS14.ModFunc.LogFunc(Me.lblUser.Text, st)
@@ -880,11 +818,11 @@ Namespace RestaurantPOS14
                 If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.btnActivate_Deactivate.Text, "Deactivate", TextCompare:=False) = 0 Then
                     RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                     RestaurantPOS14.ModClasses.con.Open()
-                    RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("Update R_Table set TableNo=@d1,Status='Deactivate' where TableNo=@d2")
+                    RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("Update R_Table set TableNo=@d1,Status='Deactivate' where TableNo=@d2 AND " & RestaurantPOS14.Tables.TableDeletion.VisibleStatusSql)
                     RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                     RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.txtTableNo.Text)
                     RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d2", Me.txtTable.Text)
-                    RestaurantPOS14.ModClasses.cmd.ExecuteReader()
+                    If RestaurantPOS14.ModClasses.cmd.ExecuteNonQuery() = 0 Then Throw New System.InvalidOperationException("This table has been deleted or changed. Refresh the table list.")
                     RestaurantPOS14.ModClasses.con.Close()
                     Dim st2 As String = "deactivated the table '" & Me.txtTableNo.Text & "'"
                     RestaurantPOS14.ModFunc.LogFunc(Me.lblUser.Text, st2)

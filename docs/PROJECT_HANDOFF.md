@@ -3,7 +3,7 @@
 - Last updated: 24 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.14`
+- Application file version: `14.1.5.15`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -79,6 +79,10 @@ A new agent should read this document, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
 - Existing SQL Server data is never deleted by app setup or uninstall.
 
 ### Dine-in tables and unpaid bills
+
+- Back Office table deletion works regardless of open/closed/reserved/previously used state, subject to the existing Tables delete permission and confirmation. `Tables/TableDeletion.vb` sets the original `R_Table.Status` to `Deleted` and writes the existing Logs audit in one serializable transaction. Never replace this with physical deletion: legacy foreign keys can cascade into reservations/layout/mappings or reject history references.
+- Deleted table names remain reserved. Preserve parent keys, orders, invoice lines, reservations and layout/mapping records. Hide deleted tables from normal management, new-order selectors, layout editing and exports; permit their remaining open/served/prepared orders in Dine In Billing (including the existing waiter operator filter) until settled. Do not auto-cancel, mark paid or rewrite historical records. No new schema is needed.
+- Keep `TableDeletion.VisibleStatusSql` and `BillingStatusSql` consistent across those screens. Stale Activate/Deactivate actions must not revive deleted tables. Mutation tests belong only in the automatically named `CodexTableDeletion_*` synthetic databases.
 
 - Table numbers are business labels, not guaranteed integers. Valid examples include names, punctuation, Unicode text and merged-table sets.
 - Never feed a table label into an integer parser or concatenate it into SQL.
@@ -206,6 +210,7 @@ Important validation sources under `build/phase3`:
 - `ReceiptCurrencyLayoutVerification.vb`: `RM` formatting and amount alignment.
 - `ReceiptQuantityAndFooterLayoutVerification.vb`: whole quantities and footer alignment.
 - `DineInTableNameSmoke.vb`: named, Unicode and merged-table compatibility.
+- `TableDeletionSmoke.vb`: open/closed table removal, six legacy foreign keys, unchanged linked history, billing visibility, audit rollback and concurrent deletion in a disposable synthetic database.
 - `LoginPerformanceSmoke.vb`: PIN compatibility/performance and permission-cache behavior.
 - `UnpaidBillCancellationSmoke.vb`: transactional cancellation guards, rollback and concurrency.
 - `UnpaidBillCancellationUiSmoke.vb`: offscreen cashier-access dialog check; no live cancellation.
@@ -270,6 +275,7 @@ After cloning and opening the repository, use a prompt similar to:
 - Defensive review: `docs/DEFENSIVE_CODE_AUDIT.md`.
 - Final rounding: `docs/FINAL_BILL_ROUNDING.md`.
 - Unpaid cancellation: `docs/UNPAID_BILL_CANCELLATION.md`.
+- Back Office table deletion: `docs/TABLE_DELETION.md`.
 - Operational validation: `docs/OPERATIONAL_VALIDATION.md`.
 
 When this handoff and the implementation disagree, verify the current code and `CHANGELOG.md`, explain the discrepancy, and update this handoff as part of the next validated release.

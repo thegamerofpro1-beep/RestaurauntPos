@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-24 — Delete open or closed tables safely (14.1.5.15)
+
+- Back Office > Tables > Delete now removes open, closed, reserved and previously used tables from normal table selection. The existing Tables delete permission and an explicit confirmation still apply.
+- Uses the original R_Table Status field as a deletion marker, retaining the parent key and all linked orders, invoices, reservations, waiter mappings and layouts. No schema migration, cascading delete, cancellation, stock change or financial rewrite is performed. Deleted names remain reserved for history.
+- Deleted tables are hidden in Back Office, layout editing, new-order selection and table exports. Their open orders remain available in Dine In Billing for both regular users and waiters under the existing operator filtering. Completed receipts retain their original table links.
+- The deletion and audit entry commit atomically. Duplicate/concurrent deletions are harmless; missing audit writes roll back the status change. Stale Activate/Deactivate actions cannot revive deleted tables. Reset clears the prior selected table key.
+- Retains the combined new-PC SQL/prerequisite installer and customer-data preservation behavior from 14.1.5.14.
+
 ## 2026-10-24 — Combined new-PC setup (14.1.5.14)
 
 - Bundled the user's Microsoft-signed SQL Server 2008 R2 Express x64 with management tools, the verified PowerShell compatibility repair, and the existing app/runtime prerequisites in one setup.

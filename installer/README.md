@@ -64,7 +64,7 @@ The setup executable and its SHA-256 file are written to `output\installer`.
 For unattended deployment:
 
 ```powershell
-Hitech_RestaurantPOS14_Setup_14.1.5.14.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+Hitech_RestaurantPOS14_Setup_14.1.5.15.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 Prerequisite installation logs are kept under `%ProgramData%\RestaurantPOS14\InstallLogs`.

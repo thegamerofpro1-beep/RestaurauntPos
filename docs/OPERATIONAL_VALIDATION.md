@@ -1,5 +1,14 @@
 # Operational validation
 
+## 24 October 2026 - Back Office table deletion 14.1.5.15
+
+- Release x86 rebuilt successfully. No schema upgrade or database cleanup was added; schema version remains 6.
+- The 32-bit `TableDeletionSmoke` harness passed 40 checks in an automatically named disposable `CodexTableDeletion_*` database. It used original table definitions and all six original inbound R_Table foreign keys, including cascade-delete rules.
+- Open, closed/disabled and empty table deletion passed, with quoted/Unicode labels and a leading-space label with legacy trailing padding. All seven linked order/billing/reservation/layout/mapping snapshots were identical before/after, and the retained R_Table keys, labels, geometry and colors were unchanged. Only the explicitly selected table status and its audit record changed.
+- Deleted tables were excluded from normal table/management queries, retained open orders remained billable, duplicate/missing deletion was harmless, and stale activation excluded deleted rows. A simulated audit-write failure rolled the status change back. Two simultaneous deletion requests produced exactly one successful change/audit entry.
+- Mutations were confined to the synthetic fixture, which was removed after testing. No deletion was performed on the live customer database or the restored customer backup. Application-level delete permission and confirmation remain in place.
+- The final combined installer compiled successfully after the label-padding regression fix. Its 498,471,152-byte output matches the generated SHA-256 sidecar: `03D06FE33E690DB5D82B79292F8DAD6385FE0E1E60F4EE72DFA4A5B51E0C841B`. It retains the SQL/prerequisite package from 14.1.5.14 and its documented fresh-PC validation limits. No installation was run over the active customer deployment.
+
 ## 24 October 2026 - combined new-PC setup 14.1.5.14
 
 - Release x86 rebuilt with zero reported errors/warnings. The application changes in this release are version metadata only; the resource fixes and schema version 6 from 14.1.5.13 remain in place.

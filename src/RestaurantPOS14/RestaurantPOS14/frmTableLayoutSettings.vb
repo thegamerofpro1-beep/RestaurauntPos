@@ -306,7 +306,7 @@ Namespace RestaurantPOS14
                 Dim sqlConnection As System.Data.SqlClient.SqlConnection = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 sqlConnection.Open()
                 RestaurantPOS14.ModClasses.adp = New System.Data.SqlClient.SqlDataAdapter()
-                RestaurantPOS14.ModClasses.adp.SelectCommand = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(FloorNo) FROM R_Table Order by 1", sqlConnection)
+                RestaurantPOS14.ModClasses.adp.SelectCommand = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(FloorNo) FROM R_Table WHERE " & RestaurantPOS14.Tables.TableDeletion.VisibleStatusSql & " Order by 1", sqlConnection)
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet("ds")
                 RestaurantPOS14.ModClasses.adp.Fill(RestaurantPOS14.ModClasses.ds)
                 Dim dataTable As System.Data.DataTable = RestaurantPOS14.ModClasses.ds.Tables(0)
@@ -394,7 +394,7 @@ Namespace RestaurantPOS14
             Try
                 RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select TableLayout.TableNo,Lx,Ly,FontSize,Px,Py,RTRIM(Shape) from TableLayout,R_Table where TableLayout.TableNo=R_Table.TableNo and FloorNo=@d1 order by 1")
+                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select TableLayout.TableNo,Lx,Ly,FontSize,Px,Py,RTRIM(Shape) from TableLayout,R_Table where TableLayout.TableNo=R_Table.TableNo and " & RestaurantPOS14.Tables.TableDeletion.VisibleStatusSql & " and FloorNo=@d1 order by 1")
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.cmbFloorNo.Text)
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 Me.acControl = Nothing
