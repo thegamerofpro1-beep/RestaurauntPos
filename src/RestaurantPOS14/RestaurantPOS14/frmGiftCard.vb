@@ -850,12 +850,13 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable)
                 dataSet.Tables.Add(dataTable2)
                 dataSet.WriteXmlSchema("GiftCard.xml")
-                Dim rptGiftCard2 As RestaurantPOS14.rptGiftCard = New RestaurantPOS14.rptGiftCard()
+                Using rptGiftCard2 As RestaurantPOS14.rptGiftCard = New RestaurantPOS14.rptGiftCard()
                 rptGiftCard2.SetDataSource(dataSet)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptGiftCard2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
-                rptGiftCard2.Dispose()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptGiftCard2.Close()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

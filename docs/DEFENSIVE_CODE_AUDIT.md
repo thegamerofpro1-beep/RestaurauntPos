@@ -1,5 +1,7 @@
 # Defensive code audit
 
+The 24 October 2026 resource audit (14.1.5.13) is recorded in `OPERATIONAL_VALIDATION.md`. It covers all 238 form constructors/drawing/disposal paths, remaining dynamic-list ownership, bounded Kitchen Display cards, QR/theme/drawing/printing cleanup, scoped Crystal reports, WMI cleanup and form-owned timers. `build/phase3/Audit-ResourceOwnership.ps1` is the repeatable source guard. Historical customer records were verified unchanged on the isolated restored fixture; the resource fixes add no data cleanup or migration.
+
 ## Scope
 
 The audit covered all 603 Visual Basic files in `src/RestaurantPOS14/RestaurantPOS14` (approximately 489,655 lines), the application startup path, database compatibility layer, printing and Crystal report wrappers, external integrations, and the installer inputs. The application is recovered/decompiled .NET Framework 4.8 WinForms code, so the checks combine compiler validation, security scanning, targeted pattern analysis, and bounded smoke tests.

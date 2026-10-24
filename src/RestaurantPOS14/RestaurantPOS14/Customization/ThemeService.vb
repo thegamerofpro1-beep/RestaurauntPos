@@ -31,7 +31,7 @@ Namespace RestaurantPOS14.Customization
             ApplyThemeName(control, settings.ThemeName, result)
 
             If settings.FontSizePoints > 0.0F Then
-                control.Font = New Font(control.Font.FontFamily, settings.FontSizePoints, control.Font.Style, GraphicsUnit.Point)
+                ImageResources.SetFont(control, New Font(control.Font.FontFamily, settings.FontSizePoints, control.Font.Style, GraphicsUnit.Point))
             End If
 
             If settings.TouchScale <> 1.0F AndAlso TypeOf control Is ButtonBase Then

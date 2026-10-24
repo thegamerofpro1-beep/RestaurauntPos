@@ -1,5 +1,18 @@
 # Operational validation
 
+## 24 October 2026 - full resource audit release 14.1.5.13
+
+- `Audit-ResourceOwnership.ps1` scanned 611 application VB files: 78 scoped report allocations and 83 explicitly owned/scoped runtime font sites, with zero flagged ownership patterns. Designer-generated shared resources and normal framework-owned control components are distinguished from repeated runtime allocations.
+- All 238 application forms passed three construction/button-or-image-drawing/disposal rounds (714 form lifecycles), including the two forms needing constructor arguments. No form types were skipped. Native GDI counts at pass boundaries were 52, 55 and 58; the test bounds cache growth rather than claiming every framework cache has zero allocations.
+- Targeted non-empty handlers passed 345 refreshes and 5,582 drawing checks in total: 121 customer/printer/kitchen refreshes and 5,230 paints in the parent harness; 224 synthetic pizza/topping/modifier refreshes and 352 paints in a separate process. The customer lookup tables were not seeded or edited; synthetic pizza rows live only in a separate `CodexResourceLists_*` database.
+- The 9,099-ticket customer Kitchen Display result set remained accessible through first/middle/latest pages, with at most 24 live cards. Native GDI handles remained 55 -> 55 through the paging/disposal test. No BUMP action, order save or status update was invoked.
+- Theme fonts passed 100 replacement/paint rounds; QR refresh/close released owned bitmaps. Owner-drawn tabs passed 320 draws across all orientations while preserving the caller's graphics transform. Eight checklist pages were rendered to an in-memory surface without Windows print jobs.
+- All 71 embedded Crystal report template types loaded/disposed twice. The available customer DIB/TA/EB receipts exported successfully to PDF using current embedded wrappers. This backup has no home-delivery invoice lines, so HD was covered by template loading and existing receipt compatibility checks rather than a customer HD export.
+- Full SHA-256 before/after row signatures matched across all 108 tables / 1,802,515 rows in the isolated upgraded customer fixture. The active installed 14.1.5.7 application and `RPOS_DB` were not modified. No SQL migration or historical cleanup was added in this release.
+- Release x86 rebuilt successfully with zero reported build errors/warnings. Inno Setup compiled the final 14.1.5.13 package successfully; bundled prerequisite hashes and the generated installer SHA-256 sidecar matched. The final installer is 233,886,555 bytes with SHA-256 `C7F7EE27252D52DA08FF9DBC604F581AB2CFE46F1E90127103E334F2D8406BA9`.
+
+These are graphics/resource and read-only regression checks, not live financial actions. They do not validate every business workflow or replace an attended customer-PC receipt/printer/drawer check. Use the customer's freshest live database or fresh backup, never the older test backup over newer sales.
+
 ## 24 October 2026 - table-button release 14.1.5.12
 
 - Extended cleanup to standard/available/waiter-assigned tables, floor-layout tables and the layout editor, including owned fonts and the Front Office's retained table dialogs.

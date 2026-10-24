@@ -1196,14 +1196,15 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("PurchaseDayBook.xml")
-                Dim rptPurchaseDayBook2 As RestaurantPOS14.rptPurchaseDayBook = New RestaurantPOS14.rptPurchaseDayBook()
+                Using rptPurchaseDayBook2 As RestaurantPOS14.rptPurchaseDayBook = New RestaurantPOS14.rptPurchaseDayBook()
                 rptPurchaseDayBook2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptPurchaseDayBook2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptPurchaseDayBook2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptPurchaseDayBook2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptPurchaseDayBook2.Close()
-                rptPurchaseDayBook2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1249,7 +1250,7 @@ Namespace RestaurantPOS14
             RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
             RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
             RestaurantPOS14.ModClasses.ds.WriteXmlSchema("LedgerBookNew.xml")
-            Dim rptGeneralLedger2 As RestaurantPOS14.rptGeneralLedger = New RestaurantPOS14.rptGeneralLedger()
+            Using rptGeneralLedger2 As RestaurantPOS14.rptGeneralLedger = New RestaurantPOS14.rptGeneralLedger()
             rptGeneralLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
             rptGeneralLedger2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
             rptGeneralLedger2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
@@ -1258,8 +1259,9 @@ Namespace RestaurantPOS14
             rptGeneralLedger2.SetParameterValue("p3", "Cash Book")
             RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptGeneralLedger2
             Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+            RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
             rptGeneralLedger2.Close()
-            rptGeneralLedger2.Dispose()
+            End Using
         End Sub
 
         Private Sub btnSupplierLedger_Click(sender As Object, e As System.EventArgs)
@@ -1316,7 +1318,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("SupplierLedger.xml")
-                Dim rptSupplierLedger2 As RestaurantPOS14.rptSupplierLedger = New RestaurantPOS14.rptSupplierLedger()
+                Using rptSupplierLedger2 As RestaurantPOS14.rptSupplierLedger = New RestaurantPOS14.rptSupplierLedger()
                 rptSupplierLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptSupplierLedger2.SetParameterValue("p1", Me.DateTimePicker3.Value.[Date])
                 rptSupplierLedger2.SetParameterValue("p2", Me.DateTimePicker2.Value.[Date])
@@ -1329,8 +1331,9 @@ Namespace RestaurantPOS14
                 rptSupplierLedger2.SetParameterValue("OBB", Me.OBB)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptSupplierLedger2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
-                rptSupplierLedger2.Dispose()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptSupplierLedger2.Close()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1370,14 +1373,15 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("TrialBalanceAccounting.xml")
-                Dim rptTrialBalance2 As RestaurantPOS14.rptTrialBalance = New RestaurantPOS14.rptTrialBalance()
+                Using rptTrialBalance2 As RestaurantPOS14.rptTrialBalance = New RestaurantPOS14.rptTrialBalance()
                 rptTrialBalance2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptTrialBalance2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptTrialBalance2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptTrialBalance2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptTrialBalance2.Close()
-                rptTrialBalance2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1404,7 +1408,7 @@ Namespace RestaurantPOS14
 
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer1.Enabled = True
-                Dim rptPurchase2 As RestaurantPOS14.rptPurchase = New RestaurantPOS14.rptPurchase()
+                Using rptPurchase2 As RestaurantPOS14.rptPurchase = New RestaurantPOS14.rptPurchase()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -1433,8 +1437,9 @@ Namespace RestaurantPOS14
                 rptPurchase2.SetParameterValue("P2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptPurchase2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptPurchase2.Close()
-                rptPurchase2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1474,7 +1479,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("Expenses.xml")
-                Dim rptExpenses2 As RestaurantPOS14.rptExpenses = New RestaurantPOS14.rptExpenses()
+                Using rptExpenses2 As RestaurantPOS14.rptExpenses = New RestaurantPOS14.rptExpenses()
                 rptExpenses2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 RestaurantPOS14.ModClasses.con.Open()
@@ -1494,8 +1499,9 @@ Namespace RestaurantPOS14
                 rptExpenses2.SetParameterValue("p4", Microsoft.VisualBasic.DateAndTime.Today)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptExpenses2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptExpenses2.Close()
-                rptExpenses2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1566,13 +1572,14 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("GeneralDayBook.xml")
-                Dim rptGeneralDayBook2 As RestaurantPOS14.rptGeneralDayBook = New RestaurantPOS14.rptGeneralDayBook()
+                Using rptGeneralDayBook2 As RestaurantPOS14.rptGeneralDayBook = New RestaurantPOS14.rptGeneralDayBook()
                 rptGeneralDayBook2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptGeneralDayBook2.SetParameterValue("p1", Me.DateTimePicker1.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptGeneralDayBook2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptGeneralDayBook2.Close()
-                rptGeneralDayBook2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1597,13 +1604,14 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("Creditors.xml")
-                Dim rptCreditors2 As RestaurantPOS14.rptCreditors = New RestaurantPOS14.rptCreditors()
+                Using rptCreditors2 As RestaurantPOS14.rptCreditors = New RestaurantPOS14.rptCreditors()
                 rptCreditors2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptCreditors2.SetParameterValue("p1", Microsoft.VisualBasic.DateAndTime.Today)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptCreditors2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptCreditors2.Close()
-                rptCreditors2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1650,7 +1658,7 @@ Namespace RestaurantPOS14
 
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer1.Enabled = True
-                Dim rptStockTransfer2 As RestaurantPOS14.rptStockTransfer = New RestaurantPOS14.rptStockTransfer()
+                Using rptStockTransfer2 As RestaurantPOS14.rptStockTransfer = New RestaurantPOS14.rptStockTransfer()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -1677,8 +1685,9 @@ Namespace RestaurantPOS14
                 rptStockTransfer2.SetParameterValue("P2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptStockTransfer2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptStockTransfer2.Close()
-                rptStockTransfer2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1749,14 +1758,15 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable)
                 dataSet.Tables.Add(dataTable2)
                 dataSet.WriteXmlSchema("OutputTaxZ.xml")
-                Dim rptTax2 As RestaurantPOS14.rptTax = New RestaurantPOS14.rptTax()
+                Using rptTax2 As RestaurantPOS14.rptTax = New RestaurantPOS14.rptTax()
                 rptTax2.SetDataSource(dataSet)
                 rptTax2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptTax2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptTax2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
-                rptTax2.Dispose()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptTax2.Close()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1809,15 +1819,16 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable)
                 dataSet.Tables.Add(dataTable2)
                 dataSet.WriteXmlSchema("InputTaxReport.xml")
-                Dim rptInputTax2 As RestaurantPOS14.rptInputTax = New RestaurantPOS14.rptInputTax()
+                Using rptInputTax2 As RestaurantPOS14.rptInputTax = New RestaurantPOS14.rptInputTax()
                 rptInputTax2.Subreports(CInt((0))).SetDataSource(dataSet)
                 rptInputTax2.SetDataSource(dataSet)
                 rptInputTax2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptInputTax2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptInputTax2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
-                rptInputTax2.Dispose()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptInputTax2.Close()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1905,7 +1916,7 @@ Namespace RestaurantPOS14
                 End If
 
                 RestaurantPOS14.ModClasses.con.Close()
-                Dim rptBalanceSheet2 As RestaurantPOS14.rptBalanceSheet = New RestaurantPOS14.rptBalanceSheet()
+                Using rptBalanceSheet2 As RestaurantPOS14.rptBalanceSheet = New RestaurantPOS14.rptBalanceSheet()
                 rptBalanceSheet2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptBalanceSheet2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptBalanceSheet2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
@@ -1914,6 +1925,8 @@ Namespace RestaurantPOS14
                 rptBalanceSheet2.SetParameterValue("p5", Me.c)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptBalanceSheet2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

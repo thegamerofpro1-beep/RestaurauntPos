@@ -20,7 +20,7 @@ Namespace RestaurantPOS14
     Public Class frmPizzaPOS
         Inherits System.Windows.Forms.Form
 
-        Private Shared __ENCList As System.Collections.Generic.List(Of System.WeakReference)
+        Private Shared __ENCList As New System.Collections.Generic.List(Of System.WeakReference)()
 
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("flpPizzaSize")>
         Private _flpPizzaSize As System.Windows.Forms.FlowLayoutPanel
@@ -154,7 +154,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("Column1")>
         Private _Column1 As System.Windows.Forms.DataGridViewTextBoxColumn
 
-        Private UserButtons As System.Collections.Generic.List(Of CButtonLib.CButton)
 
         Private Rate As Double
 
@@ -900,7 +899,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpPizzaSize.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpPizzaSize)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
                     cbutton.Text = RestaurantPOS14.ModClasses.rdr.GetValue(CInt((0))).ToString()
@@ -918,8 +917,7 @@ Namespace RestaurantPOS14
                     cbutton.UseMnemonic = False
                     cbutton.BackColor = System.Drawing.Color.Transparent
                     cbutton.BorderShow = False
-                    cbutton.Font = New System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(cbutton)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpPizzaSize.Controls.Add(cbutton)
                     AddHandler cbutton.Click, AddressOf Me.btnSize_Click
                 End While
@@ -939,7 +937,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpPizza.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpPizza)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
                     cbutton.Text = RestaurantPOS14.ModClasses.rdr.GetValue(CInt((0))).ToString()
@@ -957,8 +955,7 @@ Namespace RestaurantPOS14
                     cbutton.UseMnemonic = False
                     cbutton.BackColor = System.Drawing.Color.Transparent
                     cbutton.BorderShow = False
-                    cbutton.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(cbutton)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpPizza.Controls.Add(cbutton)
                 End While
 
@@ -998,7 +995,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpPizza.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpPizza)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
                     cbutton.Text = RestaurantPOS14.ModClasses.rdr.GetValue(CInt((0))).ToString()
@@ -1016,8 +1013,7 @@ Namespace RestaurantPOS14
                     cbutton.UseMnemonic = False
                     cbutton.BackColor = System.Drawing.Color.Transparent
                     cbutton.BorderShow = False
-                    cbutton.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(cbutton)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpPizza.Controls.Add(cbutton)
                     AddHandler cbutton.Click, AddressOf Me.btnPizza_Click
                     AddHandler cbutton.Click, AddressOf Me.btnPizza_MouseHover

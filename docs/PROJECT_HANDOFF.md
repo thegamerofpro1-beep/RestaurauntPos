@@ -3,7 +3,7 @@
 - Last updated: 24 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.12`
+- Application file version: `14.1.5.13`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -147,7 +147,7 @@ Receipt `.rpt` resources are binary. Use the existing Crystal updater/verificati
 
 ## Installer and upgrades
 
-### Image and customer-data safety in 14.1.5.11
+### Image and customer-data safety in 14.1.5.11-14.1.5.13
 
 - `Customization/ImageResources.vb` owns application-created bitmaps/fonts and releases input streams before images enter controls. Use its detached file/blob loaders and owned picture/background/font setters for runtime resources. Pass `takeOwnership:=False` for shared background resources.
 - Table selectors and floor-layout/editor refreshes use the same disposal helper. Do not reintroduce historical button lists or Controls.Clear without disposal. `TableButtonLayout` supplies display-only defaults for absent/invalid saved geometry, fonts and shapes; it must not backfill customer records merely to display them. Front Office owns/disposes its three retained table dialogs.
@@ -156,6 +156,8 @@ Receipt `.rpt` resources are binary. Use the existing Crystal updater/verificati
 - Missing external menu images display placeholders and do not abort billing. Startup must not edit Dish records to repair image paths.
 - The September customer backup is a test fixture. Customers may have newer sales on the same old app. Upgrade their latest live database; never restore the older test backup over it.
 - Installer recovery files remain under ProgramData RestaurantPOS14 UpgradeBackups. Mutation tests use a separately restored database named `CodexCustomerUpgrade_*`, never the active RPOS_DB.
+- All dynamic list screens use owned-font/control-tree cleanup, including modifier/topping/pizza/note/waiter/wallet/printer lists. Runtime theme fonts and QR previews use the same ownership helper. Printing/drawing allocations and local Crystal reports are scoped for failure cleanup; preview sources detach when the modal viewer returns.
+- Kitchen Display must bound live cards to 24 and retain paging access to every matching ticket. The legacy customer data contains thousands of old `Paid Directly` tickets; do not clean or mark those records to reduce UI resource use. The existing BUMP action remains an explicit operator action, disabled for an empty ticket. Hidden screens do not poll.
 
 Build from the repository root:
 
@@ -203,6 +205,9 @@ Important validation sources under `build/phase3`:
 - `ImageResourceUpgradeSmoke.vb`: 32-bit safe same-file image saving, external-lock preservation, missing/corrupt image fallback, resource ownership, full row-hash preservation across migration, simulated newer records/unknown columns, and repeated real category/search handlers against an isolated restored customer backup.
 - Compile that harness together with `TableResourceRegression.vb` using `/main:ImageResourceUpgradeSmoke`. `--tables-only` runs table/floor/editor refreshes, direct painting, handle-growth checks and read-only selection with full before/after database row hashes. `--tables-quick` runs only the table-handler diagnostics. Both refuse non-fixture database names and use the existing isolated settings injection. The table regression does not save orders or layouts.
 - `--verify-table-snapshot` compares all current row signatures with an existing `customer-records-before.sha256.txt` in the scratch directory; use it after a handler-only run when that baseline was captured before testing. It also checks padded/mixed legacy table-label sorting.
+- Include `AllScreenResourceRegression.vb` when compiling the shared harness. `--screens-only` wraps all-screen drawing, repeated list refreshes, kitchen paging, theme/QR, checklist/tab drawing and report-template checks in full before/after row hashing. `--screens-quick` runs handlers without hashing; `--receipts-only` exports the available DIB/TA/EB customer receipts without printing or changing data.
+- The pizza handler test runs a separate process using an explicit `CodexResourceLists_*` synthetic lookup database because the legacy connection bridge is captured at process startup. It needs populated PizzaSize/PizzaMaster/PizzaTopping/PizzaModifier fixtures, never edits the customer database and never uses real sales. Keep the prefix guard and isolate settings in memory.
+- `Audit-ResourceOwnership.ps1` scans all application VB files for unowned runtime fonts, retained dynamic-button lists, undisposed control clearing, file-locking image loads, unscoped report/drawing allocations and unowned UI timers.
 - `AllReceiptRenderSmoke.vb` and `RoundingReceiptRenderSmoke.vb`: receipt PDF render checks. These query schema/data read-only and replace rounding fixtures in memory; they do not create sales.
 
 Most harness executables are generated locally and excluded from Git. Build them from their checked-in `.vb` sources using x86 .NET Framework references and the Release application assembly, then copy `RestaurantPOS14.exe.config` beside harnesses that initialize application settings.

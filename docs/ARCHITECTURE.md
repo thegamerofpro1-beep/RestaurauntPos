@@ -4,6 +4,8 @@ Runtime image ownership is centralized in `Customization/ImageResources.vb` (14.
 
 Table selectors, floor layouts and the layout editor share that ownership model (14.1.5.12). `TableButtonLayout` renders missing/invalid legacy layouts with in-memory defaults and supplies SQL Server 2008-compatible sorting for arbitrary table labels. It never writes back layout defaults or renames customer tables. The POS disposes its retained table-selection forms when closing.
 
+The 14.1.5.13 audit extends that model to every remaining dynamic list and QR/theme refresh. Kitchen Display pages the unchanged ticket result set with 24 live cards; its bound is a UI resource limit, never a database cleanup rule. Crystal report locals, checklist printing and owner-drawn tab resources use exception-safe scopes. Preview callers detach the completed report source; form-owned timers and WMI objects are disposed by their corresponding owners/scopes.
+
 Phase 2 is additive and backward-compatible. Existing SQL consumers still compile against the static `ConnectionString.cs` field and Crystal Reports remains the default report engine, but those compatibility paths now resolve through the settings, printing, payment, report, and integration hosts.
 
 ## Configuration flow

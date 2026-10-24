@@ -19678,7 +19678,7 @@ Namespace RestaurantPOS14
                 Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSKOTInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSKOTInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSKOTInvoice_Kitchen()
+                Using rptRestaurantPOSKOTInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSKOTInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSKOTInvoice_Kitchen()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -19710,7 +19710,7 @@ Namespace RestaurantPOS14
                 Next
 
                 rptRestaurantPOSKOTInvoice_Kitchen2.Close()
-                rptRestaurantPOSKOTInvoice_Kitchen2.Dispose()
+                End Using
             Next
         End Sub
 
@@ -19746,18 +19746,19 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Suppressed exception in frmPOS", suppressedException)
             End Try
 
-            Dim printDocument As System.Drawing.Printing.PrintDocument = New System.Drawing.Printing.PrintDocument()
+            Using printDocument As System.Drawing.Printing.PrintDocument = New System.Drawing.Printing.PrintDocument()
             If Not String.IsNullOrEmpty(printer) Then
                 printDocument.PrinterSettings.PrinterName = printer
             End If
 
             AddHandler printDocument.PrintPage, AddressOf Me.PrintChecklist_PrintPage
             printDocument.Print()
+            End Using
         End Sub
 
         Private Sub PrintChecklist_PrintPage(sender As Object, e As System.Drawing.Printing.PrintPageEventArgs)
-            Dim font As System.Drawing.Font = New System.Drawing.Font("Arial", 9F)
-            Dim bold As System.Drawing.Font = New System.Drawing.Font("Arial", 10F, System.Drawing.FontStyle.Bold)
+            Using font As System.Drawing.Font = New System.Drawing.Font("Arial", 9F)
+            Using bold As System.Drawing.Font = New System.Drawing.Font("Arial", 10F, System.Drawing.FontStyle.Bold)
             Dim y As Single = 10F
             Dim hotelName As String = ""
             Dim address1 As String = ""
@@ -19927,6 +19928,8 @@ Namespace RestaurantPOS14
             Next
 
             e.Graphics.DrawString("Total items: " & Microsoft.VisualBasic.CompilerServices.Conversions.ToString(totalItems), bold, System.Drawing.Brushes.Black, 10F, y)
+            End Using
+            End Using
         End Sub
 
         Public Sub FillGroup()
@@ -21075,7 +21078,7 @@ Namespace RestaurantPOS14
 
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSFinalBillKOTInvoice2 As RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice = New RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice()
+                Using rptRestaurantPOSFinalBillKOTInvoice2 As RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice = New RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -21130,7 +21133,7 @@ Namespace RestaurantPOS14
 
                 RestaurantPOS14.ModFunc.GetPrinterName(Me.txtTillID.Text, rptRestaurantPOSFinalBillKOTInvoice2)
                 rptRestaurantPOSFinalBillKOTInvoice2.Close()
-                rptRestaurantPOSFinalBillKOTInvoice2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -21153,7 +21156,7 @@ Namespace RestaurantPOS14
                 Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSTAInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSTAInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSTAInvoice_Kitchen()
+                Using rptRestaurantPOSTAInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSTAInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSTAInvoice_Kitchen()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -21185,14 +21188,14 @@ Namespace RestaurantPOS14
                 Next
 
                 rptRestaurantPOSTAInvoice_Kitchen2.Close()
-                rptRestaurantPOSTAInvoice_Kitchen2.Dispose()
+                End Using
             Next
         End Sub
 
         Public Sub Print2Func2()
             MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
             Me.Timer4.Enabled = True
-            Dim rptRestaurantPOSTAInvoice2 As RestaurantPOS14.rptRestaurantPOSTAInvoice = New RestaurantPOS14.rptRestaurantPOSTAInvoice()
+            Using rptRestaurantPOSTAInvoice2 As RestaurantPOS14.rptRestaurantPOSTAInvoice = New RestaurantPOS14.rptRestaurantPOSTAInvoice()
             Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
             Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
             Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -21247,7 +21250,7 @@ Namespace RestaurantPOS14
 
             RestaurantPOS14.ModFunc.GetPrinterName(Me.txtTillID.Text, rptRestaurantPOSTAInvoice2)
             rptRestaurantPOSTAInvoice2.Close()
-            rptRestaurantPOSTAInvoice2.Dispose()
+            End Using
         End Sub
 
         Public Sub Print2()
@@ -21284,7 +21287,7 @@ Namespace RestaurantPOS14
                 Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSHDInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSHDInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSHDInvoice_Kitchen()
+                Using rptRestaurantPOSHDInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSHDInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSHDInvoice_Kitchen()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -21316,14 +21319,14 @@ Namespace RestaurantPOS14
                 Next
 
                 rptRestaurantPOSHDInvoice_Kitchen2.Close()
-                rptRestaurantPOSHDInvoice_Kitchen2.Dispose()
+                End Using
             Next
         End Sub
 
         Public Sub Print3Func2()
             MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
             Me.Timer4.Enabled = True
-            Dim rptRestaurantPOSHDInvoice2 As RestaurantPOS14.rptRestaurantPOSHDInvoice = New RestaurantPOS14.rptRestaurantPOSHDInvoice()
+            Using rptRestaurantPOSHDInvoice2 As RestaurantPOS14.rptRestaurantPOSHDInvoice = New RestaurantPOS14.rptRestaurantPOSHDInvoice()
             Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
             Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
             Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -21353,7 +21356,7 @@ Namespace RestaurantPOS14
             rptRestaurantPOSHDInvoice2.SetParameterValue("DP", Me.txtDeliveryPerson.Text)
             RestaurantPOS14.ModFunc.GetPrinterName(Me.txtTillID.Text, rptRestaurantPOSHDInvoice2)
             rptRestaurantPOSHDInvoice2.Close()
-            rptRestaurantPOSHDInvoice2.Dispose()
+            End Using
         End Sub
 
         Public Sub Print3()
@@ -23917,7 +23920,7 @@ Namespace RestaurantPOS14
                 Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSEBInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSEBInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSEBInvoice_Kitchen()
+                Using rptRestaurantPOSEBInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSEBInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSEBInvoice_Kitchen()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -23949,14 +23952,14 @@ Namespace RestaurantPOS14
                 Next
 
                 rptRestaurantPOSEBInvoice_Kitchen2.Close()
-                rptRestaurantPOSEBInvoice_Kitchen2.Dispose()
+                End Using
             Next
         End Sub
 
         Public Sub Print4Func2()
             MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
             Me.Timer4.Enabled = True
-            Dim rptRestaurantPOSEBInvoice2 As RestaurantPOS14.rptRestaurantPOSEBInvoice = New RestaurantPOS14.rptRestaurantPOSEBInvoice()
+            Using rptRestaurantPOSEBInvoice2 As RestaurantPOS14.rptRestaurantPOSEBInvoice = New RestaurantPOS14.rptRestaurantPOSEBInvoice()
             Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
             Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
             Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -24011,7 +24014,7 @@ Namespace RestaurantPOS14
 
             RestaurantPOS14.ModFunc.GetPrinterName(Me.txtTillID.Text, rptRestaurantPOSEBInvoice2)
             rptRestaurantPOSEBInvoice2.Close()
-            rptRestaurantPOSEBInvoice2.Dispose()
+            End Using
         End Sub
 
         Private Shared Function GetEInvoiceBillingTable(billType As String) As String
@@ -24746,11 +24749,14 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub TabControl1_DrawItem(sender As Object, e As System.Windows.Forms.DrawItemEventArgs)
+            If e.Index < 0 OrElse e.Index >= Me.TabControl1.TabPages.Count Then Return
+            Dim drawingState = e.Graphics.Save()
+            Try
             Dim tabPage As System.Windows.Forms.TabPage = Me.TabControl1.TabPages(e.Index)
             Dim tabRect As System.Drawing.Rectangle = Me.TabControl1.GetTabRect(e.Index)
-            Dim solidBrush As System.Drawing.SolidBrush = New System.Drawing.SolidBrush(System.Drawing.Color.White)
-            Dim solidBrush2 As System.Drawing.SolidBrush = New System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(58, 58, 56))
-            Dim stringFormat As System.Drawing.StringFormat = New System.Drawing.StringFormat()
+            Using solidBrush As System.Drawing.SolidBrush = New System.Drawing.SolidBrush(System.Drawing.Color.White)
+            Using solidBrush2 As System.Drawing.SolidBrush = New System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(58, 58, 56))
+            Using stringFormat As System.Drawing.StringFormat = New System.Drawing.StringFormat()
             stringFormat.Alignment = System.Drawing.StringAlignment.Center
             stringFormat.LineAlignment = System.Drawing.StringAlignment.Center
             If(e.State And System.Windows.Forms.DrawItemState.Selected) <> System.Windows.Forms.DrawItemState.None Then
@@ -24773,9 +24779,12 @@ Namespace RestaurantPOS14
 
             e.Graphics.FillRectangle(solidBrush, tabRect)
             e.Graphics.DrawString(tabPage.Text, e.Font, solidBrush2, tabRect, stringFormat)
-            e.Graphics.ResetTransform()
-            solidBrush.Dispose()
-            solidBrush2.Dispose()
+            End Using
+            End Using
+            End Using
+            Finally
+                e.Graphics.Restore(drawingState)
+            End Try
         End Sub
 
         Public Sub btnKOTUpdate_Click(sender As Object, e As System.EventArgs)
@@ -25055,7 +25064,7 @@ Namespace RestaurantPOS14
                 Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSUpdatedKOTInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSUpdatedKOTInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSUpdatedKOTInvoice_Kitchen()
+                Using rptRestaurantPOSUpdatedKOTInvoice_Kitchen2 As RestaurantPOS14.rptRestaurantPOSUpdatedKOTInvoice_Kitchen = New RestaurantPOS14.rptRestaurantPOSUpdatedKOTInvoice_Kitchen()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -25092,7 +25101,7 @@ Namespace RestaurantPOS14
                 Next
 
                 rptRestaurantPOSUpdatedKOTInvoice_Kitchen2.Close()
-                rptRestaurantPOSUpdatedKOTInvoice_Kitchen2.Dispose()
+                End Using
             Next
         End Sub
 
@@ -25113,7 +25122,7 @@ Namespace RestaurantPOS14
                 Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSVoidKOT_Kitchen2 As RestaurantPOS14.rptRestaurantPOSVoidKOT_Kitchen = New RestaurantPOS14.rptRestaurantPOSVoidKOT_Kitchen()
+                Using rptRestaurantPOSVoidKOT_Kitchen2 As RestaurantPOS14.rptRestaurantPOSVoidKOT_Kitchen = New RestaurantPOS14.rptRestaurantPOSVoidKOT_Kitchen()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -25145,7 +25154,7 @@ Namespace RestaurantPOS14
                 Next
 
                 rptRestaurantPOSVoidKOT_Kitchen2.Close()
-                rptRestaurantPOSVoidKOT_Kitchen2.Dispose()
+                End Using
             Next
         End Sub
 
@@ -25524,14 +25533,14 @@ Namespace RestaurantPOS14
                     MyBase.Controls.Add(Me.lblEBError)
                     Me.einvTip = New System.Windows.Forms.ToolTip()
                     Me.einvTip.ShowAlways = True
-                    Me.einvTimer = New System.Windows.Forms.Timer()
+                    Me.einvTimer = New System.Windows.Forms.Timer(Me.components)
                     Me.einvTimer.Interval = 5000
                     AddHandler Me.einvTimer.Tick, Sub() Me.RefreshEInvoiceStatusUI()
                     Me.einvTimer.Start()
                     Me.RefreshEInvoiceStatusUI()
                     Me.EnsureEInvoiceSchema()
                     Me.LoadEInvoiceConfig()
-                    Me.einvProcTimer = New System.Windows.Forms.Timer()
+                    Me.einvProcTimer = New System.Windows.Forms.Timer(Me.components)
                     Me.einvProcTimer.Interval = 10000
                     AddHandler Me.einvProcTimer.Tick, Async Sub() Await Me.ProcessEInvoiceQueueAsync()
                     Me.einvProcTimer.Start()

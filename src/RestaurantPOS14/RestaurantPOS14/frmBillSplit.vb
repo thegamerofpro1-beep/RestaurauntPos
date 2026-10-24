@@ -3016,7 +3016,7 @@ Namespace RestaurantPOS14
 
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer4.Enabled = True
-                Dim rptRestaurantPOSFinalBillKOTInvoice2 As RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice = New RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice()
+                Using rptRestaurantPOSFinalBillKOTInvoice2 As RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice = New RestaurantPOS14.rptRestaurantPOSFinalBillKOTInvoice()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -3064,7 +3064,7 @@ Namespace RestaurantPOS14
 
                 RestaurantPOS14.ModFunc.GetPrinterName(System.Net.Dns.GetHostName(), rptRestaurantPOSFinalBillKOTInvoice2)
                 rptRestaurantPOSFinalBillKOTInvoice2.Close()
-                rptRestaurantPOSFinalBillKOTInvoice2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

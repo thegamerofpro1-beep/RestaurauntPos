@@ -686,7 +686,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("CreditCustomerLedgerNewX2.xml")
-                Dim rptCreditCustomerLedger2 As RestaurantPOS14.rptCreditCustomerLedger = New RestaurantPOS14.rptCreditCustomerLedger()
+                Using rptCreditCustomerLedger2 As RestaurantPOS14.rptCreditCustomerLedger = New RestaurantPOS14.rptCreditCustomerLedger()
                 rptCreditCustomerLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptCreditCustomerLedger2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptCreditCustomerLedger2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
@@ -696,8 +696,9 @@ Namespace RestaurantPOS14
                 rptCreditCustomerLedger2.SetParameterValue("OBB", Me.OBB)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptCreditCustomerLedger2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptCreditCustomerLedger2.Close()
-                rptCreditCustomerLedger2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -738,7 +739,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("CreditCustomerLedgerNew1X2.xml")
-                Dim rptCreditCustomerLedger2 As RestaurantPOS14.rptCreditCustomerLedger1 = New RestaurantPOS14.rptCreditCustomerLedger1()
+                Using rptCreditCustomerLedger2 As RestaurantPOS14.rptCreditCustomerLedger1 = New RestaurantPOS14.rptCreditCustomerLedger1()
                 rptCreditCustomerLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptCreditCustomerLedger2.SetParameterValue("p1", Me.DateTimePicker2.Value.[Date])
                 rptCreditCustomerLedger2.SetParameterValue("p2", Me.DateTimePicker1.Value.[Date])
@@ -746,8 +747,9 @@ Namespace RestaurantPOS14
                 rptCreditCustomerLedger2.SetParameterValue("OBB", Me.OBB)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptCreditCustomerLedger2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptCreditCustomerLedger2.Close()
-                rptCreditCustomerLedger2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -769,12 +771,13 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("CreditCustomerBalance.xml")
-                Dim rptCreditCustomerBalance2 As RestaurantPOS14.rptCreditCustomerBalance = New RestaurantPOS14.rptCreditCustomerBalance()
+                Using rptCreditCustomerBalance2 As RestaurantPOS14.rptCreditCustomerBalance = New RestaurantPOS14.rptCreditCustomerBalance()
                 rptCreditCustomerBalance2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptCreditCustomerBalance2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptCreditCustomerBalance2.Close()
-                rptCreditCustomerBalance2.Dispose()
+                End Using
             Catch ex As System.Exception
                 MetroFramework.MetroMessageBox.Show(Me, ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

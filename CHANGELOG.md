@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-24 — Application-wide resource audit (14.1.5.13)
+
+- Modifier, topping, pizza, note, waiter, wallet and printer list refreshes dispose old control trees and owned fonts. Removed all remaining historical dynamic-button retention lists.
+- Kitchen Display keeps at most 24 ticket cards alive, with Oldest/Previous/Next/Latest navigation and a ticket count. All matching old tickets remain accessible; none are marked prepared, deleted or rewritten to reduce the display. Card fonts and child grids are disposed on refresh, empty tickets cannot be bumped, and hidden kitchen screens do not poll the database.
+- QR previews release replaced/closed bitmaps and clear stale images for empty data. Repeated theme application releases replaced fonts. Printer/System Info WMI searches, result collections and objects are scoped; the hidden printer-list control is disposed.
+- Checklist documents/fonts, tab drawing brushes/string formats and graphics transforms have exception-safe cleanup. Invalid tab indexes are ignored during redraw. E-invoice timers belong to the form's component container.
+- All 78 local Crystal report allocations use exception-safe scopes; 53 preview paths detach their report source after the modal viewer returns. Corrected seven report close/dispose orderings and ten missing report cleanups.
+- Initialized the missing weak form registries in ten recovered pizza screens, fixing their constructor null-reference failure without enabling disabled pizza menu entries.
+- Added repeatable source ownership auditing and all-screen/targeted-refresh/native-resource/report-template/receipt-export coverage. No SQL migration or historical-data cleanup was added; schema version remains 6.
+
 ## 2026-10-24 — Table-button resource cleanup (14.1.5.12)
 
 - Extended image/resource cleanup to standard tables, available tables, waiter-assigned tables, floor-layout tables and the layout editor. Refreshes dispose removed buttons and their owned fonts; removed the remaining unbounded table-button retention lists.

@@ -1042,7 +1042,10 @@ Namespace RestaurantPOS14
             Me.clear()
             Me.Timer1.Enabled = True
             Try
-                For Each managementObject As System.Management.ManagementObject In New System.Management.ManagementObjectSearcher(CStr(("Select * from Win32_Processor"))).[Get]()
+                Using searcher As New System.Management.ManagementObjectSearcher("Select * from Win32_Processor"),
+                      results = searcher.Get()
+                For Each managementObject As System.Management.ManagementObject In results
+                    Using managementObject
                     Me.txtProcessorName.Text = managementObject(CStr(("Name"))).ToString()
                     Me.txtProcessorID.Text = managementObject(CStr(("ProcessorID"))).ToString()
                     Me.txtProcessorDescription.Text = managementObject(CStr(("Description"))).ToString()
@@ -1052,14 +1055,21 @@ Namespace RestaurantPOS14
                     Me.txtProcessorDataWidth.Text = managementObject(CStr(("DataWidth"))).ToString()
                     Me.txtProcessorExtClock.Text = managementObject(CStr(("ExtClock"))).ToString() & " Mhz"
                     Me.txtProcessorFamily.Text = managementObject(CStr(("Family"))).ToString()
+                    End Using
                 Next
+                End Using
 
-                For Each managementObject2 As System.Management.ManagementObject In New System.Management.ManagementObjectSearcher(CStr(("Select * from Win32_BaseBoard"))).[Get]()
+                Using searcher As New System.Management.ManagementObjectSearcher("Select * from Win32_BaseBoard"),
+                      results = searcher.Get()
+                For Each managementObject2 As System.Management.ManagementObject In results
+                    Using managementObject2
                     Me.txtBoardDescription.Text = managementObject2(CStr(("Description"))).ToString()
                     Me.txtBoardManufacturer.Text = managementObject2(CStr(("Manufacturer"))).ToString()
                     Me.txtBoardName.Text = managementObject2(CStr(("Name"))).ToString()
                     Me.txtBoardSerialNumber.Text = managementObject2(CStr(("SerialNumber"))).ToString()
+                    End Using
                 Next
+                End Using
             Catch ex As System.Exception
                 Call Microsoft.VisualBasic.Interaction.MsgBox(ex.Message, Microsoft.VisualBasic.MsgBoxStyle.Critical, "Error!")
                 RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Read system hardware information", ex)
@@ -1079,13 +1089,16 @@ Namespace RestaurantPOS14
                 Me.TextBox9.Text = Me.ipaddress
                 Me.TextBox1.Text = Me.hostname
                 Me.TextBox2.Text = System.Environment.UserName
-                Me.mc = New System.Management.ManagementClass("Win32_NetworkAdapterConfiguration")
-                For Each managementObject3 As System.Management.ManagementObject In Me.mc.GetInstances()
-                    Me.mo = managementObject3
-                    If Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(Me.mo("IPEnabled"), True, TextCompare:=False) Then
-                        Me.TextBox11.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(Me.mo("MacAddress"))
+                Using networkClass As New System.Management.ManagementClass("Win32_NetworkAdapterConfiguration"),
+                      adapters = networkClass.GetInstances()
+                For Each managementObject3 As System.Management.ManagementObject In adapters
+                    Using managementObject3
+                    If Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(managementObject3("IPEnabled"), True, TextCompare:=False) Then
+                        Me.TextBox11.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(managementObject3("MacAddress"))
                     End If
+                    End Using
                 Next
+                End Using
 
                 Me.TextBox10.Text = Me.GetPublicIP().ToString()
             Catch ex As System.Exception

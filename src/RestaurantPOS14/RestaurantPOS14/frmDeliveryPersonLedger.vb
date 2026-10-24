@@ -556,7 +556,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("CollectionsByDPX1.xml")
-                Dim rptCollectionsByDP2 As RestaurantPOS14.rptCollectionsByDP = New RestaurantPOS14.rptCollectionsByDP()
+                Using rptCollectionsByDP2 As RestaurantPOS14.rptCollectionsByDP = New RestaurantPOS14.rptCollectionsByDP()
                 rptCollectionsByDP2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptCollectionsByDP2.SetParameterValue("p1", Me.dtpDateFrom.Value)
                 rptCollectionsByDP2.SetParameterValue("p2", Me.dtpDateTo.Value)
@@ -564,6 +564,8 @@ Namespace RestaurantPOS14
                 rptCollectionsByDP2.SetParameterValue("p4", Me.txtDPName.Text)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptCollectionsByDP2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -609,12 +611,14 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("CollectionsByDP1X1.xml")
-                Dim rptCollectionsByDP2 As RestaurantPOS14.rptCollectionsByDP1 = New RestaurantPOS14.rptCollectionsByDP1()
+                Using rptCollectionsByDP2 As RestaurantPOS14.rptCollectionsByDP1 = New RestaurantPOS14.rptCollectionsByDP1()
                 rptCollectionsByDP2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptCollectionsByDP2.SetParameterValue("p1", Me.dtpDateFrom.Value)
                 rptCollectionsByDP2.SetParameterValue("p2", Me.dtpDateTo.Value)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptCollectionsByDP2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

@@ -28,7 +28,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("Label1")>
         Private _Label1 As System.Windows.Forms.Label
 
-        Private UserButtons As System.Collections.Generic.List(Of System.Windows.Forms.Button)
 
         Private cmbPOSPrinters As System.Windows.Forms.ComboBox
 
@@ -92,7 +91,6 @@ Namespace RestaurantPOS14
         Public Sub New()
             AddHandler MyBase.Load, AddressOf Me.frmPrinterStatus_Load
             Call RestaurantPOS14.frmPrinterStatus.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of System.Windows.Forms.Button)()
             Me.cmbPOSPrinters = New System.Windows.Forms.ComboBox()
             Me.InitializeComponent()
         End Sub
@@ -146,9 +144,11 @@ Namespace RestaurantPOS14
 
         Public Sub GetPrinterData()
             Try
-                Dim managementObjectSearcher As System.Management.ManagementObjectSearcher = New System.Management.ManagementObjectSearcher("SELECT * from Win32_Printer")
-                Me.flpPrintersList.Controls.Clear()
-                For Each item As System.Management.ManagementBaseObject In managementObjectSearcher.[Get]()
+                Using managementObjectSearcher As System.Management.ManagementObjectSearcher = New System.Management.ManagementObjectSearcher("SELECT * from Win32_Printer"),
+                      printers As System.Management.ManagementObjectCollection = managementObjectSearcher.Get()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpPrintersList)
+                For Each item As System.Management.ManagementBaseObject In printers
+                    Using item
                     Dim flowLayoutPanel As System.Windows.Forms.FlowLayoutPanel = New System.Windows.Forms.FlowLayoutPanel()
                     Dim size As System.Drawing.Size = New System.Drawing.Size(300, 120)
                     flowLayoutPanel.Size = size
@@ -167,16 +167,18 @@ Namespace RestaurantPOS14
                             button.Width = 290
                             button.Height = 110
                             button.FlatAppearance.BorderSize = 0
-                            button.Font = New System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                            RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                             button.TextAlign = System.Drawing.ContentAlignment.TopLeft
                             button.BackColor = System.Drawing.Color.FromArgb(102, 106, 105)
                             button.ForeColor = System.Drawing.Color.White
-                            Me.UserButtons.Add(button)
                             flowLayoutPanel.Controls.Add(button)
                             Me.flpPrintersList.Controls.Add(flowLayoutPanel)
                         End If
                     Next
+                    If flowLayoutPanel.Parent Is Nothing Then flowLayoutPanel.Dispose()
+                    End Using
                 Next
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -195,6 +197,7 @@ Namespace RestaurantPOS14
         <System.Diagnostics.DebuggerNonUserCodeAttribute>
         Protected Overrides Sub Dispose(disposing As Boolean)
             Try
+                If disposing AndAlso Me.cmbPOSPrinters IsNot Nothing Then Me.cmbPOSPrinters.Dispose()
                 If disposing AndAlso Me.components IsNot Nothing Then
                     Me.components.Dispose()
                 End If

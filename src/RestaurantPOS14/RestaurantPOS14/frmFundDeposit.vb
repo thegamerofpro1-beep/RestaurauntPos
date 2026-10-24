@@ -1522,12 +1522,13 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable)
                 dataSet.Tables.Add(dataTable2)
                 dataSet.WriteXmlSchema("FundDepositReceipt.xml")
-                Dim rptFundDepositReceipt2 As RestaurantPOS14.rptFundDepositReceipt = New RestaurantPOS14.rptFundDepositReceipt()
+                Using rptFundDepositReceipt2 As RestaurantPOS14.rptFundDepositReceipt = New RestaurantPOS14.rptFundDepositReceipt()
                 rptFundDepositReceipt2.SetDataSource(dataSet)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptFundDepositReceipt2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptFundDepositReceipt2.Close()
-                rptFundDepositReceipt2.Dispose()
+                End Using
             Catch ex As System.Exception
                 MetroFramework.MetroMessageBox.Show(Me, ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

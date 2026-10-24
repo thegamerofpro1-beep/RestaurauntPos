@@ -600,11 +600,13 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("BarcodeLabelPrinting.xml")
-                Dim rptBarcodeLabelPrinting2 As RestaurantPOS14.rptBarcodeLabelPrinting = New RestaurantPOS14.rptBarcodeLabelPrinting()
+                Using rptBarcodeLabelPrinting2 As RestaurantPOS14.rptBarcodeLabelPrinting = New RestaurantPOS14.rptBarcodeLabelPrinting()
                 rptBarcodeLabelPrinting2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptBarcodeLabelPrinting2.SetParameterValue("p1", Me.txtRestaurantName.Text)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptBarcodeLabelPrinting2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

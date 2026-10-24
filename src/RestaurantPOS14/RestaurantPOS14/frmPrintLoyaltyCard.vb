@@ -348,13 +348,14 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("LoyaltyCard1.xml")
-                Dim rptLoyaltyCard2 As RestaurantPOS14.rptLoyaltyCard = New RestaurantPOS14.rptLoyaltyCard()
+                Using rptLoyaltyCard2 As RestaurantPOS14.rptLoyaltyCard = New RestaurantPOS14.rptLoyaltyCard()
                 rptLoyaltyCard2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptLoyaltyCard2.SetParameterValue("p1", Me.txtHotelName.Text)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptLoyaltyCard2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptLoyaltyCard2.Close()
-                rptLoyaltyCard2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

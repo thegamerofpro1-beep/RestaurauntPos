@@ -1199,7 +1199,7 @@ Namespace RestaurantPOS14
             Try
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer1.Enabled = True
-                Dim rptReceiptTP2 As RestaurantPOS14.rptReceiptTP = New RestaurantPOS14.rptReceiptTP()
+                Using rptReceiptTP2 As RestaurantPOS14.rptReceiptTP = New RestaurantPOS14.rptReceiptTP()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -1225,7 +1225,7 @@ Namespace RestaurantPOS14
                 rptReceiptTP2.SetParameterValue("p1", Me.lblBalance.Text)
                 RestaurantPOS14.ModFunc.GetPrinterName(System.Net.Dns.GetHostName(), rptReceiptTP2)
                 rptReceiptTP2.Close()
-                rptReceiptTP2.Dispose()
+                End Using
                 Me.Reset()
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)

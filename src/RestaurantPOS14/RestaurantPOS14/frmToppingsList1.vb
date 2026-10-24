@@ -90,7 +90,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("lblPizzaSize")>
         Private _lblPizzaSize As System.Windows.Forms.Label
 
-        Private UserButtons As System.Collections.Generic.List(Of System.Windows.Forms.Button)
 
         Private Rate As Double
 
@@ -456,7 +455,6 @@ Namespace RestaurantPOS14
         Public Sub New()
             AddHandler MyBase.Load, AddressOf Me.frmTables_Load
             Call RestaurantPOS14.frmToppingsList1.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of System.Windows.Forms.Button)()
             Me.InitializeComponent()
         End Sub
 
@@ -503,7 +501,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpToppingSize.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpToppingSize)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -515,8 +513,7 @@ Namespace RestaurantPOS14
                     button.Width = 130
                     button.Height = 60
                     button.UseMnemonic = False
-                    button.Font = New System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(button)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpToppingSize.Controls.Add(button)
                     AddHandler button.Click, AddressOf Me.btnSize_Click
                 End While
@@ -540,7 +537,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpToppings.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpToppings)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -552,8 +549,7 @@ Namespace RestaurantPOS14
                     button.Width = 130
                     button.Height = 60
                     button.UseMnemonic = False
-                    button.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(button)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpToppings.Controls.Add(button)
                     AddHandler button.Click, AddressOf Me.btnTopping_Click
                 End While
@@ -573,7 +569,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpToppings.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpToppings)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -585,8 +581,7 @@ Namespace RestaurantPOS14
                     button.Width = 130
                     button.Height = 60
                     button.UseMnemonic = False
-                    button.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(button)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpToppings.Controls.Add(button)
                     AddHandler button.Click, AddressOf Me.btnTopping_Click
                 End While

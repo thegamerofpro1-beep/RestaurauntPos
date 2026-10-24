@@ -1228,7 +1228,7 @@ Namespace RestaurantPOS14
             Try
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer1.Enabled = True
-                Dim rptPaymentInvoice2 As RestaurantPOS14.rptPaymentInvoice = New RestaurantPOS14.rptPaymentInvoice()
+                Using rptPaymentInvoice2 As RestaurantPOS14.rptPaymentInvoice = New RestaurantPOS14.rptPaymentInvoice()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -1271,7 +1271,7 @@ Namespace RestaurantPOS14
                 End If
 
                 rptPaymentInvoice2.Close()
-                rptPaymentInvoice2.Dispose()
+                End Using
                 Me.Reset()
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)

@@ -16,7 +16,7 @@ Namespace RestaurantPOS14
     Public Class frmPizza
         Inherits System.Windows.Forms.Form
 
-        Private Shared __ENCList As System.Collections.Generic.List(Of System.WeakReference)
+        Private Shared __ENCList As New System.Collections.Generic.List(Of System.WeakReference)()
 
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("btnPizzaSize")>
         Private _btnPizzaSize As CButtonLib.CButton

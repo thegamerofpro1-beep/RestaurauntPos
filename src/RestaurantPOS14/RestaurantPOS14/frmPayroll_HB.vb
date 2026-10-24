@@ -1449,7 +1449,7 @@ Namespace RestaurantPOS14
             Try
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer1.Enabled = True
-                Dim rptSalarySlip2 As RestaurantPOS14.rptSalarySlip = New RestaurantPOS14.rptSalarySlip()
+                Using rptSalarySlip2 As RestaurantPOS14.rptSalarySlip = New RestaurantPOS14.rptSalarySlip()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -1472,8 +1472,9 @@ Namespace RestaurantPOS14
                 rptSalarySlip2.SetDataSource(dataSet)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptSalarySlip2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptSalarySlip2.Close()
-                rptSalarySlip2.Dispose()
+                End Using
                 Me.Reset()
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)

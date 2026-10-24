@@ -64,6 +64,8 @@ Namespace RestaurantPOS14
         End Sub
 
         Private Sub LoadData()
+            Me.lblUIN.Text = String.Empty
+            RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.picQR, Nothing)
             Try
                 Dim table As String = (If((Equals(Me.billType, "EB")), "RestaurantPOS_BillingInfoEB", (If((Equals(Me.billType, "TA")), "RestaurantPOS_BillingInfoTA", (If((Equals(Me.billType, "HD")), "RestaurantPOS_BillingInfoHD", "RestaurantPOS_BillingInfoKOT"))))))
                 Using con As System.Data.SqlClient.SqlConnection = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
@@ -81,7 +83,7 @@ Namespace RestaurantPOS14
                             If Not String.IsNullOrEmpty(qr) Then
                                 Try
                                     Dim bmp As System.Drawing.Bitmap = New MessagingToolkit.QRCode.Codec.QRCodeEncoder().Encode(qr)
-                                    Me.picQR.Image = bmp
+                                    RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.picQR, bmp)
                                     Return
                                 Catch ex As System.Exception
                                     RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Render e-invoice QR code", ex)
@@ -95,8 +97,7 @@ Namespace RestaurantPOS14
             Catch ex As System.Exception
                 RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Load e-invoice preview", ex)
                 Me.lblUIN.Text = String.Empty
-                If Me.picQR.Image IsNot Nothing Then Me.picQR.Image.Dispose()
-                Me.picQR.Image = Nothing
+                RestaurantPOS14.Customization.ImageResources.SetPictureImage(Me.picQR, Nothing)
             End Try
         End Sub
 

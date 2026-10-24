@@ -50,7 +50,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("VisualStudio2012DarkTheme1")>
         Private _VisualStudio2012DarkTheme1 As Telerik.WinControls.Themes.VisualStudio2012DarkTheme
 
-        Private UserButtons As System.Collections.Generic.List(Of System.Windows.Forms.Button)
 
         Private components As System.ComponentModel.IContainer
 
@@ -220,7 +219,6 @@ Namespace RestaurantPOS14
             AddHandler MyBase.Load, AddressOf Me.frmNotes_Load
             AddHandler MyBase.Shown, AddressOf Me.frmNotes1_Shown
             Call RestaurantPOS14.frmNotes1.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of System.Windows.Forms.Button)()
             Me.InitializeComponent()
         End Sub
 
@@ -269,7 +267,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpNotes.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpNotes)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -280,8 +278,7 @@ Namespace RestaurantPOS14
                     button.FlatStyle = System.Windows.Forms.FlatStyle.Popup
                     button.Width = 150
                     button.Height = 60
-                    button.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(button)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpNotes.Controls.Add(button)
                     AddHandler button.Click, AddressOf Me.Button2_Click
                 End While

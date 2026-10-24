@@ -226,7 +226,7 @@ Namespace RestaurantPOS14
                     Me.Timer1.Enabled = True
                     MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                     Me.Timer1.Enabled = True
-                    Dim obj As RestaurantPOS14.rptPurchaseOrder = New RestaurantPOS14.rptPurchaseOrder()
+                    Using obj As RestaurantPOS14.rptPurchaseOrder = New RestaurantPOS14.rptPurchaseOrder()
                     Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                     Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                     Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -254,7 +254,7 @@ Namespace RestaurantPOS14
                     RestaurantPOS14.ModFunc.SendMail1(Microsoft.VisualBasic.CompilerServices.Conversions.ToString(sqlDataReader.GetValue(0)), Me.txtEmailID.Text, "Please find the attachment below", text, "Purchase Order", Microsoft.VisualBasic.CompilerServices.Conversions.ToString(sqlDataReader.GetValue(2)), Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(sqlDataReader.GetValue(3)), Microsoft.VisualBasic.CompilerServices.Conversions.ToString(sqlDataReader.GetValue(0)), RestaurantPOS14.ModFunc.Decrypt(Microsoft.VisualBasic.CompilerServices.Conversions.ToString(sqlDataReader.GetValue(1))))
                     sqlDataReader?.Close()
                     obj.Close()
-                    obj.Dispose()
+                    End Using
                     Call System.Windows.Forms.MessageBox.Show("Successfully send", "Mail", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
                 End If
             Catch ex As System.Exception

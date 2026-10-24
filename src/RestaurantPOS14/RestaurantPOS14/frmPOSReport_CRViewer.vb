@@ -650,7 +650,7 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable5)
                 dataSet.Tables.Add(dataTable6)
                 dataSet.WriteXmlSchema("RPOSLatest.xml")
-                Dim rptRPOS3 As RestaurantPOS14.rptRPOS1 = New RestaurantPOS14.rptRPOS1()
+                Using rptRPOS3 As RestaurantPOS14.rptRPOS1 = New RestaurantPOS14.rptRPOS1()
                 rptRPOS3.Subreports(CInt((0))).SetDataSource(dataSet)
                 rptRPOS3.Subreports(CInt((1))).SetDataSource(dataSet)
                 rptRPOS3.Subreports(CInt((2))).SetDataSource(dataSet)
@@ -739,7 +739,7 @@ Namespace RestaurantPOS14
                 rptRPOS3.SetParameterValue("S5", Me.S5)
                 RestaurantPOS14.ModFunc.GetPrinterName(System.Net.Dns.GetHostName(), rptRPOS3)
                 rptRPOS3.Close()
-                rptRPOS3.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -1042,7 +1042,7 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable5)
                 dataSet.Tables.Add(dataTable6)
                 dataSet.WriteXmlSchema("RPOSLatest.xml")
-                Dim rptRPOS3 As RestaurantPOS14.rptRPOS2 = New RestaurantPOS14.rptRPOS2()
+                Using rptRPOS3 As RestaurantPOS14.rptRPOS2 = New RestaurantPOS14.rptRPOS2()
                 rptRPOS3.Subreports(CInt((0))).SetDataSource(dataSet)
                 rptRPOS3.Subreports(CInt((1))).SetDataSource(dataSet)
                 rptRPOS3.Subreports(CInt((2))).SetDataSource(dataSet)
@@ -1111,7 +1111,7 @@ Namespace RestaurantPOS14
                 rptRPOS3.SetParameterValue("S5", Me.S5)
                 RestaurantPOS14.ModFunc.GetPrinterName(System.Net.Dns.GetHostName(), rptRPOS3)
                 rptRPOS3.Close()
-                rptRPOS3.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

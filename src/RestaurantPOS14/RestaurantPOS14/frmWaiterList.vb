@@ -32,7 +32,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("lblSet")>
         Private _lblSet As System.Windows.Forms.Label
 
-        Private UserButtons As System.Collections.Generic.List(Of System.Windows.Forms.Button)
 
         Private components As System.ComponentModel.IContainer
 
@@ -112,7 +111,6 @@ Namespace RestaurantPOS14
         Public Sub New()
             AddHandler MyBase.Load, AddressOf Me.frmTables_Load
             Call RestaurantPOS14.frmWaiterList.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of System.Windows.Forms.Button)()
             Me.InitializeComponent()
         End Sub
 
@@ -156,7 +154,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(Name) from Registration where UserType='Waiter' order by 1")
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpWaiters.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpWaiters)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -167,8 +165,7 @@ Namespace RestaurantPOS14
                     button.FlatStyle = System.Windows.Forms.FlatStyle.Popup
                     button.Width = 180
                     button.Height = 80
-                    button.Font = New System.Drawing.Font("Microsoft Sans Serif", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(button)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Microsoft Sans Serif", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpWaiters.Controls.Add(button)
                     AddHandler button.Click, AddressOf Me.Button2_Click
                 End While

@@ -738,7 +738,7 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable5)
                 dataSet.Tables.Add(dataTable6)
                 dataSet.WriteXmlSchema("RPOSLatest.xml")
-                Dim rptRPOS3 As RestaurantPOS14.rptRPOS = New RestaurantPOS14.rptRPOS()
+                Using rptRPOS3 As RestaurantPOS14.rptRPOS = New RestaurantPOS14.rptRPOS()
                 rptRPOS3.Subreports(CInt((0))).SetDataSource(dataSet)
                 rptRPOS3.Subreports(CInt((1))).SetDataSource(dataSet)
                 rptRPOS3.Subreports(CInt((2))).SetDataSource(dataSet)
@@ -790,8 +790,9 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.My.MyProject.Forms.frmWPReport_CRViewer.dtpDateTo.Value = dateTime2
                 RestaurantPOS14.My.MyProject.Forms.frmWPReport_CRViewer.txtEmailID.Text = ""
                 Call RestaurantPOS14.My.MyProject.Forms.frmWPReport_CRViewer.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmWPReport_CRViewer.CrystalReportViewer1.ReportSource = Nothing
                 rptRPOS3.Close()
-                rptRPOS3.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -909,7 +910,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable1)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("RPOSByKitchen.xml")
-                Dim rptWPByKitchen2 As RestaurantPOS14.rptWPByKitchen = New RestaurantPOS14.rptWPByKitchen()
+                Using rptWPByKitchen2 As RestaurantPOS14.rptWPByKitchen = New RestaurantPOS14.rptWPByKitchen()
                 rptWPByKitchen2.Subreports(CInt((0))).SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptWPByKitchen2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptWPByKitchen2.SetParameterValue("p1", dateTime)
@@ -917,7 +918,7 @@ Namespace RestaurantPOS14
                 rptWPByKitchen2.SetParameterValue("T1", Me.cmbKitchen.Text)
                 RestaurantPOS14.ModFunc.GetPrinterName(System.Net.Dns.GetHostName(), rptWPByKitchen2)
                 rptWPByKitchen2.Close()
-                rptWPByKitchen2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

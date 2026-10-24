@@ -74,7 +74,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("txtItemStatus")>
         Private _txtItemStatus As System.Windows.Forms.TextBox
 
-        Private UserButtons As System.Collections.Generic.List(Of System.Windows.Forms.Button)
 
         Private Rate As Double
 
@@ -371,7 +370,6 @@ Namespace RestaurantPOS14
         Public Sub New()
             AddHandler MyBase.Load, AddressOf Me.frmPizzaPOS_Load
             Call RestaurantPOS14.frmModifiersList.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of System.Windows.Forms.Button)()
             Me.InitializeComponent()
         End Sub
 
@@ -433,7 +431,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpModifiers.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpModifiers)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     button.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
@@ -445,8 +443,7 @@ Namespace RestaurantPOS14
                     button.Width = 130
                     button.Height = 60
                     button.UseMnemonic = False
-                    button.Font = New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(button)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpModifiers.Controls.Add(button)
                     AddHandler button.Click, AddressOf Me.btnModifier_Click
                 End While

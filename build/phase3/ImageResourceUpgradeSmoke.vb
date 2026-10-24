@@ -33,9 +33,10 @@ Module ImageResourceUpgradeSmoke
     Public Sub Main(args As String())
         Try
             If args.Length < 2 OrElse args.Length > 3 Then Throw New ArgumentException("Expected isolated fixture database and scratch directory; optional --tables-only.")
-            If args.Length = 3 AndAlso args(2) <> "--tables-only" AndAlso args(2) <> "--tables-quick" AndAlso args(2) <> "--verify-table-snapshot" Then Throw New ArgumentException("Unknown regression mode.")
+            If args.Length = 3 AndAlso Not New String() {"--tables-only", "--tables-quick", "--verify-table-snapshot", "--screens-quick", "--screens-only", "--pizza-quick", "--receipts-only"}.Contains(args(2)) Then Throw New ArgumentException("Unknown regression mode.")
             fixture = args(0)
-            If Not fixture.StartsWith("CodexCustomerUpgrade_", StringComparison.Ordinal) OrElse fixture.Any(Function(c) Not Char.IsLetterOrDigit(c) AndAlso c <> "_"c) Then
+            Dim syntheticPizza = args.Length = 3 AndAlso args(2) = "--pizza-quick" AndAlso fixture.StartsWith("CodexResourceLists_", StringComparison.Ordinal)
+            If (Not fixture.StartsWith("CodexCustomerUpgrade_", StringComparison.Ordinal) AndAlso Not syntheticPizza) OrElse fixture.Any(Function(c) Not Char.IsLetterOrDigit(c) AndAlso c <> "_"c) Then
                 Throw New InvalidOperationException("Refusing to mutate a database that is not an isolated upgrade fixture.")
             End If
             scratch = Path.GetFullPath(args(1))
@@ -46,6 +47,18 @@ Module ImageResourceUpgradeSmoke
             If args.Length = 3 Then
                 Using connection As New SqlConnection(builder.ConnectionString)
                     connection.Open()
+                    If args(2) = "--receipts-only" Then
+                        AllScreenResourceRegression.RenderReceipts(connection, scratch)
+                        Return
+                    End If
+                    If args(2) = "--pizza-quick" Then
+                        AllScreenResourceRegression.TestPizzaLists()
+                        Return
+                    End If
+                    If args(2) = "--screens-quick" Then
+                        AllScreenResourceRegression.Run(connection, scratch)
+                        Return
+                    End If
                     If args(2) = "--verify-table-snapshot" Then
                         Dim beforeFile = Path.Combine(scratch, "customer-records-before.sha256.txt")
                         Dim beforeLines = File.ReadAllLines(beforeFile)
@@ -63,7 +76,11 @@ Module ImageResourceUpgradeSmoke
                     Dim before = CaptureDatabase(connection, Nothing)
                     WriteSnapshots(before, "before")
                     Console.WriteLine("SNAPSHOT|Tables=" & before.Count & "|Rows=" & before.Sum(Function(x) x.Rows))
-                    TableResourceRegression.Run(connection)
+                    If args(2) = "--screens-only" Then
+                        AllScreenResourceRegression.Run(connection, scratch)
+                    Else
+                        TableResourceRegression.Run(connection)
+                    End If
                     Dim after = CaptureDatabase(connection, before)
                     CompareSnapshots(before, after, "table rendering/selection must not change customer rows")
                     WriteSnapshots(after, "after")

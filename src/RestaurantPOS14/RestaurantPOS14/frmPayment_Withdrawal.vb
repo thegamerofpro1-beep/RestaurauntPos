@@ -1514,12 +1514,13 @@ Namespace RestaurantPOS14
                 dataSet.Tables.Add(dataTable)
                 dataSet.Tables.Add(dataTable2)
                 dataSet.WriteXmlSchema("Payment_WithdrawerReceipt.xml")
-                Dim rptPayment_WithdrawalReceipt2 As RestaurantPOS14.rptPayment_WithdrawalReceipt = New RestaurantPOS14.rptPayment_WithdrawalReceipt()
+                Using rptPayment_WithdrawalReceipt2 As RestaurantPOS14.rptPayment_WithdrawalReceipt = New RestaurantPOS14.rptPayment_WithdrawalReceipt()
                 rptPayment_WithdrawalReceipt2.SetDataSource(dataSet)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptPayment_WithdrawalReceipt2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptPayment_WithdrawalReceipt2.Close()
-                rptPayment_WithdrawalReceipt2.Dispose()
+                End Using
             Catch ex As System.Exception
                 MetroFramework.MetroMessageBox.Show(Me, ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

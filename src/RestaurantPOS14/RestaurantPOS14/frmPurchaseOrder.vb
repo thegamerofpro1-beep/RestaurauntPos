@@ -2074,7 +2074,7 @@ Namespace RestaurantPOS14
             Try
                 MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
                 Me.Timer1.Enabled = True
-                Dim rptPurchaseOrder2 As RestaurantPOS14.rptPurchaseOrder = New RestaurantPOS14.rptPurchaseOrder()
+                Using rptPurchaseOrder2 As RestaurantPOS14.rptPurchaseOrder = New RestaurantPOS14.rptPurchaseOrder()
                 Dim sqlCommand As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlCommand2 As System.Data.SqlClient.SqlCommand = New System.Data.SqlClient.SqlCommand()
                 Dim sqlDataAdapter As System.Data.SqlClient.SqlDataAdapter = New System.Data.SqlClient.SqlDataAdapter()
@@ -2102,8 +2102,9 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.My.MyProject.Forms.frmPO_CRViewer.txtEmailID.Text = Me.txtEmailID.Text
                 RestaurantPOS14.My.MyProject.Forms.frmPO_CRViewer.lblUser.Text = Me.lblUser.Text
                 Call RestaurantPOS14.My.MyProject.Forms.frmPO_CRViewer.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmPO_CRViewer.CrystalReportViewer1.ReportSource = Nothing
                 rptPurchaseOrder2.Close()
-                rptPurchaseOrder2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

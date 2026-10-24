@@ -524,14 +524,15 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("BankAccountStatements1.xml")
-                Dim rptBankAccountStatements2 As RestaurantPOS14.rptBankAccountStatements = New RestaurantPOS14.rptBankAccountStatements()
+                Using rptBankAccountStatements2 As RestaurantPOS14.rptBankAccountStatements = New RestaurantPOS14.rptBankAccountStatements()
                 rptBankAccountStatements2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptBankAccountStatements2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptBankAccountStatements2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptBankAccountStatements2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptBankAccountStatements2.Close()
-                rptBankAccountStatements2.Dispose()
+                End Using
             Catch ex As System.Exception
                 MetroFramework.MetroMessageBox.Show(Me, ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -599,14 +600,15 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("BankAccountStatements3.xml")
-                Dim rptBankAccountStatements2 As RestaurantPOS14.rptBankAccountStatements1 = New RestaurantPOS14.rptBankAccountStatements1()
+                Using rptBankAccountStatements2 As RestaurantPOS14.rptBankAccountStatements1 = New RestaurantPOS14.rptBankAccountStatements1()
                 rptBankAccountStatements2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptBankAccountStatements2.SetParameterValue("p1", Me.DateTimePicker2.Value.[Date])
                 rptBankAccountStatements2.SetParameterValue("p2", Me.DateTimePicker1.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptBankAccountStatements2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptBankAccountStatements2.Close()
-                rptBankAccountStatements2.Dispose()
+                End Using
             Catch ex As System.Exception
                 MetroFramework.MetroMessageBox.Show(Me, ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

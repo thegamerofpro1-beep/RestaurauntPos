@@ -5,6 +5,7 @@ Imports System.Data
 Imports System.Data.SqlClient
 Imports System.Diagnostics
 Imports System.Drawing
+Imports System.Linq
 Imports System.Runtime.CompilerServices
 Imports System.Windows.Forms
 Imports CButtonLib
@@ -321,6 +322,55 @@ Namespace RestaurantPOS14
             AddHandler MyBase.Load, AddressOf Me.frmKDS_Load
             Call RestaurantPOS14.frmKDS.__ENCAddToList(Me)
             Me.InitializeComponent()
+            InitializePaging()
+        End Sub
+
+        Private Const CardPageSize As Integer = 24
+        Private cardPage As Integer
+        Private pageStatus As Label
+        Private previousPage As Button
+        Private nextPage As Button
+        Private firstPage As Button
+        Private lastPage As Button
+
+        Private Sub InitializePaging()
+            Dim bar As New FlowLayoutPanel With {.Name = "kitchenPages", .Dock = DockStyle.Bottom, .Height = 42, .WrapContents = False}
+            Me.firstPage = New Button With {.Text = "Oldest", .Width = 85, .Height = 34}
+            Me.previousPage = New Button With {.Text = "Previous", .Width = 85, .Height = 34}
+            Me.nextPage = New Button With {.Text = "Next", .Width = 85, .Height = 34}
+            Me.lastPage = New Button With {.Text = "Latest", .Width = 85, .Height = 34}
+            Me.pageStatus = New Label With {.AutoSize = True, .Padding = New Padding(8, 9, 0, 0)}
+            AddHandler Me.firstPage.Click, Sub()
+                                               Me.cardPage = 0
+                                               Me.GetData()
+                                           End Sub
+            AddHandler Me.previousPage.Click, Sub()
+                                                  Me.cardPage = Math.Max(0, Me.cardPage - 1)
+                                                  Me.GetData()
+                                              End Sub
+            AddHandler Me.nextPage.Click, Sub()
+                                              Me.cardPage += 1
+                                              Me.GetData()
+                                          End Sub
+            AddHandler Me.lastPage.Click, Sub()
+                                              Me.cardPage = Math.Max(0, (Me.cmbKOT.Items.Count - 1) \ CardPageSize)
+                                              Me.GetData()
+                                          End Sub
+            bar.Controls.AddRange(New Control() {Me.firstPage, Me.previousPage, Me.nextPage, Me.lastPage, Me.pageStatus})
+            Me.flpOrders.Height = Math.Max(1, Me.flpOrders.Height - bar.Height)
+            Me.Controls.Add(bar)
+            bar.BringToFront()
+        End Sub
+
+        Private Sub UpdatePaging()
+            Dim count = Me.cmbKOT.Items.Count
+            Dim last = Math.Max(0, (count - 1) \ CardPageSize)
+            Me.cardPage = Math.Min(Math.Max(Me.cardPage, 0), last)
+            Me.firstPage.Enabled = Me.cardPage > 0
+            Me.previousPage.Enabled = Me.cardPage > 0
+            Me.nextPage.Enabled = Me.cardPage < last
+            Me.lastPage.Enabled = Me.cardPage < last
+            Me.pageStatus.Text = If(count = 0, "No pending orders", (Me.cardPage * CardPageSize + 1).ToString() & "-" & Math.Min(count, (Me.cardPage + 1) * CardPageSize).ToString() & " of " & count.ToString() & " orders")
         End Sub
 
         <System.Diagnostics.DebuggerNonUserCodeAttribute>
@@ -360,12 +410,11 @@ Namespace RestaurantPOS14
         Public Sub GetData()
             Try
                 If Not Me.DBConnectionStatus() Then
-                    Call System.Windows.Forms.MessageBox.Show("Failed to connect with Database", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
-                    RestaurantPOS14.Diagnostics.ApplicationLifecycle.ExitApplication()
+                    Me.pageStatus.Text = "Database unavailable. Please retry."
                     Return
                 End If
 
-                Me.flpOrders.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpOrders)
                 Call System.Data.SqlClient.SqlConnection.ClearAllPools()
                 Dim sqlConnection As System.Data.SqlClient.SqlConnection = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 sqlConnection.Open()
@@ -380,7 +429,11 @@ Namespace RestaurantPOS14
                 Next
 
                 sqlConnection.Close()
-                For Each item As Object In Me.cmbKOT.Items
+                sqlConnection.Dispose()
+                RestaurantPOS14.ModClasses.adp.Dispose()
+                RestaurantPOS14.ModClasses.ds.Dispose()
+                UpdatePaging()
+                For Each item As Object In Me.cmbKOT.Items.Cast(Of Object)().Skip(Me.cardPage * CardPageSize).Take(CardPageSize)
                     Dim text As String = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(item)
                     Call System.Data.SqlClient.SqlConnection.ClearAllPools()
                     RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
@@ -441,7 +494,8 @@ Namespace RestaurantPOS14
                     dataGridView.Size = size
                     Me.dgwDI.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.Raised
                     Me.dgwDI.BackgroundColor = System.Drawing.Color.FromArgb(102, 106, 105)
-                    dataGridViewCellStyle3.Font = New System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(Me.dgwDI, New System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
+                    dataGridViewCellStyle3.Font = Me.dgwDI.Font
                     Me.dgwDI.RowsDefaultCellStyle = dataGridViewCellStyle3
                     Dim button As System.Windows.Forms.Button = New System.Windows.Forms.Button()
                     size = New System.Drawing.Size(100, 50)
@@ -450,8 +504,16 @@ Namespace RestaurantPOS14
                     button.UseVisualStyleBackColor = True
                     button.FlatStyle = System.Windows.Forms.FlatStyle.Popup
                     button.BackColor = System.Drawing.Color.FromArgb(58, 58, 56)
-                    button.Font = New System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(button, New System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
                     button.ForeColor = System.Drawing.Color.White
+                    RestaurantPOS14.Customization.ImageResources.SetFont(label, New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
+                    RestaurantPOS14.Customization.ImageResources.SetFont(label2, New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
+                    label.Text = text
+                    flowLayoutPanel.Controls.Add(label)
+                    flowLayoutPanel.Controls.Add(label2)
+                    flowLayoutPanel.Controls.Add(Me.dgwDI)
+                    flowLayoutPanel.Controls.Add(button)
+                    Me.flpOrders.Controls.Add(flowLayoutPanel)
                     While RestaurantPOS14.ModClasses.rdr.Read()
                         Dim text2 As String = (If((Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))).ToString(), "", TextCompare:=False) <> 0), Microsoft.VisualBasic.CompilerServices.Conversions.ToString(Microsoft.VisualBasic.CompilerServices.Operators.ConcatenateObject(Microsoft.VisualBasic.CompilerServices.Operators.ConcatenateObject(RestaurantPOS14.ModClasses.rdr.GetValue(0), Global.Microsoft.VisualBasic.Constants.vbCrLf), RestaurantPOS14.ModClasses.rdr.GetValue(CInt((3))).ToString())), RestaurantPOS14.ModClasses.rdr.GetValue(CInt((0))).ToString()))
                         Me.dgwDI.Rows.Add(text2, System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(RestaurantPOS14.ModClasses.rdr(1)))
@@ -462,14 +524,11 @@ Namespace RestaurantPOS14
                             label.Text = "Bill No.: " & text & "           Order No.: " & RestaurantPOS14.ModClasses.rdr.GetValue(CInt((5))).ToString()
                         End If
 
-                        label.Font = New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
                         label.ForeColor = System.Drawing.Color.White
-                        flowLayoutPanel.Controls.Add(label)
                         Dim now As System.DateTime = System.DateTime.Now
                         Dim d As System.DateTime = Microsoft.VisualBasic.CompilerServices.Conversions.ToDate(RestaurantPOS14.ModClasses.rdr.GetValue(4))
                         Dim timeSpan As System.TimeSpan = now - d
                         label2.Text = "Running since " & (timeSpan.Days * 24 * 60 + timeSpan.Hours * 60 + timeSpan.Minutes).ToString() & " Minutes."
-                        label2.Font = New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
                         label2.ForeColor = System.Drawing.Color.White
                         If (timeSpan.Days * 24 * 60 + timeSpan.Hours * 60 + timeSpan.Minutes >= 0) And (timeSpan.Days * 24 * 60 + timeSpan.Hours * 60 + timeSpan.Minutes < 10) Then
                             flowLayoutPanel.BackColor = System.Drawing.Color.LightGreen
@@ -479,21 +538,18 @@ Namespace RestaurantPOS14
                             flowLayoutPanel.BackColor = System.Drawing.Color.Red
                         End If
 
-                        flowLayoutPanel.Controls.Add(label2)
-                        flowLayoutPanel.Controls.Add(Me.dgwDI)
-                        flowLayoutPanel.Controls.Add(button)
-                        Me.flpOrders.Controls.Add(flowLayoutPanel)
                         Me.dgwDI.ClearSelection()
                     End While
 
                     RestaurantPOS14.ModClasses.con.Close()
                     RestaurantPOS14.ModClasses.con.Dispose()
                     RestaurantPOS14.ModClasses.cmd.Dispose()
+                    button.Enabled = Me.dgwDI.Rows.Count > 0
                     AddHandler button.Click, AddressOf Me.ButtonDineIn_Click
                 Next
             Catch ex As System.Exception
                 RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Load KDS orders", ex)
-                RestaurantPOS14.Diagnostics.ApplicationLifecycle.ExitApplication()
+                Me.pageStatus.Text = "Orders could not be refreshed. Please retry."
             Finally
                 If RestaurantPOS14.ModClasses.con IsNot Nothing Then
                     RestaurantPOS14.ModClasses.con.Close()
@@ -600,7 +656,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Private Sub Timer1_Tick(sender As Object, e As System.EventArgs)
-            Me.GetData()
+            If Me.Visible Then Me.GetData()
         End Sub
 
         Private Sub MetroToggle1_CheckedChanged(sender As Object, e As System.EventArgs)

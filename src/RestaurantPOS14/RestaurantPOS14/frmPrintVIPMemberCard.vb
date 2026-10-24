@@ -348,13 +348,14 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("RPOSCard.xml")
-                Dim rptRPOSCard2 As RestaurantPOS14.rptRPOSCard = New RestaurantPOS14.rptRPOSCard()
+                Using rptRPOSCard2 As RestaurantPOS14.rptRPOSCard = New RestaurantPOS14.rptRPOSCard()
                 rptRPOSCard2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptRPOSCard2.SetParameterValue("p1", Me.txtHotelName.Text)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptRPOSCard2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptRPOSCard2.Close()
-                rptRPOSCard2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

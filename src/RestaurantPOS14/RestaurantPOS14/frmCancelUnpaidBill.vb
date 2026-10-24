@@ -29,7 +29,7 @@ Namespace RestaurantPOS14
             StartPosition = FormStartPosition.CenterParent
             Size = New Size(920, 600)
             MinimumSize = New Size(780, 520)
-            Font = New Font("Segoe UI", 10.0F)
+            Customization.ImageResources.SetFont(Me, New Font("Segoe UI", 10.0F))
             MinimizeBox = False
 
             Dim layout As New TableLayoutPanel With {.Dock = DockStyle.Fill, .Padding = New Padding(14), .ColumnCount = 1, .RowCount = 5}

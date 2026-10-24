@@ -19,7 +19,7 @@ Namespace RestaurantPOS14
     Public Class frmPizzasExportImport
         Inherits System.Windows.Forms.Form
 
-        Private Shared __ENCList As System.Collections.Generic.List(Of System.WeakReference)
+        Private Shared __ENCList As New System.Collections.Generic.List(Of System.WeakReference)()
 
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("Panel1")>
         Private _Panel1 As System.Windows.Forms.Panel

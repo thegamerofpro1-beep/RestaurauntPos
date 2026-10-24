@@ -451,7 +451,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("LedgerBookNewX2.xml")
-                Dim rptGeneralLedger2 As RestaurantPOS14.rptGeneralLedger = New RestaurantPOS14.rptGeneralLedger()
+                Using rptGeneralLedger2 As RestaurantPOS14.rptGeneralLedger = New RestaurantPOS14.rptGeneralLedger()
                 rptGeneralLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptGeneralLedger2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptGeneralLedger2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
@@ -460,8 +460,9 @@ Namespace RestaurantPOS14
                 rptGeneralLedger2.SetParameterValue("OBB", Me.OBB)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptGeneralLedger2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptGeneralLedger2.Close()
-                rptGeneralLedger2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try

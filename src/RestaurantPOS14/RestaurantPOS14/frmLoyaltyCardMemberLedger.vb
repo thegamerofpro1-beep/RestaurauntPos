@@ -600,7 +600,7 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("LoyaltyMemberLedgerBook2.xml")
-                Dim rptLoyaltyCardMemberLedger2 As RestaurantPOS14.rptLoyaltyCardMemberLedger = New RestaurantPOS14.rptLoyaltyCardMemberLedger()
+                Using rptLoyaltyCardMemberLedger2 As RestaurantPOS14.rptLoyaltyCardMemberLedger = New RestaurantPOS14.rptLoyaltyCardMemberLedger()
                 rptLoyaltyCardMemberLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptLoyaltyCardMemberLedger2.SetParameterValue("p1", Me.dtpDateFrom.Value.[Date])
                 rptLoyaltyCardMemberLedger2.SetParameterValue("p2", Me.dtpDateTo.Value.[Date])
@@ -608,8 +608,9 @@ Namespace RestaurantPOS14
                 rptLoyaltyCardMemberLedger2.SetParameterValue("p4", Me.txtMemberName.Text)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptLoyaltyCardMemberLedger2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptLoyaltyCardMemberLedger2.Close()
-                rptLoyaltyCardMemberLedger2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -661,14 +662,15 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("LoyaltyMemberLedgerBook3.xml")
-                Dim rptLoyaltyCardMemberLedger2 As RestaurantPOS14.rptLoyaltyCardMemberLedger1 = New RestaurantPOS14.rptLoyaltyCardMemberLedger1()
+                Using rptLoyaltyCardMemberLedger2 As RestaurantPOS14.rptLoyaltyCardMemberLedger1 = New RestaurantPOS14.rptLoyaltyCardMemberLedger1()
                 rptLoyaltyCardMemberLedger2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 rptLoyaltyCardMemberLedger2.SetParameterValue("p1", Me.DateTimePicker2.Value.[Date])
                 rptLoyaltyCardMemberLedger2.SetParameterValue("p2", Me.DateTimePicker1.Value.[Date])
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptLoyaltyCardMemberLedger2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptLoyaltyCardMemberLedger2.Close()
-                rptLoyaltyCardMemberLedger2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
@@ -690,12 +692,13 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.ds = New System.Data.DataSet()
                 RestaurantPOS14.ModClasses.ds.Tables.Add(RestaurantPOS14.ModClasses.dtable)
                 RestaurantPOS14.ModClasses.ds.WriteXmlSchema("LoyaltyMemberBalance.xml")
-                Dim rptLoyaltyCardMemberBalance2 As RestaurantPOS14.rptLoyaltyCardMemberBalance = New RestaurantPOS14.rptLoyaltyCardMemberBalance()
+                Using rptLoyaltyCardMemberBalance2 As RestaurantPOS14.rptLoyaltyCardMemberBalance = New RestaurantPOS14.rptLoyaltyCardMemberBalance()
                 rptLoyaltyCardMemberBalance2.SetDataSource(RestaurantPOS14.ModClasses.ds)
                 RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = rptLoyaltyCardMemberBalance2
                 Call RestaurantPOS14.My.MyProject.Forms.frmReport.ShowDialog()
+                RestaurantPOS14.My.MyProject.Forms.frmReport.CrystalReportViewer1.ReportSource = Nothing
                 rptLoyaltyCardMemberBalance2.Close()
-                rptLoyaltyCardMemberBalance2.Dispose()
+                End Using
             Catch ex As System.Exception
                 Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
