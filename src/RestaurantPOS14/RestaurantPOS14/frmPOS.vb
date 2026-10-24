@@ -34264,6 +34264,11 @@ Namespace RestaurantPOS14
         <System.Diagnostics.DebuggerNonUserCodeAttribute>
         Protected Overrides Sub Dispose(disposing As Boolean)
             Try
+                If disposing Then
+                    If Me.ka1x IsNot Nothing Then Me.ka1x.Dispose()
+                    If Me.ka2x IsNot Nothing Then Me.ka2x.Dispose()
+                    If Me.kax IsNot Nothing Then Me.kax.Dispose()
+                End If
                 If disposing AndAlso Me.components IsNot Nothing Then
                     Me.components.Dispose()
                 End If

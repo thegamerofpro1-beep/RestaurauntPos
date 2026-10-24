@@ -383,7 +383,7 @@ Namespace RestaurantPOS14
             End If
 
             cbutton.Shape = CType(Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(Me.Cshape), CButtonLib.CButton.eShape)
-            cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
+            RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
             Me.pnlTables.Controls.Add(cbutton)
             AddHandler cbutton.MouseDown, AddressOf Me.btn_MouseDown
             AddHandler cbutton.MouseMove, AddressOf Me.btn_MouseMove
@@ -397,36 +397,15 @@ Namespace RestaurantPOS14
                 RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("select TableLayout.TableNo,Lx,Ly,FontSize,Px,Py,RTRIM(Shape) from TableLayout,R_Table where TableLayout.TableNo=R_Table.TableNo and FloorNo=@d1 order by 1")
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.cmbFloorNo.Text)
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                Me.pnlTables.Controls.Clear()
+                Me.acControl = Nothing
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.pnlTables)
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
-                    Dim size As System.Drawing.Size = New System.Drawing.Size(Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(RestaurantPOS14.ModClasses.rdr.GetValue(4)), Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(RestaurantPOS14.ModClasses.rdr.GetValue(5)))
-                    cbutton.Size = size
-                    Dim location As System.Drawing.Point = New System.Drawing.Point(Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(RestaurantPOS14.ModClasses.rdr.GetValue(1)), Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(RestaurantPOS14.ModClasses.rdr.GetValue(2)))
-                    cbutton.Location = location
-                    If Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(RestaurantPOS14.ModClasses.rdr.GetValue(6), 0, TextCompare:=False) Then
-                        Me.Cshape = CButtonLib.CButton.eShape.Ellipse
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(RestaurantPOS14.ModClasses.rdr.GetValue(6), 1, TextCompare:=False) Then
-                        Me.Cshape = CButtonLib.CButton.eShape.Rectangle
-                        cbutton.Corners.All = 5
-                        cbutton.Corners.LowerLeft = 5
-                        cbutton.Corners.LowerRight = 5
-                        cbutton.Corners.UpperLeft = 5
-                        cbutton.Corners.UpperRight = 5
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(RestaurantPOS14.ModClasses.rdr.GetValue(6), 2, TextCompare:=False) Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleUp
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(RestaurantPOS14.ModClasses.rdr.GetValue(6), 3, TextCompare:=False) Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleDown
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(RestaurantPOS14.ModClasses.rdr.GetValue(6), 4, TextCompare:=False) Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleLeft
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.ConditionalCompareObjectEqual(RestaurantPOS14.ModClasses.rdr.GetValue(6), 5, TextCompare:=False) Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleRight
-                    End If
-
-                    cbutton.Shape = CType(Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(Me.Cshape), CButtonLib.CButton.eShape)
+                    RestaurantPOS14.Customization.TableButtonLayout.Apply(cbutton, RestaurantPOS14.ModClasses.rdr.GetValue(4), RestaurantPOS14.ModClasses.rdr.GetValue(5), RestaurantPOS14.ModClasses.rdr.GetValue(1), RestaurantPOS14.ModClasses.rdr.GetValue(2), RestaurantPOS14.ModClasses.rdr.GetValue(3), Me.pnlTables.Controls.Count)
+                    cbutton.Shape = RestaurantPOS14.Customization.TableButtonLayout.ResolveShape(RestaurantPOS14.ModClasses.rdr.GetValue(6))
+                    If cbutton.Shape = CButtonLib.CButton.eShape.Rectangle Then cbutton.Corners.All = 5
                     cbutton.Text = Microsoft.VisualBasic.CompilerServices.Conversions.ToString(RestaurantPOS14.ModClasses.rdr.GetValue(0))
-                    cbutton.Font = New System.Drawing.Font("Segoe UI Semibold", Microsoft.VisualBasic.CompilerServices.Conversions.ToSingle(RestaurantPOS14.ModClasses.rdr.GetValue(3)), System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0)
                     cbutton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                     cbutton.ForeColor = System.Drawing.Color.Black
                     cbutton.BackColor = System.Drawing.Color.White
@@ -514,7 +493,8 @@ Namespace RestaurantPOS14
             RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
             RestaurantPOS14.ModClasses.cmd.ExecuteReader()
             RestaurantPOS14.ModClasses.con.Close()
-            Me.pnlTables.Controls.Clear()
+            Me.acControl = Nothing
+            RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.pnlTables)
             Call System.Windows.Forms.MessageBox.Show("Successfully deleted", "Layout Data", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
             Me.Reset()
         End Sub

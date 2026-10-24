@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-24 — Table-button resource cleanup (14.1.5.12)
+
+- Extended image/resource cleanup to standard tables, available tables, waiter-assigned tables, floor-layout tables and the layout editor. Refreshes dispose removed buttons and their owned fonts; removed the remaining unbounded table-button retention lists.
+- Front Office disposes its three retained table-selection dialogs when it closes.
+- Missing/invalid saved layout dimensions, font sizes and shapes use display-only defaults. Legacy tables without a TableLayout row remain selectable without inserting or rewriting layout or sales records.
+- Table lists and Back Office table management sort mixed labels such as `16ERROR`, labels without digits and oversized numeric suffixes safely on SQL Server 2008 R2; numeric-only suffixes still sort naturally. No table labels are renamed.
+- Added real table-handler paint/refresh/selection coverage in `TableResourceRegression.vb`, run through the isolated customer-backup harness with `--tables-only`.
+
 ## 2026-10-24 — Image safety and menu resource cleanup (14.1.5.11)
 
 - File and database images are decoded into independent bitmaps while the input stream is open, releasing the original file immediately. Missing, corrupt, empty and oversized optional images fall back safely.

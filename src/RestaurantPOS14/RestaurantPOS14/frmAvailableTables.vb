@@ -35,7 +35,6 @@ Namespace RestaurantPOS14
         <System.Runtime.CompilerServices.AccessedThroughPropertyAttribute("btnRefresh")>
         Private _btnRefresh As System.Windows.Forms.Button
 
-        Private UserButtons As System.Collections.Generic.List(Of CButtonLib.CButton)
 
         Public Cshape As Object
 
@@ -125,7 +124,6 @@ Namespace RestaurantPOS14
         Public Sub New()
             AddHandler MyBase.Load, AddressOf Me.frmAvailableTables_Load
             Call RestaurantPOS14.frmAvailableTables.__ENCAddToList(Me)
-            Me.UserButtons = New System.Collections.Generic.List(Of CButtonLib.CButton)()
             Me.InitializeComponent()
         End Sub
 
@@ -247,37 +245,19 @@ Namespace RestaurantPOS14
                 Call System.Data.SqlClient.SqlConnection.ClearAllPools()
                 RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
                 RestaurantPOS14.ModClasses.con.Open()
-                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT RTRIM(R_Table.TableNo),BkColor,RTRIM(ShapeX) from R_Table where BkColor=@d1 and Status='Activate' order by LEFT(R_Table.TableNo, PATINDEX('%[0-9]%', R_Table.TableNo)-1),CONVERT(INT, SUBSTRING(R_Table.TableNo, PATINDEX('%[0-9]%', R_Table.TableNo), LEN(R_Table.TableNo)))")
+                RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT RTRIM(R_Table.TableNo),BkColor,RTRIM(ShapeX) from R_Table where BkColor=@d1 and Status='Activate' order by " & RestaurantPOS14.Customization.TableButtonLayout.NaturalTableOrderSql & "")
                 RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", System.Drawing.Color.LightGreen.ToArgb())
                 RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
                 RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
                 RestaurantPOS14.ModClasses.rdr = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                Me.flpTables.Controls.Clear()
+                RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpTables)
                 While RestaurantPOS14.ModClasses.rdr.Read()
                     Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
                     cbutton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                     Dim color As System.Drawing.Color = System.Drawing.Color.FromArgb(CInt(System.Math.Round(Microsoft.VisualBasic.Conversion.Val(System.Runtime.CompilerServices.RuntimeHelpers.GetObjectValue(RestaurantPOS14.ModClasses.rdr.GetValue(1))))))
                     cbutton.ColorFillBlend = New CButtonLib.cBlendItems With {.iColor = New System.Drawing.Color(2) {color, color, color}, .iPoint = New Single(2) {0F, 0.5F, 1F}}
-                    If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "Ellipse", TextCompare:=False) = 0 Then
-                        Me.Cshape = CButtonLib.CButton.eShape.Ellipse
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "Rectangle", TextCompare:=False) = 0 Then
-                        Me.Cshape = CButtonLib.CButton.eShape.Rectangle
-                        cbutton.Corners.All = 3
-                        cbutton.Corners.LowerLeft = 3
-                        cbutton.Corners.LowerRight = 3
-                        cbutton.Corners.UpperLeft = 3
-                        cbutton.Corners.UpperRight = 3
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "Triangle Up", TextCompare:=False) = 0 Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleUp
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "Triangle Down", TextCompare:=False) = 0 Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleDown
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "Triangle Left", TextCompare:=False) = 0 Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleLeft
-                    ElseIf Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModClasses.rdr.GetValue(CInt((2))).ToString(), "Triangle Right", TextCompare:=False) = 0 Then
-                        Me.Cshape = CButtonLib.CButton.eShape.TriangleRight
-                    End If
-
-                    cbutton.Shape = CType(Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(Me.Cshape), CButtonLib.CButton.eShape)
+                    cbutton.Shape = RestaurantPOS14.Customization.TableButtonLayout.ResolveShape(RestaurantPOS14.ModClasses.rdr.GetValue(2))
+                    If cbutton.Shape = CButtonLib.CButton.eShape.Rectangle Then cbutton.Corners.All = 3
                     cbutton.Text = RestaurantPOS14.ModClasses.rdr.GetValue(CInt((0))).ToString()
                     cbutton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
                     cbutton.Width = 190
@@ -287,8 +267,7 @@ Namespace RestaurantPOS14
                     cbutton.BackColor = System.Drawing.Color.Transparent
                     cbutton.UseMnemonic = False
                     cbutton.BorderShow = False
-                    cbutton.Font = New System.Drawing.Font("Microsoft Sans Serif", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0)
-                    Me.UserButtons.Add(cbutton)
+                    RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Microsoft Sans Serif", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0))
                     Me.flpTables.Controls.Add(cbutton)
                     AddHandler cbutton.Click, AddressOf Me.Button2_Click
                 End While

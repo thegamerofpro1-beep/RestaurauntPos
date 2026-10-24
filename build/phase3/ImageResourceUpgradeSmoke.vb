@@ -32,7 +32,8 @@ Module ImageResourceUpgradeSmoke
     <STAThread>
     Public Sub Main(args As String())
         Try
-            If args.Length <> 2 Then Throw New ArgumentException("Expected isolated fixture database and scratch directory.")
+            If args.Length < 2 OrElse args.Length > 3 Then Throw New ArgumentException("Expected isolated fixture database and scratch directory; optional --tables-only.")
+            If args.Length = 3 AndAlso args(2) <> "--tables-only" AndAlso args(2) <> "--tables-quick" AndAlso args(2) <> "--verify-table-snapshot" Then Throw New ArgumentException("Unknown regression mode.")
             fixture = args(0)
             If Not fixture.StartsWith("CodexCustomerUpgrade_", StringComparison.Ordinal) OrElse fixture.Any(Function(c) Not Char.IsLetterOrDigit(c) AndAlso c <> "_"c) Then
                 Throw New InvalidOperationException("Refusing to mutate a database that is not an isolated upgrade fixture.")
@@ -42,6 +43,34 @@ Module ImageResourceUpgradeSmoke
             Dim builder As New SqlConnectionStringBuilder With {.DataSource = ".\SQLEXPRESS", .InitialCatalog = fixture, .IntegratedSecurity = True, .ConnectTimeout = 10, .ApplicationName = "CodexIsolatedUpgradeRegression"}
             ConfigureIsolatedSettings(builder.ConnectionString)
             Application.EnableVisualStyles()
+            If args.Length = 3 Then
+                Using connection As New SqlConnection(builder.ConnectionString)
+                    connection.Open()
+                    If args(2) = "--verify-table-snapshot" Then
+                        Dim beforeFile = Path.Combine(scratch, "customer-records-before.sha256.txt")
+                        Dim beforeLines = File.ReadAllLines(beforeFile)
+                        TableResourceRegression.VerifySort(connection)
+                        Dim savedSnapshot = CaptureDatabase(connection, Nothing)
+                        WriteSnapshots(savedSnapshot, "after")
+                        Assert(beforeLines.SequenceEqual(File.ReadAllLines(Path.Combine(scratch, "customer-records-after.sha256.txt"))), "all saved customer row signatures preserved after table regression")
+                        Console.WriteLine("PASS|TableRegressionRecordPreservation|Tables=" & savedSnapshot.Count & "|Rows=" & savedSnapshot.Sum(Function(x) x.Rows) & "|32Bit=" & (Not Environment.Is64BitProcess))
+                        Return
+                    End If
+                    If args(2) = "--tables-quick" Then
+                        TableResourceRegression.Run(connection)
+                        Return
+                    End If
+                    Dim before = CaptureDatabase(connection, Nothing)
+                    WriteSnapshots(before, "before")
+                    Console.WriteLine("SNAPSHOT|Tables=" & before.Count & "|Rows=" & before.Sum(Function(x) x.Rows))
+                    TableResourceRegression.Run(connection)
+                    Dim after = CaptureDatabase(connection, before)
+                    CompareSnapshots(before, after, "table rendering/selection must not change customer rows")
+                    WriteSnapshots(after, "after")
+                End Using
+                Console.WriteLine("PASS|TableRegressionRecordPreservation|Checks=" & checks & "|32Bit=" & (Not Environment.Is64BitProcess))
+                Return
+            End If
             TestImages()
             Using connection As New SqlConnection(builder.ConnectionString)
                 connection.Open()

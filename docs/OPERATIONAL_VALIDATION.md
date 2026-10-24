@@ -1,5 +1,16 @@
 # Operational validation
 
+## 24 October 2026 - table-button release 14.1.5.12
+
+- Extended cleanup to standard/available/waiter-assigned tables, floor-layout tables and the layout editor, including owned fonts and the Front Office's retained table dialogs.
+- The actual customer table screens passed 30 cycles: 450 refreshes and 5,940 direct/bitmap paint checks, with 6,589 assertions. Removed buttons were disposed, all active tables rendered per floor and selecting a table still updated the ordering screen. No order or layout was saved.
+- After warm-up, native GDI handles remained 54 -> 54; USER handles were 183 -> 185 across the repeated test.
+- The restored customer database contains 21 active tables without a saved layout. Rendering now uses in-memory defaults for these, without adding layout rows or changing table names.
+- The tests found an additional real failure: a legacy table label with a suffix such as `16ERROR` failed the old integer sorting expression. Mixed text, no-digit labels, oversized numbers and fixed-width padded names now sort safely on the customer's SQL Server 2008 R2. `TABLE 2` remains before `TABLE 10`.
+- Release x86 rebuilt successfully. The rendering/resource tests used the completed table lifetime changes; the subsequent sorting-only padding correction was independently checked against fixed-width test labels and every actual customer table name.
+- Full before/after SHA-256 row signatures matched across all 108 tables / 1,802,515 rows in the already-upgraded isolated fixture after table refreshes and selection. The active installed 14.1.5.7 application/database were untouched. No tables, orders, layouts or historical invoices were rewritten by these tests.
+- The final 14.1.5.12 installer compiled successfully after the sorting correction, with bundled prerequisite checks and its generated SHA-256 sidecar verified. Physical customer hardware and an attended customer-PC installation remain deployment checks.
+
 ## 24 October 2026 - image/resource release 14.1.5.11
 
 - Rebuilt Release x86 successfully, with zero build errors/warnings in the validation output.

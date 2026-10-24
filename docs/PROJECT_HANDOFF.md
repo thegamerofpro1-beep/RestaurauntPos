@@ -3,7 +3,7 @@
 - Last updated: 24 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.11`
+- Application file version: `14.1.5.12`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -150,6 +150,7 @@ Receipt `.rpt` resources are binary. Use the existing Crystal updater/verificati
 ### Image and customer-data safety in 14.1.5.11
 
 - `Customization/ImageResources.vb` owns application-created bitmaps/fonts and releases input streams before images enter controls. Use its detached file/blob loaders and owned picture/background/font setters for runtime resources. Pass `takeOwnership:=False` for shared background resources.
+- Table selectors and floor-layout/editor refreshes use the same disposal helper. Do not reintroduce historical button lists or Controls.Clear without disposal. `TableButtonLayout` supplies display-only defaults for absent/invalid saved geometry, fonts and shapes; it must not backfill customer records merely to display them. Front Office owns/disposes its three retained table dialogs.
 - Dispose menu/category/table/search children through `ClearDynamicControls`. `Controls.Clear()` alone leaves resources undisposed. Do not reintroduce the old `UserBtn`/`UserButtons` retention lists.
 - Use `SaveJpeg` for file updates and `EncodeJpeg` for SQL blobs. The path resolver takes the legacy filename leaf inside the configured menu directory. Do not save over a file still owned by `Image.FromFile`.
 - Missing external menu images display placeholders and do not abort billing. Startup must not edit Dish records to repair image paths.
@@ -200,6 +201,8 @@ Important validation sources under `build/phase3`:
 - `UnpaidBillCancellationUiSmoke.vb`: offscreen cashier-access dialog check; no live cancellation.
 - `PayableRoundingSmoke.vb`: final-total boundaries, all billing modes, discounts, split billing, change and secondary display.
 - `ImageResourceUpgradeSmoke.vb`: 32-bit safe same-file image saving, external-lock preservation, missing/corrupt image fallback, resource ownership, full row-hash preservation across migration, simulated newer records/unknown columns, and repeated real category/search handlers against an isolated restored customer backup.
+- Compile that harness together with `TableResourceRegression.vb` using `/main:ImageResourceUpgradeSmoke`. `--tables-only` runs table/floor/editor refreshes, direct painting, handle-growth checks and read-only selection with full before/after database row hashes. `--tables-quick` runs only the table-handler diagnostics. Both refuse non-fixture database names and use the existing isolated settings injection. The table regression does not save orders or layouts.
+- `--verify-table-snapshot` compares all current row signatures with an existing `customer-records-before.sha256.txt` in the scratch directory; use it after a handler-only run when that baseline was captured before testing. It also checks padded/mixed legacy table-label sorting.
 - `AllReceiptRenderSmoke.vb` and `RoundingReceiptRenderSmoke.vb`: receipt PDF render checks. These query schema/data read-only and replace rounding fixtures in memory; they do not create sales.
 
 Most harness executables are generated locally and excluded from Git. Build them from their checked-in `.vb` sources using x86 .NET Framework references and the Release application assembly, then copy `RestaurantPOS14.exe.config` beside harnesses that initialize application settings.
