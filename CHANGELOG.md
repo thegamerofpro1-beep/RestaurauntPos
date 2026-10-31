@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — Protect existing databases during setup (14.1.5.19)
+
+- Removed the destructive Create/Blank DB replacement prompt and DROP DATABASE helper. Creation now refuses an existing catalog, including an offline/unavailable one; a concurrent creation is also rejected. Failed provisioning retains the partial database for review instead of automatically deleting it.
+- SQL Server Setting defaults to using the existing database, preserves the saved instance and authentication choice, supports Windows authentication for that path, and validates the database/schema before saving a replacement connection. Installation choices now describe their database behavior explicitly.
+- Startup connection failures no longer suggest recreating a database. The connection-test button disposes its connection and distinguishes reaching the SQL server from verifying the POS database; it only reads metadata.
+- Added a separate database/backup diagnostic utility. It reads server identity, visibility permissions, database state and expected files; optional backup inspection reads headers/file lists and runs VERIFYONLY on the newest completed matching full backup. It never runs RESTORE DATABASE, replacement, attach, repair, migrations or history imports, and does not print credentials.
+- Release x86 build and 24 provisioning-safety checks passed against generated SQL fixtures, including online/offline record preservation, refusal through the actual form, retention after a failing script, fresh original-schema creation and upgrade authentication defaults. Twelve diagnostic checks passed on SQL Server 2008 R2, including appended backups, a quoted path, missing/mismatched files and unchanged database/backup content. Customer production files and records were not changed by these tests.
+- This release prevents future accidental replacement through first-run setup; it does not recover files or sales potentially lost by an earlier confirmed replacement. Review the customer's newest backup and remaining files before recovery or further installation.
+
 ## 2026-10-31 — Legacy font and uninstaller recovery (14.1.5.18)
 
 - Fixed unquoted legacy uninstall commands containing spaces: parse the complete unins executable path rather than trying to start a truncated C:\Program path. Expand environment variables, handle quoted locations and resolve a moved uninstaller by its exact filename in the registered folder. Invalid/unrelated executable names are rejected.

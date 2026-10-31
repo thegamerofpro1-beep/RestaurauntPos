@@ -1,5 +1,17 @@
 # Operational validation
 
+## 31 October 2026 - database setup protection 14.1.5.19
+
+- Release x86 rebuilt successfully. Schema remains version 6; no financial/report/hardware or installer upgrade policy change was made.
+- `DatabaseProvisioningSafetySmoke.vb` passed 24 checks against uniquely generated `CodexDbGuard_*` catalogs. ONLINE and OFFLINE database identity, state, file locations and marker rows were preserved when creation was refused. The actual form's Blank DB method refused an existing catalog. An intentionally failing provisioning script retained its new partial database and marker. A genuinely new catalog completed the original BlankDBscript plus compatibility migrations and required-schema validation.
+- Offscreen SQL settings reset preserved the saved SQL instance, defaulted to using the existing catalog, supported Windows authentication, retained SQL authentication and kept the password masked. Settings were injected in memory; no real connection configuration was saved. Cleanup dropped only the generated synthetic test catalogs.
+- `DatabaseReadOnlyCheckSmoke.cs` passed 12 checks using the development SQL Server 2008 R2 instance, generated databases and COPY_ONLY backup files. It exercised two appended full sets, newest-set selection, apostrophes in the backup path, missing/mismatched backups, file-list reading, VERIFYONLY and online/offline metadata. Database marker/identity snapshots and backup SHA-256 values matched before/after inspection. Only the test-owned folder received a temporary service-access permission; customer files/permissions were untouched.
+- Diagnostic self-test limits SQL to metadata SELECTs and the three metadata/verification-only RESTORE forms. The diagnostic contains no RESTORE DATABASE, replacement, create/drop/alter, attach, repair or migration operation. Backup readability verification does not replace a separately reviewed recovery and integrity check.
+- Logs: `build/logs/database-safety-19-release.log`, `database-safety-19-smoke.log`, `database-read-only-check-smoke.log`, `database-safety-19-installer.log`.
+- Combined installer compilation succeeded: 498,479,172 bytes, version 14.1.5.19, SHA-256 `D77DBDCA10C62291CA459FC187C99CCF15E2692B19BB29263A07E8CB5E7AE4A3`, matching the generated sidecar. The product setup was not installed over the customer deployment. The standalone diagnostic rebuilt and passed its query self-test; SHA-256 `0E6643068C951D5651F159BE2E7E50EFC6908628D06D7B39D196B41D9E892628`.
+
+These tests did not connect to or restore the customer's affected production database. Their newest backup has not been inspected here. Existing missing files/sales are not recovered by this release, and no claim of successful customer recovery is made.
+
 ## 31 October 2026 - legacy font/uninstaller recovery 14.1.5.18
 
 - Rebuilt Release x86. Application behavior, vendor components and schema version 6 remain unchanged; only file-version metadata and setup/recovery code changed.

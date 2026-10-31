@@ -271,14 +271,6 @@ Namespace RestaurantPOS14.Configuration
             Return commands.ToArray()
         End Function
 
-        Public Shared Function CreateDropDatabaseCommand(connection As SqlConnection) As SqlCommand
-            If connection Is Nothing Then Throw New ArgumentNullException(NameOf(connection))
-            Dim catalog = QuoteCatalogName()
-            Dim command As New SqlCommand("USE [master]; ALTER DATABASE " & catalog & " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " & catalog & ";", connection)
-            command.CommandTimeout = SettingsHost.Current.Database.CommandTimeoutSeconds
-            Return command
-        End Function
-
         Public Shared Function CreateDatabaseCommand(connection As SqlConnection) As SqlCommand
             If connection Is Nothing Then Throw New ArgumentNullException(NameOf(connection))
             Dim command As New SqlCommand("CREATE DATABASE " & QuoteCatalogName() & ";", connection)

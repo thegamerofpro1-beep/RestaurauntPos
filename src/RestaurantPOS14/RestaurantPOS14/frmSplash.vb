@@ -266,11 +266,11 @@ Namespace RestaurantPOS14
                         If Me.IsConfiguredDatabaseProvisioned(databaseError) Then
                             Call RestaurantPOS14.My.MyProject.Forms.frmLogin.Show()
                         Else
-                            Dim message As String = "The saved database is unavailable or its setup did not finish. SQL Server Setting will open so you can test or recreate the database."
+                            Dim message As String = "The saved SQL connection or database is unavailable. SQL Server Setting will open with the existing connection selected. Check the original server/instance and database files. Do not create a blank database or replace existing data to fix an upgrade."
                             If Not System.String.IsNullOrWhiteSpace(databaseError) Then
                                 message &= Global.Microsoft.VisualBasic.Constants.vbCrLf & Global.Microsoft.VisualBasic.Constants.vbCrLf & databaseError
                             End If
-                            Call System.Windows.Forms.MessageBox.Show(message, "Database setup required", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning)
+                            Call System.Windows.Forms.MessageBox.Show(message, "Database connection unavailable", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning)
                             Call RestaurantPOS14.My.MyProject.Forms.frmSqlServerSetting.Reset()
                             Call RestaurantPOS14.My.MyProject.Forms.frmSqlServerSetting.Show()
                         End If

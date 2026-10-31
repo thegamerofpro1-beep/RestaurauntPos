@@ -3,7 +3,7 @@
 - Last updated: 31 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.18`
+- Application file version: `14.1.5.19`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -77,6 +77,10 @@ A new agent should read this document, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
 - Configuration is saved only after the full schema succeeds and passes required-schema validation.
 - A failed provision must expose useful SQL number/procedure/line details and must not claim success or leave the app pointed at a partial database.
 - Existing SQL Server data is never deleted by app setup or uninstall.
+- From 14.1.5.19, first-run Create/Blank DB also cannot replace an existing catalog, even when offline or unavailable. `DatabaseProvisioningSafety.CreateNewOnly` issues only a new CREATE DATABASE after checking metadata; SQL error 1801 covers concurrent/hidden existing catalogs. Failed provisioning retains the partial database. Never reintroduce the old replace prompt, DROP helper or failure cleanup that deleted a newly created catalog.
+- SQL Server Setting defaults to the existing database and restores the saved instance/authentication choice. It validates the selected existing schema before saving; a connection error must not steer an upgrade toward a blank database. The test button only checks server/catalog metadata and must not claim that the underlying database files are healthy.
+- Earlier versions through 14.1.5.18 had a destructive app-level Create/Blank DB replacement path despite installer preservation. A customer confirmed choosing Yes before reporting missing SQL files/database metadata. Treat that incident as possible data loss until the original instance, admin visibility, remaining files and newest backup are established. Do not imply that installer preservation means the app-level replacement was safe.
+- `build/diagnostics/DatabaseReadOnlyCheck.cs` is a separate x86 .NET Framework utility with optional header/file-list/VERIFYONLY backup inspection. See `docs/DATABASE_RECOVERY.md`. Do not run migrations, restore/replace/detach/repair operations, or install onto a possibly affected recovery volume merely to diagnose missing records. The old September test backup must never replace newer customer sales.
 
 ### Dine-in tables and unpaid bills
 
@@ -286,6 +290,7 @@ After cloning and opening the repository, use a prompt similar to:
 - Build/dependencies: `docs/BUILD.md`, `docs/DEPENDENCIES.md`.
 - Runtime configuration: `docs/CONFIGURATION.md`, `docs/settings.example.json`.
 - Database migrations: `docs/DATABASE_UPGRADES.md`.
+- Missing database/backup inspection and recovery boundaries: `docs/DATABASE_RECOVERY.md`.
 - Defensive review: `docs/DEFENSIVE_CODE_AUDIT.md`.
 - Final rounding: `docs/FINAL_BILL_ROUNDING.md`.
 - Unpaid cancellation: `docs/UNPAID_BILL_CANCELLATION.md`.

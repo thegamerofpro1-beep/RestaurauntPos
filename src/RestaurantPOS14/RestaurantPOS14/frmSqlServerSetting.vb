@@ -588,6 +588,7 @@ Namespace RestaurantPOS14
                 End If
 
                 Dim configureExistingConnectionString = RestaurantPOS14.Configuration.DatabaseConnectionSettings.Build(Me.cmbServerName.Text.Trim(), RestaurantPOS14.Configuration.SettingsHost.Current.Database.DefaultCatalog, Me.cmbAuthentication.SelectedIndex = 0, Me.txtUserName.Text.Trim(), Me.txtPassword.Text)
+                Me.ValidateExistingConnection(configureExistingConnectionString)
                 RestaurantPOS14.Configuration.DatabaseConnectionSettings.Save(configureExistingConnectionString)
                 Call System.Windows.Forms.MessageBox.Show("SQL Server setting has been saved successfully..." & Global.Microsoft.VisualBasic.Constants.vbCrLf & "Application will be closed,Please start it again", "", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
                 RestaurantPOS14.Diagnostics.ApplicationLifecycle.ExitApplication()
@@ -621,39 +622,12 @@ Namespace RestaurantPOS14
 
             Me.st = RestaurantPOS14.Configuration.DatabaseMaintenance.PrepareDatabaseScript(System.IO.File.ReadAllText(scriptPath))
             Dim masterConnectionString As String = Me.BuildDatabaseConnectionString("master")
-            Dim databaseCreated As Boolean = False
 
             Try
                 Using connection As New System.Data.SqlClient.SqlConnection(masterConnectionString)
                     connection.Open()
 
-                    Using permissionCommand As System.Data.SqlClient.SqlCommand = RestaurantPOS14.Configuration.DatabaseMaintenance.CreateDatabasePermissionCommand(connection)
-                        If Microsoft.VisualBasic.CompilerServices.Conversions.ToInteger(permissionCommand.ExecuteScalar()) <> 1 Then
-                            Throw New System.UnauthorizedAccessException("The selected SQL Server login does not have permission to create databases. Grant it the dbcreator role or use an administrator login, then try again.")
-                        End If
-                    End Using
-
-                    Dim databaseExists As Boolean
-                    Using existsCommand As System.Data.SqlClient.SqlCommand = RestaurantPOS14.Configuration.DatabaseMaintenance.CreateDatabaseExistsCommand(connection)
-                        databaseExists = existsCommand.ExecuteScalar() IsNot Nothing
-                    End Using
-
-                    If databaseExists Then
-                        Dim replaceMessage As String = "Database '" & RestaurantPOS14.Configuration.DatabaseMaintenance.GetCatalogName() & "' already exists." & Global.Microsoft.VisualBasic.Constants.vbCrLf & Global.Microsoft.VisualBasic.Constants.vbCrLf & "Continuing will permanently delete it and create a new database. Do you want to continue?"
-                        If System.Windows.Forms.MessageBox.Show(replaceMessage, "Replace Existing Database", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Warning, System.Windows.Forms.MessageBoxDefaultButton.Button2) <> System.Windows.Forms.DialogResult.Yes Then
-                            Return False
-                        End If
-
-                        Using dropCommand As System.Data.SqlClient.SqlCommand = RestaurantPOS14.Configuration.DatabaseMaintenance.CreateDropDatabaseCommand(connection)
-                            dropCommand.ExecuteNonQuery()
-                        End Using
-                    End If
-
-                    Using createCommand As System.Data.SqlClient.SqlCommand = RestaurantPOS14.Configuration.DatabaseMaintenance.CreateDatabaseCommand(connection)
-                        createCommand.ExecuteNonQuery()
-                    End Using
-
-                    databaseCreated = True
+                    RestaurantPOS14.Configuration.DatabaseProvisioningSafety.CreateNewOnly(connection, RestaurantPOS14.Configuration.DatabaseMaintenance.GetCatalogName())
                 End Using
 
                 Using scriptConnection As New System.Data.SqlClient.SqlConnection(masterConnectionString)
@@ -676,30 +650,15 @@ Namespace RestaurantPOS14
 
                 Return True
             Catch ex As System.Exception
-                If databaseCreated Then
-                    Try
-                        Me.DropDatabaseIfExists(masterConnectionString)
-                    Catch cleanupException As System.Exception
-                        Throw New System.InvalidOperationException(ex.Message & Global.Microsoft.VisualBasic.Constants.vbCrLf & "The incomplete database could not be removed: " & cleanupException.Message, ex)
-                    End Try
-                End If
-
+                RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Create new POS database; existing/partial databases retained", ex)
                 Throw
             End Try
         End Function
 
-        Private Sub DropDatabaseIfExists(masterConnectionString As String)
-            Using connection As New System.Data.SqlClient.SqlConnection(masterConnectionString)
+        Private Sub ValidateExistingConnection(connectionString As String)
+            Using connection As New System.Data.SqlClient.SqlConnection(connectionString)
                 connection.Open()
-                Using existsCommand As System.Data.SqlClient.SqlCommand = RestaurantPOS14.Configuration.DatabaseMaintenance.CreateDatabaseExistsCommand(connection)
-                    If existsCommand.ExecuteScalar() Is Nothing Then
-                        Return
-                    End If
-                End Using
-
-                Using dropCommand As System.Data.SqlClient.SqlCommand = RestaurantPOS14.Configuration.DatabaseMaintenance.CreateDropDatabaseCommand(connection)
-                    dropCommand.ExecuteNonQuery()
-                End Using
+                RestaurantPOS14.Configuration.DatabaseMaintenance.EnsureCompatibleSchema(connection)
             End Using
         End Sub
 
@@ -768,7 +727,22 @@ Namespace RestaurantPOS14
             Me.txtUserName.Text = ""
             Me.cmbServerName.Text = ""
             Me.cmbAuthentication.SelectedIndex = 0
-            Me.cmbInstallationType.SelectedIndex = 0
+            Me.cmbInstallationType.SelectedIndex = 1
+            Me.cmbAuthentication.Enabled = True
+            Dim saved = RestaurantPOS14.Configuration.SettingsHost.Current.Database.ConnectionString
+            If Not String.IsNullOrWhiteSpace(saved) Then
+                Try
+                    Dim builder As New System.Data.SqlClient.SqlConnectionStringBuilder(saved)
+                    Me.cmbServerName.Text = builder.DataSource
+                    Me.cmbAuthentication.SelectedIndex = If(builder.IntegratedSecurity, 0, 1)
+                    If Not builder.IntegratedSecurity Then
+                        Me.txtUserName.Text = builder.UserID
+                        Me.txtPassword.Text = builder.Password
+                    End If
+                Catch ex As ArgumentException
+                    RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Read saved SQL connection for setup", ex)
+                End Try
+            End If
         End Sub
 
         Private Sub btnTestConnection_Click_1(sender As Object, e As System.EventArgs)
@@ -794,25 +768,20 @@ Namespace RestaurantPOS14
 
             MyBase.Cursor = System.Windows.Forms.Cursors.WaitCursor
             Me.Timer4.Enabled = True
-            Dim sqlConnection As System.Data.SqlClient.SqlConnection = New System.Data.SqlClient.SqlConnection()
-            If Me.cmbAuthentication.SelectedIndex = 0 Then
-                Me.SqlConnStr = "Data Source=" & Me.cmbServerName.Text.Trim() & ";Initial Catalog=master;Integrated Security=True;MultipleActiveResultSets=True"
-            End If
-
-            If Me.cmbAuthentication.SelectedIndex = 1 Then
-                Me.SqlConnStr = "Data Source=" & Me.cmbServerName.Text.Trim() & ";Initial Catalog=master;User ID=" & Me.txtUserName.Text.Trim() & ";Password=" & Me.txtPassword.Text & ";MultipleActiveResultSets=True"
-            End If
-
-            If sqlConnection.State <> System.Data.ConnectionState.Closed Then
-                Return
-            End If
-
-            sqlConnection.ConnectionString = Me.SqlConnStr
             Try
-                sqlConnection.Open()
-                Call System.Windows.Forms.MessageBox.Show("Succsessfull DB Connnection", "DB Connection Test", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
-            Catch __unusedException1__ As System.Exception
-                Call System.Windows.Forms.MessageBox.Show("Invalid DB SqlConnnection" & Global.Microsoft.VisualBasic.Constants.vbCrLf & Microsoft.VisualBasic.Information.Err().Description, "DB Connection Test", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
+                Using connection As New System.Data.SqlClient.SqlConnection(Me.BuildDatabaseConnectionString("master"))
+                    connection.Open()
+                    Dim catalog = RestaurantPOS14.Configuration.DatabaseMaintenance.GetCatalogName()
+                    Dim state = RestaurantPOS14.Configuration.DatabaseProvisioningSafety.ReadState(connection, catalog)
+                    Dim message = "SQL Server is reachable. Database '" & catalog & "': " & If(state.Length = 0, "not listed or not visible to this login", state) & "." & Global.Microsoft.VisualBasic.Constants.vbCrLf &
+                        "This test only reads server metadata. It does not verify the database files or change the database. For an upgrade, use the original database; do not create a replacement."
+                    System.Windows.Forms.MessageBox.Show(message, "SQL Connection Test", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information)
+                End Using
+            Catch ex As System.Exception
+                Me.ShowDatabaseError("Unable to check the selected SQL connection. No database changes were attempted.", ex)
+            Finally
+                MyBase.Cursor = System.Windows.Forms.Cursors.Default
+                Me.Timer4.Enabled = False
             End Try
         End Sub
 
@@ -900,6 +869,7 @@ Namespace RestaurantPOS14
                 End If
 
                 Dim configureBlankExistingConnectionString = RestaurantPOS14.Configuration.DatabaseConnectionSettings.Build(Me.cmbServerName.Text.Trim(), RestaurantPOS14.Configuration.SettingsHost.Current.Database.DefaultCatalog, Me.cmbAuthentication.SelectedIndex = 0, Me.txtUserName.Text.Trim(), Me.txtPassword.Text)
+                Me.ValidateExistingConnection(configureBlankExistingConnectionString)
                 RestaurantPOS14.Configuration.DatabaseConnectionSettings.Save(configureBlankExistingConnectionString)
                 Call System.Windows.Forms.MessageBox.Show("SQL Server setting has been saved successfully..." & Global.Microsoft.VisualBasic.Constants.vbCrLf & "Application will be closed,Please start it again", "", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Asterisk)
                 RestaurantPOS14.Diagnostics.ApplicationLifecycle.ExitApplication()
@@ -918,8 +888,7 @@ Namespace RestaurantPOS14
 
         Private Sub cmbInstallationType_SelectedIndexChanged(sender As Object, e As System.EventArgs)
             If Me.cmbInstallationType.SelectedIndex = 1 Then
-                Me.cmbAuthentication.SelectedIndex = 1
-                Me.cmbAuthentication.Enabled = False
+                Me.cmbAuthentication.Enabled = True
                 Me.btnTestConnection.Visible = True
                 Me.btnSearchServers.Visible = False
                 Me.btnBlankDB.Visible = False
@@ -1085,7 +1054,7 @@ Namespace RestaurantPOS14
             Me.Label6.Text = "Installation Type :"
             Me.cmbInstallationType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
             Me.cmbInstallationType.FormattingEnabled = True
-            Me.cmbInstallationType.Items.AddRange(New Object(1) {"Server Installation", "Client Installation"})
+            Me.cmbInstallationType.Items.AddRange(New Object(1) {"Create a new database (new installation only)", "Use an existing database (upgrade or another terminal)"})
             Dim comboBox As System.Windows.Forms.ComboBox = Me.cmbInstallationType
             location = New System.Drawing.Point(156, 50)
             comboBox.Location = location
