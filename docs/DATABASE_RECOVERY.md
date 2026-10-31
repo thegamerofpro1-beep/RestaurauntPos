@@ -39,3 +39,27 @@ if ($check.ExitCode -ne 0) { throw 'Diagnostic query self-test failed.' }
 Obtain the complete admin-level database report and internal backup timestamps first. Preserve the freshest backup and any remaining data/log files on separate storage. Do not overwrite the only backup. If restoration is appropriate, first agree on the exact backup set and a separate new database/file destination, then validate the restored copy and its latest transactions before changing the POS connection. Restoring an old backup over newer sales is not an upgrade procedure.
 
 Microsoft references: [SQL error 5120](https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/mssqlserver-5120-database-engine-error), [HEADERONLY](https://learn.microsoft.com/en-us/sql/t-sql/statements/restore-statements-headeronly-transact-sql), [VERIFYONLY and its limits](https://learn.microsoft.com/en-us/sql/t-sql/statements/restore-statements-verifyonly-transact-sql).
+
+## Separate recovery-copy utility
+
+`build/diagnostics/RecoveryCopy.cs` is a separate tool from the read-only checker. **It writes a new database and new files when the operator confirms its plan.** It is not bundled into or automatically run by app setup. The application and installer remain version 14.1.5.19.
+
+Use it only after the backup has been reviewed and the customer has selected its recovery point. In the October 31 case, the operator corrected the earlier response: there were no later sales needing preservation, so the verified morning full backup is the chosen source. The original MDF/LDF files remain present and must still be retained; the failed SQLEXPRESS connection does not establish their health or ownership.
+
+The tool must run locally on the SQL machine with Windows authentication and SQL sysadmin visibility. Preparing a plan reads backup headers/file lists and destination metadata; it does not restore anything. It shows the backup date/set, original database name, generated recovery catalog and every new file path. It chooses the current SQL instance's master data directory and generates a unique `RPOS_DB_Recovery_YYYYMMDD_<guid>` catalog/file prefix. The operator confirms that concrete plan before creation. Windows elevation may be needed for destination-file checks; access denied aborts rather than being treated as an absent file.
+
+Execution rereads the backup metadata to reject a changed backup, checks that the new catalog and every destination are unused, rejects any original-file destination, and checks local free space with headroom. It restores only into the generated new catalog with explicit MOVE entries for all ordinary data/log files. There is no REPLACE, DROP, attach, original-file move/delete, automatic cleanup or POS connection change. Missing-file, damaged/snapshot/partial/nonstandard backup cases stop for review. A failed restore/check retains the partial recovery copy.
+
+The tool runs full CHECKDB with no repair option on the new copy, requires its English zero-allocation/zero-consistency-error summary, and checks core POS table presence. It reports table row counts without displaying customer row contents. A successful report says `RECOVERY COPY READY`. This is not automatic activation: review the report and confirm the recovered data before changing the app connection or renaming any catalog. Close the POS while making and reviewing the copy. Keep both original files and the backup unchanged.
+
+Build separately:
+
+```powershell
+& "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" `
+  /nologo /target:winexe /platform:x86 /optimize+ `
+  /out:output\database-check\RestaurantPOS_RecoveryCopy.exe `
+  /reference:System.dll,System.Core.dll,System.Data.dll,System.Drawing.dll,System.Windows.Forms.dll `
+  build\diagnostics\RecoveryCopy.cs
+```
+
+`RecoveryCopySmoke.cs` performs writes only against generated `CodexRecoverySource_*` and `CodexRecoveryCopy_*` development fixtures and its own temporary backup directory. It is not a customer recovery command. Never run its fixture setup/cleanup against a real customer's data.

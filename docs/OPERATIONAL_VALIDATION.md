@@ -1,5 +1,13 @@
 # Operational validation
 
+## 31 October 2026 - separate recovery-copy utility (no app/installer change)
+
+- `RecoveryCopySmoke.cs` passed 18 checks on the development SQL Server 2008 R2 instance. All mutation targets were generated `CodexRecoverySource_*` / `CodexRecoveryCopy_*` databases and a test-owned temporary backup directory.
+- Planning did not create a catalog or files. Existing-file collisions preserved sentinel hashes, invalid target names/original-file mappings were rejected, and a repeated execution refused the existing recovery catalog. A replaced backup was rejected before creating its target.
+- Actual RESTORE with parameterized MOVE destinations and full CHECKDB completed successfully. The restored marker matched the source; the original database identity/rows and backup hash were unchanged. No app migration, activation or connection setting was applied. Only generated fixtures were removed afterward.
+- Built `output/database-check/RestaurantPOS_RecoveryCopy.exe` (29,696 bytes), SHA-256 `F899275643C8478862F5CF0C2B16ACD827E5C76B7BDE6569198E922CDB68774F`. Log: `build/logs/separate-recovery-copy-smoke.log`.
+- The customer's backup and production files are on the customer PC and were not restored or modified here. This utility is a write-capable optional recovery step and must not be confused with the read-only checker. Product executable/installer remain 14.1.5.19.
+
 ## 31 October 2026 - database setup protection 14.1.5.19
 
 - Release x86 rebuilt successfully. Schema remains version 6; no financial/report/hardware or installer upgrade policy change was made.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 — Separate recovery-copy utility (application remains 14.1.5.19)
+
+- Added an optional standalone Windows-authenticated recovery utility, separate from the read-only checker and product setup. It presents a concrete backup/destination plan and requires operator confirmation before restoring into a generated new database and new physical filenames. It leaves original databases, data/log files, the backup and the POS connection unchanged.
+- Rejects existing destinations, changed backup metadata, unrecognized/partial backup layouts, nonlocal/non-sysadmin connections and insufficient free space. Failure retains any partial recovery copy for review. No replace/drop/attach/repair or automatic activation operation is included.
+- Full CHECKDB without repair and core POS table checks run on the new copy; the report includes row counts and requires review before activation. Eighteen SQL Server 2008 R2 synthetic-fixture checks passed, including actual restore/CHECKDB, destination collision/identity guards, changed-backup refusal and unchanged source rows/backup bytes. No customer recovery has been executed by the development tests.
+
 ## 2026-10-31 — Protect existing databases during setup (14.1.5.19)
 
 - Removed the destructive Create/Blank DB replacement prompt and DROP DATABASE helper. Creation now refuses an existing catalog, including an offline/unavailable one; a concurrent creation is also rejected. Failed provisioning retains the partial database for review instead of automatically deleting it.
