@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-31 — Dine In Billing button painting (14.1.5.16)
+
+- Reproduced the reported `ExternalException: A generic error occurred in GDI+` in `CButton.OnPaint`/`Graphics.DrawString` using a 32,810-character button caption. The billing list previously concatenated the table's entire lifetime ODN history, including closed tickets.
+- Billing table buttons now preview at most eight current order numbers for the matching table/operator and limit their complete caption to 256 characters. Current order counts remain available; selecting a table still loads all current order items. Closed historical tickets are retained in SQL and excluded only from the live caption.
+- Store the full table identity in button Tag instead of parsing the display caption. Quoted/Unicode labels are escaped as Unicode SQL literals in the existing selection path, so shortening/normalizing display text cannot change which table is billed. Keep waiter filtering and billing access to deleted-table open orders.
+- Fixed a separately reproduced font lifetime error in the previous cleanup helper: assigning a new font with identical values can leave the original Font instance installed in WinForms. Track the accepted instance and release unused incoming fonts without disposing live or inherited fonts.
+- Scoped billing-list connections/readers through a single shared query and disposed result tables. No schema migration, historical update, status cleanup, cancellation or stock/payment change.
+- Added long-history/preview/identity/data-preservation coverage plus repeated equal-font, inherited-font, theme and mouse-press painting regressions; extended existing table/all-screen checks to cover these cases.
+
 ## 2026-10-24 — Delete open or closed tables safely (14.1.5.15)
 
 - Back Office > Tables > Delete now removes open, closed, reserved and previously used tables from normal table selection. The existing Tables delete permission and an explicit confirmation still apply.

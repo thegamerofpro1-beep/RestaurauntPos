@@ -165,12 +165,15 @@ Module AllScreenResourceRegression
     End Sub
 
     Private Sub TestThemeAndQr()
-        Using form As New Form(), button As New Button(), label As New Label()
-            form.Controls.AddRange(New Control() {button, label})
+        Using form As New Form(), button As New Button(), label As New Label(), table As New CButtonLib.CButton()
+            form.Controls.AddRange(New Control() {button, label, table})
+            table.Size = New Size(120, 80)
+            table.Text = "Table No. : TABLE 10" & Environment.NewLine & "OID : cashier"
             Dim profile As New UiSettings With {.FontSizePoints = 12, .TouchScale = 1}
             For cycle = 1 To 100
                 ThemeService.Apply(form, profile)
                 Paint(button)
+                Paint(table)
             Next
         End Using
         Using preview As New frmEInvoicePreview(1, "DIB")

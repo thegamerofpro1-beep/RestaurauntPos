@@ -15848,80 +15848,36 @@ Namespace RestaurantPOS14
 
         Public Sub fillTableNo()
             Try
-                If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.lblUserType.Text, "Waiter", TextCompare:=False) = 0 Then
-                    Call System.Data.SqlClient.SqlConnection.ClearAllPools()
-                    RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                    RestaurantPOS14.ModClasses.con.Open()
-                    RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(R_Table.TableNo),RTRIM(Operator),STUFF((SELECT distinct ', ' + RTRIM(ODNX) from RestaurantPOS_OrderInfoKOT where RestaurantPOS_OrderInfoKOT.TableNo=R_Table.TableNo and ODNX <> '' FOR XML PATH('')), 1, 1, '') FROM R_Table,RestaurantPOS_OrderInfoKOT where RestaurantPOS_OrderInfoKOT.TableNo=R_Table.TableNo and R_Table.TableNo in (Select TableNo from RestaurantPOS_OrderInfoKOT) and " & RestaurantPOS14.Tables.TableDeletion.BillingStatusSql & " and KOT_Status in ('Open','Served','Prepared') and Operator=@d1 group by (R_Table.TableNo),(Operator) order by 1")
-                    RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                    RestaurantPOS14.ModClasses.cmd.Parameters.AddWithValue("@d1", Me.lblUserVAL.Text)
-                    RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
-                    Dim sqlDataReader As System.Data.SqlClient.SqlDataReader = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                    RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpTables)
-                    While sqlDataReader.Read()
-                        Dim cbutton As CButtonLib.CButton = New CButtonLib.CButton()
-                        cbutton.Text = "Table No. : " & sqlDataReader.GetValue(CInt((0))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "OID : " & sqlDataReader.GetValue(CInt((1))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "ODN : " & sqlDataReader.GetValue(CInt((2))).ToString()
-                        Dim crimson As System.Drawing.Color = System.Drawing.Color.Crimson
-                        cbutton.ColorFillBlend = New CButtonLib.cBlendItems With {.iColor = New System.Drawing.Color(2) {crimson, crimson, crimson}, .iPoint = New Single(2) {0F, 0.5F, 1F}}
-                        cbutton.Corners.All = 3
-                        cbutton.Corners.LowerLeft = 3
-                        cbutton.Corners.LowerRight = 3
-                        cbutton.Corners.UpperLeft = 3
-                        cbutton.Corners.UpperRight = 3
-                        cbutton.TextShadowShow = False
-                        cbutton.ForeColor = System.Drawing.Color.White
-                        cbutton.Width = 120
-                        cbutton.Height = 80
-                        cbutton.UseMnemonic = False
-                        cbutton.BackColor = System.Drawing.Color.Transparent
-                        cbutton.BorderShow = False
-                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton, New System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
-                        Me.flpTables.Controls.Add(cbutton)
-                        AddHandler cbutton.Click, AddressOf Me.ButtonTables_Click
-                    End While
-                Else
-                    Call System.Data.SqlClient.SqlConnection.ClearAllPools()
-                    RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
-                    RestaurantPOS14.ModClasses.con.Open()
-                    RestaurantPOS14.ModClasses.cmd = New System.Data.SqlClient.SqlCommand("SELECT distinct RTRIM(R_Table.TableNo),RTRIM(Operator),STUFF((SELECT distinct ', ' + RTRIM(ODNX) from RestaurantPOS_OrderInfoKOT where RestaurantPOS_OrderInfoKOT.TableNo=R_Table.TableNo and ODNX <> '' FOR XML PATH('')), 1, 1, '') FROM R_Table,RestaurantPOS_OrderInfoKOT where RestaurantPOS_OrderInfoKOT.TableNo=R_Table.TableNo and R_Table.TableNo in (Select TableNo from RestaurantPOS_OrderInfoKOT) and " & RestaurantPOS14.Tables.TableDeletion.BillingStatusSql & " and KOT_Status in ('Open','Served','Prepared') group by (R_Table.TableNo),(Operator) order by 1")
-                    RestaurantPOS14.ModClasses.cmd.Connection = RestaurantPOS14.ModClasses.con
-                    RestaurantPOS14.ModClasses.cmd.CommandTimeout = RestaurantPOS14.Configuration.SettingsHost.Current.Database.CommandTimeoutSeconds
-                    Dim sqlDataReader2 As System.Data.SqlClient.SqlDataReader = RestaurantPOS14.ModClasses.cmd.ExecuteReader()
-                    RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpTables)
-                    While sqlDataReader2.Read()
-                        Dim cbutton2 As CButtonLib.CButton = New CButtonLib.CButton()
-                        cbutton2.Text = "Table No. : " & sqlDataReader2.GetValue(CInt((0))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "OID : " & sqlDataReader2.GetValue(CInt((1))).ToString() & Global.Microsoft.VisualBasic.Constants.vbCrLf & "ODN : " & sqlDataReader2.GetValue(CInt((2))).ToString()
-                        Dim crimson2 As System.Drawing.Color = System.Drawing.Color.Crimson
-                        cbutton2.ColorFillBlend = New CButtonLib.cBlendItems With {.iColor = New System.Drawing.Color(2) {crimson2, crimson2, crimson2}, .iPoint = New Single(2) {0F, 0.5F, 1F}}
-                        cbutton2.Corners.All = 3
-                        cbutton2.Corners.LowerLeft = 3
-                        cbutton2.Corners.LowerRight = 3
-                        cbutton2.Corners.UpperLeft = 3
-                        cbutton2.Corners.UpperRight = 3
-                        cbutton2.TextShadowShow = False
-                        cbutton2.ForeColor = System.Drawing.Color.White
-                        cbutton2.Width = 120
-                        cbutton2.Height = 80
-                        cbutton2.UseMnemonic = False
-                        cbutton2.BackColor = System.Drawing.Color.Transparent
-                        cbutton2.BorderShow = False
-                        RestaurantPOS14.Customization.ImageResources.SetFont(cbutton2, New System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, 0))
-                        Me.flpTables.Controls.Add(cbutton2)
-                        AddHandler cbutton2.Click, AddressOf Me.ButtonTables_Click
-                    End While
-                End If
+                Dim isWaiter = Me.lblUserType.Text = "Waiter"
+                Dim waiter As String = If(isWaiter, Me.lblUserVAL.Text, Nothing)
+                Using connection As New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)
+                    connection.Open()
+                    Using tables = RestaurantPOS14.Tables.BillingTableButtons.Load(connection, waiter)
+                        RestaurantPOS14.Customization.ImageResources.ClearDynamicControls(Me.flpTables)
+                        For Each row As System.Data.DataRow In tables.Rows
+                            Dim button = RestaurantPOS14.Tables.BillingTableButtons.Create(
+                                Convert.ToString(row("TableNo")), Convert.ToString(row("Operator")),
+                                Convert.ToString(row("OrderNumbers")), Convert.ToInt32(row("OpenOrderCount")), isWaiter)
+                            Me.flpTables.Controls.Add(button)
+                            AddHandler button.Click, AddressOf Me.ButtonTables_Click
+                        Next
+                    End Using
+                End Using
             Catch ex As System.Exception
-                Call System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
+                RestaurantPOS14.Diagnostics.ApplicationDiagnostics.ReportNonFatal("Load Dine In Billing table buttons", ex)
+                System.Windows.Forms.MessageBox.Show(ex.Message, "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Hand)
             End Try
         End Sub
 
         Private Sub ButtonTables_Click(sender As Object, e As System.EventArgs)
-            Dim array As String() = Microsoft.VisualBasic.Strings.Split(CType(sender, CButtonLib.CButton).Text.Trim(), Global.Microsoft.VisualBasic.Constants.vbCrLf)
-            Me.txtTableNoX.Text = array(CInt((0))).Substring(12)
+            Dim button = TryCast(sender, CButtonLib.CButton)
+            Dim tableName = If(button Is Nothing, Nothing, TryCast(button.Tag, String))
+            If String.IsNullOrWhiteSpace(tableName) Then Return
+            Me.txtTableNoX.Text = tableName
             Dim listViewItem As System.Windows.Forms.ListViewItem = New System.Windows.Forms.ListViewItem()
             listViewItem.Text = Me.txtTableNoX.Text
             If Not Me.ListView2.Items.Contains(listViewItem) Then
-                Me.ListView2.Items.Add(array(CInt((0))).Substring(12))
+                Me.ListView2.Items.Add(tableName)
             End If
 
             If Me.ListView2.Items.Count > 0 Then
@@ -15936,13 +15892,13 @@ Namespace RestaurantPOS14
                             Exit While
                         End If
 
-                        text = text & "'" & Me.ListView2.Items(CInt((num2))).Text & "',"
+                        text = text & "N'" & RestaurantPOS14.Security.SqlInput.EscapeLiteral(Me.ListView2.Items(CInt((num2))).Text) & "',"
                         num2 += 1
                     End While
 
                     text = text.Substring(0, text.Length - 1)
                 Else
-                    text = "'" & array(CInt((0))).Substring(12) & "'"
+                    text = "N'" & RestaurantPOS14.Security.SqlInput.EscapeLiteral(tableName) & "'"
                 End If
 
                 RestaurantPOS14.ModClasses.con = New System.Data.SqlClient.SqlConnection(RestaurantPOS14.ConnectionString.cs)

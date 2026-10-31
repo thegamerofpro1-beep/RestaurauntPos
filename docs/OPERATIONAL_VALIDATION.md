@@ -1,5 +1,18 @@
 # Operational validation
 
+## 31 October 2026 - billing-button GDI+ release 14.1.5.16
+
+- Reproduced the exact vendor DrawString `ExternalException: A generic error occurred in GDI+` with a 32,810-character button caption. The old billing query concatenated the table's lifetime order-number history. A separate equal-font replacement probe reproduced invalid live-font painting through the same CButton DrawString method.
+- Release x86 rebuilt successfully. The vendor DLL, original database scripts, schema version 6 and historical records were not changed by the fixes.
+- `ButtonFontLifetimeSmoke` passed 2,014 assertions and 6,004 direct button paints, including 2,000 equal/different-font theme/mouse-press cycles. GDI counts stayed 3 -> 3. Rejected equal replacements were released, retained live fonts stayed usable, inherited parent fonts were preserved and closing controls released owned fonts.
+- `BillingTableButtonsSmoke` passed 24 checks using original table definitions in a disposable `CodexBillingButtons_*` SQL database. A 58,814-character historical list was reduced to a maximum eight-ticket preview and 256-character caption; all 202 current orders remained represented in the query counts. Waiter filtering, deleted-table billing, XML decoding, full quoted/Unicode/newline identity and oversized-input painting passed. Complete source-row snapshots were identical before/after loading and painting, and the synthetic fixture was removed.
+- All 238 forms passed three construction/drawing/disposal rounds. The all-screen harness passed 731 checks / 5,330 paints / 121 refreshes; its separate pizza process passed 448 checks / 352 paints / 224 refreshes. Kitchen paging retained all 9,099 matching tickets with at most 24 live cards and GDI counts of 55 -> 55. Both rounds of 71 report templates loaded/disposed successfully. Theme checks now include a non-empty CButton. No print job or settlement was performed.
+- The all-screen before/after full-row SHA-256 signatures matched across 108 tables / 1,802,515 rows in the isolated restored customer fixture. The source resource-ownership audit scanned 613 application files, 78 report scopes and 82 owned font sites with zero flagged issues.
+- The final actual-table regression passed 6,591 checks, 450 refreshes and 5,940 direct/bitmap paints after equal-valued font changes, covering table/floor/layout/editor/available/waiter/billing lists. GDI counts stayed 54 -> 54 and USER counts 183 -> 183. Selection worked, and its separate full before/after row signatures also matched across the same 108 tables / 1,802,515 rows. These checks did not save, settle or cancel an order.
+- Inno Setup built the final combined installer successfully: 498,468,299 bytes, SHA-256 `444997A108D4D8378659938D631DD4BF663883504785B8E060D6F8BB0EC34F52`, matching its generated checksum sidecar. Existing SQL/data preservation and the documented clean-PC SQL installation limits from 14.1.5.14 remain applicable. This installer was not run over the customer's live deployment.
+
+The customer's current live PC/database was not accessed for this investigation. See `BUTTON_PAINTING.md` for the matching failure mechanism, the scope of the fix and deployment checks.
+
 ## 24 October 2026 - Back Office table deletion 14.1.5.15
 
 - Release x86 rebuilt successfully. No schema upgrade or database cleanup was added; schema version remains 6.

@@ -1,9 +1,9 @@
 # RestaurantPOS14 project handoff
 
-- Last updated: 24 October 2026
+- Last updated: 31 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.15`
+- Application file version: `14.1.5.16`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -79,6 +79,9 @@ A new agent should read this document, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
 - Existing SQL Server data is never deleted by app setup or uninstall.
 
 ### Dine-in tables and unpaid bills
+
+- In 14.1.5.16, `Tables/BillingTableButtons.vb` owns the Dine In Billing list query and captions. Never concatenate lifetime ODN history into a button caption: more than 32,000 characters reproduced the exact vendor DrawString GDI+ error. Show at most eight current order-number previews for the same table/operator and cap captions at 256 characters; preserve all source records and load all current items separately when selected.
+- Billing buttons carry the full table identity in Tag. Never parse identity from a shortened/display-normalized caption. Keep the waiter filter and deleted-table billing access. Preserve Unicode/quote safety in the legacy IN-list selection query.
 
 - Back Office table deletion works regardless of open/closed/reserved/previously used state, subject to the existing Tables delete permission and confirmation. `Tables/TableDeletion.vb` sets the original `R_Table.Status` to `Deleted` and writes the existing Logs audit in one serializable transaction. Never replace this with physical deletion: legacy foreign keys can cascade into reservations/layout/mappings or reject history references.
 - Deleted table names remain reserved. Preserve parent keys, orders, invoice lines, reservations and layout/mapping records. Hide deleted tables from normal management, new-order selectors, layout editing and exports; permit their remaining open/served/prepared orders in Dine In Billing (including the existing waiter operator filter) until settled. Do not auto-cancel, mark paid or rewrite historical records. No new schema is needed.
@@ -163,6 +166,7 @@ Receipt `.rpt` resources are binary. Use the existing Crystal updater/verificati
 - `Customization/ImageResources.vb` owns application-created bitmaps/fonts and releases input streams before images enter controls. Use its detached file/blob loaders and owned picture/background/font setters for runtime resources. Pass `takeOwnership:=False` for shared background resources.
 - Table selectors and floor-layout/editor refreshes use the same disposal helper. Do not reintroduce historical button lists or Controls.Clear without disposal. `TableButtonLayout` supplies display-only defaults for absent/invalid saved geometry, fonts and shapes; it must not backfill customer records merely to display them. Front Office owns/disposes its three retained table dialogs.
 - Dispose menu/category/table/search children through `ClearDynamicControls`. `Controls.Clear()` alone leaves resources undisposed. Do not reintroduce the old `UserBtn`/`UserButtons` retention lists.
+- Font ownership must follow the instance actually retained by `control.Font`, not the instance requested by a setter. WinForms can ignore an equal-valued replacement. Disposing the old font in that case breaks the next CButton DrawString. Retain the actual owned font, release unused new fonts, and never take ownership of an inherited/shared font merely because an equal replacement was requested.
 - Use `SaveJpeg` for file updates and `EncodeJpeg` for SQL blobs. The path resolver takes the legacy filename leaf inside the configured menu directory. Do not save over a file still owned by `Image.FromFile`.
 - Missing external menu images display placeholders and do not abort billing. Startup must not edit Dish records to repair image paths.
 - The September customer backup is a test fixture. Customers may have newer sales on the same old app. Upgrade their latest live database; never restore the older test backup over it.
@@ -211,6 +215,8 @@ Important validation sources under `build/phase3`:
 - `ReceiptQuantityAndFooterLayoutVerification.vb`: whole quantities and footer alignment.
 - `DineInTableNameSmoke.vb`: named, Unicode and merged-table compatibility.
 - `TableDeletionSmoke.vb`: open/closed table removal, six legacy foreign keys, unchanged linked history, billing visibility, audit rollback and concurrent deletion in a disposable synthetic database.
+- `BillingTableButtonsSmoke.vb`: long historical captions, bounded previews, preserved current-order counts, waiter/deleted-table filters, XML/Unicode identity and unchanged rows in an automatically named `CodexBillingButtons_*` fixture.
+- `ButtonFontLifetimeSmoke.vb`: equal/different/same-reference/inherited font ownership, repeated themes and direct mouse-press button painting. It has no database dependency.
 - `LoginPerformanceSmoke.vb`: PIN compatibility/performance and permission-cache behavior.
 - `UnpaidBillCancellationSmoke.vb`: transactional cancellation guards, rollback and concurrency.
 - `UnpaidBillCancellationUiSmoke.vb`: offscreen cashier-access dialog check; no live cancellation.
@@ -276,6 +282,7 @@ After cloning and opening the repository, use a prompt similar to:
 - Final rounding: `docs/FINAL_BILL_ROUNDING.md`.
 - Unpaid cancellation: `docs/UNPAID_BILL_CANCELLATION.md`.
 - Back Office table deletion: `docs/TABLE_DELETION.md`.
+- Billing-button GDI+ and font lifetime: `docs/BUTTON_PAINTING.md`.
 - Operational validation: `docs/OPERATIONAL_VALIDATION.md`.
 
 When this handoff and the implementation disagree, verify the current code and `CHANGELOG.md`, explain the discrepancy, and update this handoff as part of the next validated release.

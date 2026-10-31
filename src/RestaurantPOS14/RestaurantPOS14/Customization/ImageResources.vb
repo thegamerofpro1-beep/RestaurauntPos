@@ -147,8 +147,15 @@ Namespace RestaurantPOS14.Customization
             Dim resources = GetOwner(control)
             Dim old = resources.Font
             control.Font = font
-            resources.Font = font
-            If old IsNot Nothing AndAlso Not Object.ReferenceEquals(old, font) Then old.Dispose()
+            ' WinForms may retain its current Font when the new Font has equal values.
+            ' Own the instance actually accepted, not an unused equal replacement.
+            ' In particular, never dispose the retained live font or an inherited font.
+            Dim actual = control.Font
+            resources.Font = If(Object.ReferenceEquals(actual, font), font,
+                                If(Object.ReferenceEquals(actual, old), old, Nothing))
+            If old IsNot Nothing AndAlso Not Object.ReferenceEquals(old, actual) Then old.Dispose()
+            If font IsNot Nothing AndAlso Not Object.ReferenceEquals(font, actual) AndAlso
+                Not Object.ReferenceEquals(font, old) Then font.Dispose()
         End Sub
 
         Public Shared Sub ClearDynamicControls(parent As Control)

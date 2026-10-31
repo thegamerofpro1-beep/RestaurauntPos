@@ -140,6 +140,8 @@ Module TableResourceRegression
         If expected >= 0 Then Assert(panel.Controls.Count = expected, "all active customer tables rendered: " & form.GetType().Name)
         For Each button In panel.Controls.OfType(Of CButton)()
             Assert(button.Enabled AndAlso Not button.IsDisposed, "table button remains usable")
+            ' Equal font changes used to dispose the Font instance CButton still retained.
+            ImageResources.SetFont(button, New Font(button.Font, button.Font.Style))
             Using bitmap As New Bitmap(button.Width, button.Height), graphics = Drawing.Graphics.FromImage(bitmap)
                 ' Invoke paint directly as well as DrawToBitmap so paint exceptions cannot turn into a swallowed red cross.
                 Invoke(button, "OnPaint", New PaintEventArgs(graphics, New Rectangle(Point.Empty, button.Size)))
