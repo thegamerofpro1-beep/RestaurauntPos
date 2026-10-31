@@ -17,6 +17,8 @@ The SAP package removes older Crystal 13.x x86 products through its MSI upgrade 
 
 The setup recognizes the former Inno Setup product and legacy location at `%ProgramFiles(x86)%\Hi Tech Computers\Rest Touch\RestaurantPOS14`. It backs up the licence file, legacy database/e-invoice configuration, menu images, exported PDFs, and secondary-display images before silently removing the former version. The preserved data is restored to the new installation. Future releases use a stable AppId so setup upgrades replace the previous release instead of creating a duplicate installation.
 
+From 14.1.5.17, current-product/same-folder updates run in place without invoking the old uninstaller. Genuine legacy/different-folder uninstalls run after Windows checks/closes file users, rather than inside PrepareToInstall. EXE/DLL checks include old locations, and remaining POS processes are listed by PID before removal/replacement. Setup does not force-kill a till. See `docs/INSTALLER_UPGRADES.md` for blocked-setup recovery and validation.
+
 The database is stored in SQL Server and is not deleted by setup or uninstall. Database schema upgrades are performed by the application at startup. Microsoft Office, printer/terminal drivers, and other hardware-specific drivers remain external services or licensed integrations.
 
 ## Automatic SQL preparation in 14.1.5.14
@@ -64,7 +66,7 @@ The setup executable and its SHA-256 file are written to `output\installer`.
 For unattended deployment:
 
 ```powershell
-Hitech_RestaurantPOS14_Setup_14.1.5.16.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+Hitech_RestaurantPOS14_Setup_14.1.5.17.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 Prerequisite installation logs are kept under `%ProgramData%\RestaurantPOS14\InstallLogs`.

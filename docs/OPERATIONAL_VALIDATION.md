@@ -1,5 +1,14 @@
 # Operational validation
 
+## 31 October 2026 - setup upgrade release 14.1.5.17
+
+- Rebuilt Release x86; application business/UI code is unchanged from 14.1.5.16. No migration, SQL command or historical cleanup was added.
+- The native Inno policy smoke passed 14 checks: current key/same directory, casing/trailing separators, normalized paths, missing InstallLocation fallback, and rejection of legacy/different/unknown products. InitializeSetup always aborts before installing anything.
+- A harmless generated hidden RestaurantPOS14.exe fixture was detected by its actual PID through the same WMI routine used by setup. The check left it running; its own stop marker ended it. No customer POS process was closed by the test.
+- An actual native Inno v1-to-v2 upgrade succeeded in a unique synthetic workspace installation despite a deliberately blocked old uninstaller. The shared policy selected in-place upgrade, the old uninstaller was not invoked, the payload became v2 and the user-data marker was unchanged. The new test uninstaller removed its synthetic HKCU uninstall entry afterward. No product/SQL installation was exercised.
+- Source inspection confirms no old-uninstaller call remains in PrepareToInstall. The real migration calls occur at ssInstall after normal file-user handling. EXE/DLL and registered legacy resources are included; a remaining POS PID aborts before removal/replacement. Real legacy errors are retained and logged instead of bypassed. No forced process termination or forced reboot was added.
+- The completed combined setup compiled successfully after the final quiet/no-restart flag handling change. Its 498,473,884-byte output matches its generated SHA-256 sidecar: `13A66A0E7BEE27F20D153C064B12D528AE3E2A44FA95D991C6F31BB94E6958A9`. The product installer was not run over a customer installation. No customer database was opened or changed for these setup tests; the existing 14.1.5.16 application/data checks remain applicable to the unchanged POS code.
+
 ## 31 October 2026 - billing-button GDI+ release 14.1.5.16
 
 - Reproduced the exact vendor DrawString `ExternalException: A generic error occurred in GDI+` with a 32,810-character button caption. The old billing query concatenated the table's lifetime order-number history. A separate equal-font replacement probe reproduced invalid live-font painting through the same CButton DrawString method.

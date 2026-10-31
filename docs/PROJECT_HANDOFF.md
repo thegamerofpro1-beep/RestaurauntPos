@@ -3,7 +3,7 @@
 - Last updated: 31 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.16`
+- Application file version: `14.1.5.17`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -190,6 +190,11 @@ The generated setup is deliberately ignored by Git and is written under `output\
 
 The installer migrates the original `%ProgramFiles(x86)%\Hi Tech Computers\Rest Touch\RestaurantPOS14` installation to `%ProgramFiles(x86)%\Hitech Computers\RestaurantPOS14`. It preserves licence/configuration files, menu images, PDF exports and secondary-display images before removing the former installation. A stable Inno Setup AppId supports future in-place upgrades.
 
+- From 14.1.5.17, a current-key/same-folder upgrade skips manual invocation of its own uninstaller. `installer/UpgradePolicy.iss` owns that decision, with an uninstaller-path fallback when InstallLocation is absent. Different-folder and malformed legacy-key migrations still use their old uninstallers after preservation.
+- Never invoke a legacy uninstaller from PrepareToInstall: that callback runs before Restart Manager checks/closes in-use files. Run those actions at ssInstall after the normal close-applications stage. Register old EXE/DLL resources as well as current files. Inno Setup 6 requires the DisableFsRedir argument on RegisterExtraCloseApplicationsResource.
+- Setup lists any remaining RestaurantPOS14.exe PID before removal/replacement. It does not force-kill a process, stop SQL, or bypass a real legacy-uninstall failure. Optional WMI discovery can fall back to native Restart Manager if unavailable. Legacy failure logs are in ProgramData RestaurantPOS14 InstallLogs legacy_uninstall.log.
+- `InstallerUpgradeSmoke.iss`, `InstallerProcessFixture.cs` and `InstallerInPlaceFixture.iss` test decisions, read-only background-process discovery and an actual synthetic in-place upgrade with a blocked old uninstaller. Never run full product setup over a customer deployment just to test setup code. See `docs/INSTALLER_UPGRADES.md`.
+
 Do not commit the large prerequisite installers or generated setup executable. On a new build PC, obtain/verify the prerequisites through the installer build workflow. The supplied SQL package is now bundled for clean PCs; Microsoft Office and printer/payment-terminal drivers remain external dependencies. Windows may download .NET 3.5 through servicing and request a restart.
 
 ## Build and validation
@@ -283,6 +288,7 @@ After cloning and opening the repository, use a prompt similar to:
 - Unpaid cancellation: `docs/UNPAID_BILL_CANCELLATION.md`.
 - Back Office table deletion: `docs/TABLE_DELETION.md`.
 - Billing-button GDI+ and font lifetime: `docs/BUTTON_PAINTING.md`.
+- Installer upgrade/blocking process handling: `docs/INSTALLER_UPGRADES.md`.
 - Operational validation: `docs/OPERATIONAL_VALIDATION.md`.
 
 When this handoff and the implementation disagree, verify the current code and `CHANGELOG.md`, explain the discrepancy, and update this handoff as part of the next validated release.

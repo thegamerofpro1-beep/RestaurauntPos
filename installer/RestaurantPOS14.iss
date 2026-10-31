@@ -27,7 +27,7 @@ WizardStyle=modern
 PrivilegesRequired=admin
 MinVersion=6.1sp1
 CloseApplications=yes
-CloseApplicationsFilter={#MyAppExeName}
+CloseApplicationsFilter=*.exe,*.dll
 RestartApplications=no
 SetupLogging=yes
 VersionInfoVersion={#MyAppVersion}
@@ -49,6 +49,8 @@ Type: files; Name: "{app}\{#MyAppExeName}.config"
 Type: files; Name: "{app}\AllReceiptRenderSmoke.*"
 Type: files; Name: "{app}\InvoicePrintSmoke.*"
 Type: files; Name: "{app}\ReportLayoutProbe.*"
+Type: files; Name: "{app}\ButtonPaintProbe.*"
+Type: files; Name: "{app}\ButtonLongTextProbe.*"
 Type: files; Name: "{app}\SstReceiptRenderSmoke.*"
 Type: filesandordirs; Name: "{app}\lib"
 
@@ -60,7 +62,7 @@ Name: "{commonappdata}\RestaurantPOS14\InstallLogs"; Permissions: users-modify; 
 Name: "{commonappdata}\RestaurantPOS14\UpgradeBackups"; Flags: uninsneveruninstall
 
 [Files]
-Source: "..\src\RestaurantPOS14\bin\Release\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,ReportLayoutProbe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\src\RestaurantPOS14\bin\Release\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,*Probe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\src\RestaurantPOS14\bin\Release\*.xml"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion
 Source: "..\src\RestaurantPOS14\bin\Release\LC.txt"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
 Source: "..\src\RestaurantPOS14\bin\Release\IDAutomationHC39M.ttf"; DestDir: "{app}"; FontInstall: "IDAutomationHC39M"; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
@@ -95,6 +97,8 @@ var
   PrerequisiteRestartRequired: Boolean;
   LegacyBackupDirectory: String;
   ProcessedUninstaller: String;
+
+#include "UpgradePolicy.iss"
 
 function IsSuccessfulInstallerExitCode(const ResultCode: Integer): Boolean;
 begin
@@ -393,12 +397,22 @@ begin
     exit;
 
   SplitCommandLine(CommandLine, FileName, Parameters);
+  if IsInPlaceUpgrade(KeyName, InstallLocation, FileName, ExpandConstant('{app}')) then
+  begin
+    Log('Updating the current installation in place; its uninstaller will not be run.');
+    exit;
+  end;
   if (FileName = '') or (CompareText(FileName, ProcessedUninstaller) = 0) then
     exit;
 
   if Pos('/VERYSILENT', Uppercase(Parameters)) = 0 then
-    Parameters := Parameters + ' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART';
+    Parameters := Parameters + ' /VERYSILENT';
+  if Pos('/SUPPRESSMSGBOXES', Uppercase(Parameters)) = 0 then
+    Parameters := Parameters + ' /SUPPRESSMSGBOXES';
+  if Pos('/NORESTART', Uppercase(Parameters)) = 0 then
+    Parameters := Parameters + ' /NORESTART';
 
+  Parameters := Parameters + ' /LOG="' + ExpandConstant('{commonappdata}\RestaurantPOS14\InstallLogs\legacy_uninstall.log') + '"';
   Log('Removing previous RestaurantPOS14 version with ' + FileName);
   if not Exec(FileName, Trim(Parameters), '', SW_HIDE,
     ewWaitUntilTerminated, ResultCode) then
@@ -410,7 +424,9 @@ begin
   if not IsSuccessfulInstallerExitCode(ResultCode) then
   begin
     Result := 'The previous RestaurantPOS14 version could not be removed ' +
-      '(exit code ' + IntToStr(ResultCode) + ').';
+      '(exit code ' + IntToStr(ResultCode) + '). Close RestaurantPOS14.exe in Task Manager > Details, ' +
+      'or restart Windows and run setup before opening the POS. See ' +
+      ExpandConstant('{commonappdata}\RestaurantPOS14\InstallLogs\legacy_uninstall.log') + '.';
     exit;
   end;
 
@@ -572,24 +588,67 @@ begin
     end;
   end;
 
-  ErrorMessage := RunLegacyUninstaller(HKLM32, LegacyUninstallKey);
-  if ErrorMessage = '' then
-    ErrorMessage := RunLegacyUninstaller(HKCU, LegacyUninstallKey);
-  if ErrorMessage = '' then
-    ErrorMessage := RunLegacyUninstaller(HKLM32, CurrentUninstallKey);
-  if ErrorMessage = '' then
-    ErrorMessage := RunLegacyUninstaller(HKCU, CurrentUninstallKey);
-  if ErrorMessage <> '' then
-  begin
-    Result := ErrorMessage;
-    exit;
-  end;
-
   NeedsRestart := PrerequisiteRestartRequired;
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
+procedure RegisterCloseResources(const Directory: String);
+var
+  FindRec: TFindRec;
 begin
+  if not DirExists(Directory) then exit;
+  RegisterExtraCloseApplicationsResource(False, AddBackslash(Directory) + '{#MyAppExeName}');
+  if FindFirst(AddBackslash(Directory) + '*.dll', FindRec) then
+  begin
+    try
+      repeat
+        if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
+          RegisterExtraCloseApplicationsResource(False, AddBackslash(Directory) + FindRec.Name);
+      until not FindNext(FindRec);
+    finally
+      FindClose(FindRec);
+    end;
+  end;
+end;
+
+procedure RegisterRegisteredInstall(const RootKey: Integer; const KeyName: String);
+var
+  Directory: String;
+begin
+  if RegQueryStringValue(RootKey, UninstallRoot + KeyName, 'InstallLocation', Directory) then
+    RegisterCloseResources(RemoveBackslashUnlessRoot(Directory));
+end;
+
+procedure RegisterExtraCloseApplicationsResources;
+begin
+  RegisterCloseResources(ExpandConstant('{app}'));
+  RegisterCloseResources(ExpandConstant('{commonpf32}\Hi Tech Computers\Rest Touch\RestaurantPOS14'));
+  RegisterRegisteredInstall(HKLM32, LegacyUninstallKey);
+  RegisterRegisteredInstall(HKCU, LegacyUninstallKey);
+  RegisterRegisteredInstall(HKLM32, CurrentUninstallKey);
+  RegisterRegisteredInstall(HKCU, CurrentUninstallKey);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ErrorMessage, Running: String;
+begin
+  if CurStep = ssInstall then
+  begin
+    { Restart Manager has now had its normal opportunity to close file users. }
+    Running := RunningPosProcesses;
+    if Running <> '' then
+      RaiseException('The POS is still running: ' + Running + '. Finish any pending work, then close ' +
+        'RestaurantPOS14.exe in Task Manager > Details, or restart Windows and run setup before opening the POS. ' +
+        'Setup stopped before uninstalling or replacing the application.');
+    ErrorMessage := RunLegacyUninstaller(HKLM32, LegacyUninstallKey);
+    if ErrorMessage = '' then ErrorMessage := RunLegacyUninstaller(HKCU, LegacyUninstallKey);
+    if ErrorMessage = '' then ErrorMessage := RunLegacyUninstaller(HKLM32, CurrentUninstallKey);
+    if ErrorMessage = '' then ErrorMessage := RunLegacyUninstaller(HKCU, CurrentUninstallKey);
+    if ErrorMessage <> '' then RaiseException(ErrorMessage);
+    if PrerequisiteRestartRequired then
+      RaiseException('Windows needs to restart after the old POS uninstall. Restart and run this setup again. ' +
+        'Preserved files are kept in ' + LegacyBackupDirectory + '.');
+  end;
   if CurStep = ssPostInstall then
     if not RestoreLegacyData then
       RaiseException('Some preserved files could not be restored. Your original files are retained at ' +

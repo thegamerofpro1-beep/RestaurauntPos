@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-31 — Installer upgrade and hidden-process handling (14.1.5.17)
+
+- Current-product upgrades to the same folder now update in place instead of running the existing uninstaller first. This avoids unnecessarily depending on a blocked/broken uninstaller while retaining the stable product identity and uninstall history.
+- Moved genuine legacy/different-folder uninstall actions out of PrepareToInstall and into the installation step, after Windows Restart Manager has had its normal opportunity to close file users. Prerequisite/restart checks and data preservation still happen first.
+- Restart Manager now checks executable and DLL files, including registered former installation locations. Remaining RestaurantPOS14 processes are reported by name and PID with Task Manager/restart instructions before an uninstall or file replacement begins. Process listing is read-only; no force-kill behavior was added.
+- Genuine legacy uninstalls write a persistent log and show actionable failure/restart guidance. SQL preservation behavior is unchanged. Excluded local diagnostic Probe executables from new packages and removed the two known previously packaged probes.
+- The POS behavior is unchanged from 14.1.5.16, including its billing-button GDI+ fixes; only the app file-version metadata and setup changed.
+
 ## 2026-10-31 — Dine In Billing button painting (14.1.5.16)
 
 - Reproduced the reported `ExternalException: A generic error occurred in GDI+` in `CButton.OnPaint`/`Graphics.DrawString` using a 32,810-character button caption. The billing list previously concatenated the table's entire lifetime ODN history, including closed tickets.
