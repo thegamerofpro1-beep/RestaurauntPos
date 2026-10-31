@@ -1,15 +1,19 @@
 # Setup blocked by an open application or old uninstaller
 
-Use the 14.1.5.17 combined installer for this issue. It retains the 14.1.5.16 billing-button GDI+ fixes.
+Use the 14.1.5.18 combined installer for this issue. It retains the 14.1.5.16 billing-button GDI+ fixes.
 
 ## On the customer PC
 
 1. Cancel the failed setup and close its windows. Finish/save pending work in the POS and exit normally.
 2. Press **Ctrl+Shift+Esc**, open **Details**, and look for **RestaurantPOS14.exe**. The front office, back office or customer display can leave the process running even when the expected window is not visible. After saving/exiting the POS, end any remaining instance. Setup 14.1.5.17 identifies remaining instances by PID so they can be matched in that list.
 3. Alternatively, restart Windows and run setup before opening the POS. Close any POS instance that starts automatically at login.
-4. Run `Hitech_RestaurantPOS14_Setup_14.1.5.17.exe`. If Windows lists another application using its files, close that application normally and allow setup to retry. Do not run two setup versions together.
+4. Run `Hitech_RestaurantPOS14_Setup_14.1.5.18.exe`. If Windows lists another application using its files, close that application normally and allow setup to retry. Do not run two setup versions together. Leave the desktop shortcut selected and use that new shortcut afterward.
 
 Current-product updates in the same folder no longer run the previous uninstaller. Very old/different-folder migrations still need their legacy uninstaller. If that fails, the persistent log is `%ProgramData%\RestaurantPOS14\InstallLogs\legacy_uninstall.log`; keep its exact error and the setup log for diagnosis. Do not delete the application/database folders to bypass an error.
+
+**If the locked file is IDAutomationHC39M.ttf, leave it and its folder in place.** Setup 14.1.5.18 backs up and retains verified old POS folders containing this font instead of calling their uninstaller. It reuses an existing barcode font; fresh copies go into Windows' Fonts folder and are never removed by the POS uninstaller. It does not unregister a loaded font, clear the font cache or stop services. An old entry/folder can intentionally remain, so use the new Hitech Computers shortcut and do not invoke the retained old uninstaller manually. Retained locations are recorded under UpgradeBackups and shown at the end of setup.
+
+A verified different-folder POS with a missing uninstaller can also be retained after successful backups. Invalid commands, unknown folders, security/access errors and failures from uninstallers that actually ran are not silently ignored. Launch errors now include the exact executable, Windows error number and system message. Unquoted paths containing spaces are parsed correctly.
 
 The customer database is not uninstalled, restored or replaced by this update. Keep using the latest live database and retain the normal pre-upgrade backup and external image folders.
 
@@ -29,3 +33,5 @@ Restart Manager checks EXE/DLL file users in the destination and registered old 
 - Full product setup is compiled/inspected, not installed over the live POS or customer database for testing.
 
 References: [Inno event order](https://jrsoftware.org/ishelp/topic_scriptevents.htm), [close-applications behavior](https://jrsoftware.org/ishelp/topic_setup_closeapplications.htm), [EXE/DLL file filter](https://jrsoftware.org/ishelp/topic_setup_closeapplicationsfilter.htm), [same-application updates](https://jrsoftware.org/isfaq.php#update).
+
+Font references: [Microsoft font installation/deletion](https://learn.microsoft.com/en-us/windows/win32/gdi/font-installation-and-deletion), [outstanding font references can prevent deletion](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-removefontresourcew), [Inno FontInstall and persistent font flags](https://jrsoftware.org/ishelp/topic_filessection.htm).

@@ -39,7 +39,7 @@ VersionInfoCopyright=Copyright (C) {#MyAppPublisher}
 InfoAfterFile=CombinedInstallNotes.txt
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"
 
 [InstallDelete]
 Type: files; Name: "{app}\*.dll"
@@ -65,7 +65,7 @@ Name: "{commonappdata}\RestaurantPOS14\UpgradeBackups"; Flags: uninsneveruninsta
 Source: "..\src\RestaurantPOS14\bin\Release\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,*Probe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\src\RestaurantPOS14\bin\Release\*.xml"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion
 Source: "..\src\RestaurantPOS14\bin\Release\LC.txt"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
-Source: "..\src\RestaurantPOS14\bin\Release\IDAutomationHC39M.ttf"; DestDir: "{app}"; FontInstall: "IDAutomationHC39M"; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
+Source: "..\src\RestaurantPOS14\bin\Release\IDAutomationHC39M.ttf"; DestDir: "{autofonts}"; FontInstall: "IDAutomationHC39M"; Flags: onlyifdoesntexist uninsneveruninstall; Check: ShouldInstallBarcodeFont
 Source: "..\src\RestaurantPOS14\bin\Release\Menu Items Image\*"; DestDir: "{app}\Menu Items Image"; Flags: ignoreversion onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
 Source: "..\src\RestaurantPOS14\bin\Release\Secondary Display Images\*"; DestDir: "{app}\Secondary Display Images"; Flags: ignoreversion onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
 Source: "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"; Flags: dontcopy
@@ -97,8 +97,15 @@ var
   PrerequisiteRestartRequired: Boolean;
   LegacyBackupDirectory: String;
   ProcessedUninstaller: String;
+  RetainedLegacyDirectory: String;
 
 #include "UpgradePolicy.iss"
+
+function ShouldInstallBarcodeFont: Boolean;
+begin
+  { Reuse a loaded font, including one registered from an older POS folder. }
+  Result := not FontExists('IDAutomationHC39M');
+end;
 
 function IsSuccessfulInstallerExitCode(const ResultCode: Integer): Boolean;
 begin
@@ -222,40 +229,6 @@ begin
   end;
 end;
 
-procedure SplitCommandLine(const CommandLine: String;
-  var FileName, Parameters: String);
-var
-  P: Integer;
-  Work: String;
-begin
-  Work := Trim(CommandLine);
-  FileName := '';
-  Parameters := '';
-  if Work = '' then
-    exit;
-
-  if Work[1] = '"' then
-  begin
-    Delete(Work, 1, 1);
-    P := Pos('"', Work);
-    if P > 0 then
-    begin
-      FileName := Copy(Work, 1, P - 1);
-      Parameters := Trim(Copy(Work, P + 1, MaxInt));
-    end;
-  end
-  else
-  begin
-    P := Pos(' ', Work);
-    if P = 0 then
-      FileName := Work
-    else
-    begin
-      FileName := Copy(Work, 1, P - 1);
-      Parameters := Trim(Copy(Work, P + 1, MaxInt));
-    end;
-  end;
-end;
 
 function CopyDirectoryTree(const SourceDirectory, DestinationDirectory: String): Boolean;
 var
@@ -367,6 +340,24 @@ begin
     'Secondary Display Images') and Result;
 end;
 
+function RetainLegacyFolder(const Directory, Reason: String): String;
+begin
+  Result := '';
+  if not BackupLegacyDataFrom(Directory) then
+  begin
+    Result := 'The previous POS files could not be backed up from ' + Directory + '. No old files have been removed.';
+    exit;
+  end;
+  if not SaveStringToFile(AddBackslash(LegacyBackupDirectory) + 'retained-legacy-installations.txt',
+    Reason + #13#10 + 'Old folder retained: ' + Directory + #13#10, True) then
+  begin
+    Result := 'Setup could not record the retained legacy files. No old files have been removed.';
+    exit;
+  end;
+  RetainedLegacyDirectory := Directory;
+  Log(Reason + '; previous files retained at ' + Directory);
+end;
+
 function RunLegacyUninstaller(const RootKey: Integer;
   const KeyName: String): String;
 var
@@ -393,17 +384,52 @@ begin
     RegQueryStringValue(RootKey, UninstallRoot + KeyName,
       'UninstallString', CommandLine);
 
-  if CommandLine = '' then
-    exit;
-
   SplitCommandLine(CommandLine, FileName, Parameters);
+  InstallLocation := CleanInstallDirectory(InstallLocation);
+  if InstallLocation = '' then InstallLocation := ExtractFileDir(FileName);
   if IsInPlaceUpgrade(KeyName, InstallLocation, FileName, ExpandConstant('{app}')) then
   begin
     Log('Updating the current installation in place; its uninstaller will not be run.');
     exit;
   end;
-  if (FileName = '') or (CompareText(FileName, ProcessedUninstaller) = 0) then
+  if CanRetainLegacyFont(KeyName, InstallLocation) then
+  begin
+    { A registered legacy font can remain locked even with every POS process closed. }
+    Result := RetainLegacyFolder(InstallLocation, 'Barcode font retained; old uninstaller not invoked');
     exit;
+  end;
+  if CommandLine = '' then exit;
+  if (FileName = '') or (CompareText(FileName, ProcessedUninstaller) = 0) then
+  begin
+    if FileName = '' then
+      Result := 'The previous POS uninstall command is not a valid Inno uninstaller path. ' +
+        'The old files have been kept. See the setup log for diagnosis.';
+    exit;
+  end;
+
+  if not BackupLegacyDataFrom(InstallLocation) then
+  begin
+    Result := 'The previous POS files could not be backed up from ' + InstallLocation + '. Setup stopped without removing them.';
+    exit;
+  end;
+  if not ResolveUninstallerFile(InstallLocation, FileName) then
+  begin
+    if CanRetainMissingLegacy(KeyName, InstallLocation, FileName, ExpandConstant('{app}')) then
+    begin
+      Result := RetainLegacyFolder(InstallLocation, 'Missing uninstaller: ' + FileName);
+      exit;
+    end;
+    Result := 'The previous POS uninstaller could not be found: ' + FileName + '. ' +
+      'The old files have been kept. Check the previous application folder and setup log.';
+    exit;
+  end;
+
+  if not SameInstallDirectory(InstallLocation, ExtractFileDir(FileName)) then
+    if not BackupLegacyDataFrom(ExtractFileDir(FileName)) then
+    begin
+      Result := 'The resolved previous POS folder could not be backed up. No old files have been removed.';
+      exit;
+    end;
 
   if Pos('/VERYSILENT', Uppercase(Parameters)) = 0 then
     Parameters := Parameters + ' /VERYSILENT';
@@ -417,7 +443,10 @@ begin
   if not Exec(FileName, Trim(Parameters), '', SW_HIDE,
     ewWaitUntilTerminated, ResultCode) then
   begin
-    Result := 'Windows could not start the previous RestaurantPOS14 uninstaller.';
+    Log('Uninstaller launch failed: ' + FileName + '; Windows error ' + IntToStr(ResultCode) + ': ' + SysErrorMessage(ResultCode));
+    Result := 'Windows could not start the previous POS uninstaller: ' + FileName + #13#10 +
+      'Windows error ' + IntToStr(ResultCode) + ': ' + SysErrorMessage(ResultCode) + #13#10 +
+      'The old files have been kept. See the setup log for this exact Windows error.';
     exit;
   end;
 
@@ -663,4 +692,12 @@ end;
 function CanLaunchApplication: Boolean;
 begin
   Result := not PrerequisiteRestartRequired;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpFinished) and (RetainedLegacyDirectory <> '') then
+    WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10#13#10 +
+      'The old font/application files were retained at ' + RetainedLegacyDirectory +
+      '. Start the updated POS from Hitech Computers in the Start menu.';
 end;

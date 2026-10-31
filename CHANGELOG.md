@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-31 — Legacy font and uninstaller recovery (14.1.5.18)
+
+- Fixed unquoted legacy uninstall commands containing spaces: parse the complete unins executable path rather than trying to start a truncated C:\Program path. Expand environment variables, handle quoted locations and resolve a moved uninstaller by its exact filename in the registered folder. Invalid/unrelated executable names are rejected.
+- Recognized old POS folders containing IDAutomationHC39M.ttf are backed up and retained without running their uninstaller, so a font held open by Windows no longer makes old-folder removal a prerequisite for installing the update. A verified different-folder installation with a missing uninstaller can likewise be retained. Existing files and registrations are deliberately not deleted in these recovery paths.
+- Reuse an already available barcode font. Fresh font installations use Windows' font directory and are never uninstalled by the POS. Do not overwrite/delete loaded old font files, remove their registrations or stop font/SQL services.
+- Record retained locations in UpgradeBackups and show them on the finish page. The new desktop shortcut is selected by default so operators can launch the new installation rather than an old retained copy.
+- Report the resolved executable, actual Windows error code and system error text for launch failures. Executed uninstaller failures and security/access errors still stop setup instead of being bypassed. No database migration or application business/UI change beyond file-version metadata.
+
 ## 2026-10-31 — Installer upgrade and hidden-process handling (14.1.5.17)
 
 - Current-product upgrades to the same folder now update in place instead of running the existing uninstaller first. This avoids unnecessarily depending on a blocked/broken uninstaller while retaining the stable product identity and uninstall history.

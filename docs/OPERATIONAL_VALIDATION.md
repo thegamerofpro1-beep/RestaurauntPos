@@ -1,5 +1,15 @@
 # Operational validation
 
+## 31 October 2026 - legacy font/uninstaller recovery 14.1.5.18
+
+- Rebuilt Release x86. Application behavior, vendor components and schema version 6 remain unchanged; only file-version metadata and setup/recovery code changed.
+- The shared native Inno policy smoke passed 32 checks, covering quoted/unquoted paths, Program Files spaces, environment expansion, embedded .exe directory names, parameter preservation, rejection of C:\Program.exe/unrelated executables, relocated files, missing-uninstaller guards, and verified legacy font retention. A real harmless unins000.exe fixture launched successfully from an unquoted path with spaces and wrote its completion marker; no real uninstaller ran.
+- Actual isolated native setup upgrades passed in three modes: same-folder in-place with a deliberately blocked old uninstaller; different-folder migration with its uninstaller removed; and different-folder migration with an old font file held open using read-only sharing that denies replacement/deletion. Old uninstallers were not invoked. New payloads installed, old user-data markers and recovery copies matched, and the held-open font hash was unchanged. Fixtures did not register fonts globally; their synthetic uninstall entries were removed after validation.
+- Confirmed the bundled font's internal family name is IDAutomationHC39M through a private font collection, then disposed it. Setup reuses an existing family; fresh installs use autofonts with onlyifdoesntexist/uninsneveruninstall. No system font registration, font cache/service, SQL service or customer database was changed during these tests.
+- The completed combined installer compiled successfully with no reported errors/warnings: 498,477,666 bytes, SHA-256 `64F7664C6683144F08309AA0AE0ECCFD387BF43369324E309F42C1F2FA3B827B`, matching its generated sidecar. It contains the 14.1.5.18 executable metadata and the preserved 14.1.5.16 application fixes. The product installer was not executed over the customer deployment.
+
+The customer's exact old uninstall command/Windows launch error was not obtained. The supplied screenshot proves a launch failure, and the font screenshot identifies the locked asset. The fixes cover the reproduced parser failure and controlled locked-font/missing-uninstaller cases; the full product setup still requires running on the customer PC. Old font folders/registrations are intentionally retained rather than forcibly removed.
+
 ## 31 October 2026 - setup upgrade release 14.1.5.17
 
 - Rebuilt Release x86; application business/UI code is unchanged from 14.1.5.16. No migration, SQL command or historical cleanup was added.

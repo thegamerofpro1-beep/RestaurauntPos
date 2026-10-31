@@ -3,7 +3,7 @@
 - Last updated: 31 October 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.17`
+- Application file version: `14.1.5.18`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
@@ -191,6 +191,9 @@ The generated setup is deliberately ignored by Git and is written under `output\
 The installer migrates the original `%ProgramFiles(x86)%\Hi Tech Computers\Rest Touch\RestaurantPOS14` installation to `%ProgramFiles(x86)%\Hitech Computers\RestaurantPOS14`. It preserves licence/configuration files, menu images, PDF exports and secondary-display images before removing the former installation. A stable Inno Setup AppId supports future in-place upgrades.
 
 - From 14.1.5.17, a current-key/same-folder upgrade skips manual invocation of its own uninstaller. `installer/UpgradePolicy.iss` owns that decision, with an uninstaller-path fallback when InstallLocation is absent. Different-folder and malformed legacy-key migrations still use their old uninstallers after preservation.
+- From 14.1.5.18, known POS folders containing the barcode font are instead preserved without legacy uninstall, including their existing files/registration. Windows can lock fonts registered from app folders across sessions. Verified different-folder missing-uninstaller cases may also be retained. Backup success and a retained-location record are required; do not bypass an executed uninstall failure, arbitrary product, unknown folder or OS access error. The finish page explains retained files; use the new desktop/Start-menu shortcut rather than launching the old copy. Do not delete the old font folder/registration manually.
+- Existing barcode fonts are reused; fresh copies install under autofonts with onlyifdoesntexist/uninsneveruninstall. Do not force replacement, remove font resources, clear font caches or stop Windows services to unblock app setup. The desktop shortcut is selected by default from 14.1.5.18.
+- Shared parsing handles quotes, unquoted Program Files paths and environment variables without truncating to C:\Program or selecting C:\Program.exe. Resolve the exact uninstaller filename, back up its actual folder and include Windows error code/message on Exec failures. Regression fixtures cover actual unquoted-path launch and upgrades with missing uninstallers or a locked font.
 - Never invoke a legacy uninstaller from PrepareToInstall: that callback runs before Restart Manager checks/closes in-use files. Run those actions at ssInstall after the normal close-applications stage. Register old EXE/DLL resources as well as current files. Inno Setup 6 requires the DisableFsRedir argument on RegisterExtraCloseApplicationsResource.
 - Setup lists any remaining RestaurantPOS14.exe PID before removal/replacement. It does not force-kill a process, stop SQL, or bypass a real legacy-uninstall failure. Optional WMI discovery can fall back to native Restart Manager if unavailable. Legacy failure logs are in ProgramData RestaurantPOS14 InstallLogs legacy_uninstall.log.
 - `InstallerUpgradeSmoke.iss`, `InstallerProcessFixture.cs` and `InstallerInPlaceFixture.iss` test decisions, read-only background-process discovery and an actual synthetic in-place upgrade with a blocked old uninstaller. Never run full product setup over a customer deployment just to test setup code. See `docs/INSTALLER_UPGRADES.md`.

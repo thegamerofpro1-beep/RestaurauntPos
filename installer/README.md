@@ -19,6 +19,8 @@ The setup recognizes the former Inno Setup product and legacy location at `%Prog
 
 From 14.1.5.17, current-product/same-folder updates run in place without invoking the old uninstaller. Genuine legacy/different-folder uninstalls run after Windows checks/closes file users, rather than inside PrepareToInstall. EXE/DLL checks include old locations, and remaining POS processes are listed by PID before removal/replacement. Setup does not force-kill a till. See `docs/INSTALLER_UPGRADES.md` for blocked-setup recovery and validation.
 
+From 14.1.5.18, a verified old POS folder containing the barcode font is backed up and retained instead of invoking its uninstaller. This avoids deleting a font Windows still has open. Verified different-folder missing-uninstaller cases can also be retained; existing files and registration are left intact and noted on the finish page. Launch the new shortcut, selected by default. Existing barcode fonts are reused; fresh installations put the font under `autofonts` rather than the POS folder. No font is forcibly unregistered/replaced, and no Windows/SQL service is stopped. Legacy command parsing supports unquoted paths with spaces and reports exact Windows launch errors.
+
 The database is stored in SQL Server and is not deleted by setup or uninstall. Database schema upgrades are performed by the application at startup. Microsoft Office, printer/terminal drivers, and other hardware-specific drivers remain external services or licensed integrations.
 
 ## Automatic SQL preparation in 14.1.5.14
@@ -66,7 +68,7 @@ The setup executable and its SHA-256 file are written to `output\installer`.
 For unattended deployment:
 
 ```powershell
-Hitech_RestaurantPOS14_Setup_14.1.5.17.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+Hitech_RestaurantPOS14_Setup_14.1.5.18.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 Prerequisite installation logs are kept under `%ProgramData%\RestaurantPOS14\InstallLogs`.
