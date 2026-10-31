@@ -63,3 +63,29 @@ Build separately:
 ```
 
 `RecoveryCopySmoke.cs` performs writes only against generated `CodexRecoverySource_*` and `CodexRecoveryCopy_*` development fixtures and its own temporary backup directory. It is not a customer recovery command. Never run its fixture setup/cleanup against a real customer's data.
+
+## Activating a reviewed recovery copy
+
+`RecoveryActivation.cs` is a distinct optional write-capable utility. It is only prepared after a customer report confirms `RECOVERY COPY READY` and a clean CHECKDB. The October 31 report now establishes a successful full restore with zero allocation/consistency errors and the expected POS tables/records. Activation and application launch still require customer-side confirmation; development tests do not establish them.
+
+Compile a private `RecoveryActivationTarget.generated.cs` beside the generated output using `RecoveryActivationTarget.example.cs` as a template. Fill the exact machine, instance, generated recovery catalog, backup finish timestamp and reviewed core-table counts. Keep that target file and customer reports outside Git. Do not automatically select an arbitrary newest database or allow an existing active catalog to be replaced.
+
+The customer-specific executable first checks the local machine/SQL instance and sysadmin visibility, confirms the active `RPOS_DB` name is absent, verifies restore history against the selected backup finish time, verifies ONLINE/MULTI_USER/writable state and separate recovery file names, and checks the reviewed record counts. Preparing the plan is read-only. The operator reviews and confirms the rename plan.
+
+The only write is `ALTER DATABASE <reviewed-copy> MODIFY NAME = <active-name>`, with a bounded lock wait. There is no restore/replace/drop, forced single-user mode, rollback/disconnection, permission/service change, file move/delete or app-settings write. It refuses an active competing connection rather than terminating it. The database ID, physical file metadata and all-table row-count snapshot are compared before/after, with exact reviewed core-table counts rechecked. SQL Server legitimately updates `sys.databases.create_date` on rename: it is checked for changes before activation but excluded from the post-rename comparison. A post-check failure preserves current state and reports that the rename may already have completed; never auto-rename back or delete anything after such a failure.
+
+After `ACTIVATION COMPLETE`, install/use 14.1.5.19 through its new desktop shortcut. If SQL Server Setting opens, choose **Use an existing database**, the verified original SQL instance and the already tested authentication method, then Save Setting and restart. Never use Create/Blank DB for this step. The normal schema compatibility migration runs only on the recovered active copy. Verify the customer's recent bills before returning to service; retain the original data/log files and backup.
+
+Build the targeted utility separately (the generated target contains no credentials):
+
+```powershell
+& "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" `
+  /nologo /target:winexe /platform:x86 /optimize+ `
+  /out:output\database-check\RestaurantPOS_ActivateRecovery.exe `
+  /reference:System.dll,System.Core.dll,System.Data.dll,System.Drawing.dll,System.Windows.Forms.dll `
+  build\diagnostics\RecoveryActivation.cs output\database-check\RecoveryActivationTarget.generated.cs
+```
+
+`RecoveryActivationSmoke.cs` uses only generated development source/recovery/activation catalogs and a temporary backup. Its tests are not customer commands. The app and installer are unchanged at 14.1.5.19; neither recovery utility is automatically run by setup.
+
+Microsoft references: [renaming and physical filenames](https://learn.microsoft.com/en-us/sql/relational-databases/databases/rename-a-database), [creation-date behavior](https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-databases-transact-sql).

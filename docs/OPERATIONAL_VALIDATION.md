@@ -1,5 +1,14 @@
 # Operational validation
 
+## 31 October 2026 - reviewed recovery activation (no app/installer change)
+
+- The supplied customer recovery report confirms full restore and CHECKDB with zero allocation/consistency errors, core POS table presence and populated historical rows. It is evidence of recovery-copy creation, not yet of activation/application startup.
+- `RecoveryActivationSmoke.cs` passed 22 checks on SQL Server 2008 R2 with generated `CodexRecoverySource_*`, `CodexRecoveryCopy_*` and `CodexActivation_*` fixtures. Wrong-machine/name/backup-date/count cases, offline state and existing target were refused; existing target marker rows remained unchanged. Planning performed no rename.
+- An open connection blocked activation without being disconnected or rolled back. Changed recovered rows were refused. The successful rename preserved database identity, physical file metadata and marker contents, and the original source/backup remained unchanged. Repeat activation refused an existing target. Only generated fixtures were removed afterward.
+- A caught validation issue was corrected before delivery: SQL Server updates create_date during rename. Creation time remains a pre-activation identity check and is excluded only from the post-rename equality comparison. No record/file preservation check was removed.
+- Built targeted `output/database-check/RestaurantPOS_ActivateRecovery.exe` (23,552 bytes), SHA-256 `1BE56CEEBECEE68B3523BC53AEC46C218BA004DCD1921C7AC459DD46D066C774`; sidecar generated. Customer-specific target metadata is in an ignored generated source file, not Git. Log: `build/logs/reviewed-recovery-activation-smoke.log`.
+- No customer activation, app connection change or production migration was executed from development. Product executable/installer remain 14.1.5.19.
+
 ## 31 October 2026 - separate recovery-copy utility (no app/installer change)
 
 - `RecoveryCopySmoke.cs` passed 18 checks on the development SQL Server 2008 R2 instance. All mutation targets were generated `CodexRecoverySource_*` / `CodexRecoveryCopy_*` databases and a test-owned temporary backup directory.

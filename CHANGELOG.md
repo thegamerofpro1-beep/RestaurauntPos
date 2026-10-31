@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-10-31 — Activate a reviewed recovery copy (application remains 14.1.5.19)
+
+- Added a separate targeted activation utility for an already reviewed, clean recovery copy. A read-only plan verifies the intended machine/instance, restore history/date, unused active name, recovery-file identity and reviewed record counts. Operator confirmation permits only renaming that copy to the active POS database name.
+- No existing catalog is replaced; no file/backup is moved/deleted, no record DML or repair runs, no connection is terminated and app settings are not changed. Post-checks preserve database/file identity and row counts, allowing SQL Server's expected creation-date update during rename. Partial verification failure retains state for review without automatic rollback/cleanup.
+- Twenty-two SQL Server 2008 R2 synthetic-fixture checks passed, including existing-target protection, blocked busy connection left intact, wrong/changed identity/count refusal and successful rename with preserved files/records/source/backup. The supplied customer report confirms clean recovery-copy creation; customer activation and app launch remain to be confirmed. Installer 14.1.5.19 is unchanged.
+
 ## 2026-10-31 — Separate recovery-copy utility (application remains 14.1.5.19)
 
 - Added an optional standalone Windows-authenticated recovery utility, separate from the read-only checker and product setup. It presents a concrete backup/destination plan and requires operator confirmation before restoring into a generated new database and new physical filenames. It leaves original databases, data/log files, the backup and the POS connection unchanged.
