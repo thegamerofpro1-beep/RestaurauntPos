@@ -1,0 +1,3 @@
+{$ORDERING_DOMAIN} {
+    reverse_proxy ordering:8080
+}

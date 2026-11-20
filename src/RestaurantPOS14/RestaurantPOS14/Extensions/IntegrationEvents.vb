@@ -96,7 +96,7 @@ Namespace RestaurantPOS14.Extensions.Events
         End Property
 
         Public Sub Handle(value As PosIntegrationEvent) Implements IIntegrationEventSink.Handle
-            If value Is Nothing OrElse Not SettingsHost.Current.Features.OnlineOrders Then Return
+            If value Is Nothing OrElse Not ProductEdition.SupportsOnlineOrdering OrElse Not SettingsHost.Current.Features.OnlineOrders Then Return
             If Not String.Equals(value.EventName, IntegrationEventNames.OrderCreated, StringComparison.Ordinal) AndAlso
                Not String.Equals(value.EventName, IntegrationEventNames.BillSettled, StringComparison.Ordinal) AndAlso
                Not String.Equals(value.EventName, IntegrationEventNames.DayClosed, StringComparison.Ordinal) Then Return

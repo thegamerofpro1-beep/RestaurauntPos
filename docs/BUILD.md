@@ -60,6 +60,8 @@ Copy or deploy the complete output directory. The executable depends on the copi
 
 ## Setup installer
 
+For 14.1.5.20 use `installer\Build-Editions.ps1` for Standard and Online setups, then `installer\Build-WebsitePackage.ps1` for the separate server ZIP. `Build-Installer.ps1 -Edition Standard` or `-Edition Online` builds one into `output\editions\<edition>` and checks its product identity. `-SkipAppBuild` requires a correctly staged edition. Ordinary MSBuild defaults to Standard; intermediate output is isolated by edition. See [edition documentation](EDITIONS_ONLINE_ORDERING.md).
+
 The supported workstation package is built with `installer\Build-Installer.ps1`. It rebuilds `Release|x86`, verifies the bundled prerequisite installers by SHA-256, and creates a single setup executable under `output\installer`.
 
 The package installs to `%ProgramFiles(x86)%\Hitech Computers\RestaurantPOS14`, silently installs missing/older .NET 4.8, Visual C++ x86, and Crystal Reports x86 runtimes, and preserves writable licence, image, and PDF data across upgrades. It also detects and removes the original `%ProgramFiles(x86)%\Hi Tech Computers\Rest Touch\RestaurantPOS14` Inno Setup installation.

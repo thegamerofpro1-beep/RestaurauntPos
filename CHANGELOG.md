@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-20 — Standard and Online editions (14.1.5.20)
+
+- Separate compiled editions/installers with independent identities, folders, configuration, secrets, logs and shortcuts. Standard retains its old upgrade identity and cannot enable online ordering. Online can inherit the same user's protected Standard SQL connection; both select the same existing restaurant database.
+- Owned customer website/server for pickup and signed table QR dine-in, server-owned pricing/SST/service charges, RM0.10 rounding, durable retry-safe orders and private tracking. Reviewed orders transfer into native carts; normal cashier saving handles financial/stock/printing operations. Receiving alone creates no sale. Claim/partial-save safeguards and a status outbox use one optional additive table.
+- QR copy/printing, protected connection keys, explicit kitchen progress and offline order blocking. Separate Docker/Caddy HTTPS package; no hosting/domain is configured and the website is not publicly live. Online payments, delivery dispatch and photo/modifier sync are outside this release.
+- Five service tests, 25 SQL Server 2008 R2 checks, 14 compiled-edition checks and 20 non-installing installer-policy checks passed. Desktop/phone-width browser checkout reviewed locally. Only synthetic databases changed; destination customer records/hardware were not exercised. Existing database, GDI/resource, printing and rounding fixes remain.
+
 ## 2026-10-31 — Activate a reviewed recovery copy (application remains 14.1.5.19)
 
 - Added a separate targeted activation utility for an already reviewed, clean recovery copy. A read-only plan verifies the intended machine/instance, restore history/date, unused active name, recovery-file identity and reviewed record counts. Operator confirmation permits only renaming that copy to the active POS database name.

@@ -40,6 +40,7 @@ Namespace RestaurantPOS14
     <Microsoft.VisualBasic.CompilerServices.DesignerGeneratedAttribute>
     Public Class frmPOS
         Inherits System.Windows.Forms.Form
+        Private onlineOrderHost As RestaurantPOS14.OnlineOrdering.OnlineOrderHost
 
         Private Enum LastActionType
             None
@@ -15091,6 +15092,8 @@ Namespace RestaurantPOS14
             Me.ka2x = New RestaurantPOS14.frmTableLayout()
             Me.kax = New RestaurantPOS14.frmAssignedTablesList_Waiter()
             Me.InitializeComponent()
+            Me.Text = RestaurantPOS14.Configuration.ProductEdition.DisplayName
+            Me.onlineOrderHost = RestaurantPOS14.OnlineOrdering.OnlineOrderHost.Attach(Me)
             Me._btnPizza2.Visible = False
             Me._btnPizza2.Enabled = False
             Me._btnPizza2.Text = ""
@@ -18754,6 +18757,7 @@ Namespace RestaurantPOS14
 
         Public Sub btnSave_Click(sender As Object, e As System.EventArgs)
             Try
+                If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("KOT") Then Return
                 If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.lblTableNo.Text, "", TextCompare:=False) = 0 Then
                     Call RestaurantPOS14.My.MyProject.Forms.frmCustomDialog6.ShowDialog()
                     Me.btnTables_Click(Me, System.EventArgs.Empty)
@@ -19903,7 +19907,7 @@ Namespace RestaurantPOS14
             RestaurantPOS14.ModClasses.con.Close()
         End Sub
 
-        Public Sub Reset()
+        Public Sub Reset(Optional suppressAutoTablePicker As Boolean = False)
             Me.DataGridView1.Rows.Clear()
             Me.Clear()
             Me.btnSave.Enabled = True
@@ -19952,7 +19956,7 @@ Namespace RestaurantPOS14
             Me.DataGridView2X.Rows.Clear()
             Me.btnPizza1.Enabled = True
             Me.btnOpenFoods1.Enabled = True
-            If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModFunc.TLAP(), "Yes", TextCompare:=False) = 0 Then
+            If Not suppressAutoTablePicker AndAlso Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.ModFunc.TLAP(), "Yes", TextCompare:=False) = 0 Then
                 Me.btnTables_Click(Me, System.EventArgs.Empty)
             End If
 
@@ -20310,6 +20314,7 @@ Namespace RestaurantPOS14
 
         Public Sub Calc1()
             Try
+                If Me.onlineOrderHost IsNot Nothing AndAlso Me.onlineOrderHost.NormalizeTakeawayTotals() Then Return
                 If Me.DataGridView3.Rows.Count > 0 AndAlso Me.cmbTADiscountType.SelectedIndex = 0 Then
                     Dim num As Double = 0.0
                     If RestaurantPOS14.ModFunc.IsSaveAllowed(Me.lblUserVAL.Text, "Bill Discount(POS)") Then
@@ -20734,6 +20739,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub btnSave1_Click(sender As Object, e As System.EventArgs)
+            If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("DIB") Then Return
             Try
                 If Me.DataGridView2.Rows.Count = 0 Then
                     Call System.Windows.Forms.MessageBox.Show("sorry no item added to datagridview", "", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Exclamation)
@@ -21646,6 +21652,7 @@ Namespace RestaurantPOS14
 
         Public Sub btnSave2_Click(sender As Object, e As System.EventArgs)
             Try
+                If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("TA") Then Return
                 If Me.DataGridView3.Rows.Count = 0 Then
                     Call System.Windows.Forms.MessageBox.Show("sorry no item added to datagridview", "", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Exclamation)
                     Return
@@ -22493,6 +22500,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub btnSave3_Click(sender As Object, e As System.EventArgs)
+            If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("HD") Then Return
             Try
                 If Me.DataGridView4.Rows.Count = 0 Then
                     Call System.Windows.Forms.MessageBox.Show("sorry no item added to datagridview", "", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Exclamation)
@@ -24050,6 +24058,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub btnSave4_Click(sender As Object, e As System.EventArgs)
+            If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("EB") Then Return
             Try
                 If Me.DataGridView5.Rows.Count = 0 Then
                     Call System.Windows.Forms.MessageBox.Show("sorry no item added to datagridview", "", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Exclamation)
@@ -29653,6 +29662,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub btnSendOrder1_Click(sender As Object, e As System.EventArgs)
+            If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("HD") Then Return
             If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.lblModeX.Text, "Save", TextCompare:=False) = 0 Then
                 Try
                     If Me.DataGridView5.Rows.Count = 0 Then
@@ -30008,6 +30018,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub btnSendOrder_Click(sender As Object, e As System.EventArgs)
+            If Me.onlineOrderHost IsNot Nothing AndAlso Not Me.onlineOrderHost.GuardSave("TA") Then Return
             If Microsoft.VisualBasic.CompilerServices.Operators.CompareString(Me.lblModeX.Text, "Save", TextCompare:=False) = 0 Then
                 Try
                     If Me.DataGridView3.Rows.Count = 0 Then
@@ -34230,6 +34241,7 @@ Namespace RestaurantPOS14
         Protected Overrides Sub Dispose(disposing As Boolean)
             Try
                 If disposing Then
+                    If Me.onlineOrderHost IsNot Nothing Then Me.onlineOrderHost.Dispose()
                     If Me.ka1x IsNot Nothing Then Me.ka1x.Dispose()
                     If Me.ka2x IsNot Nothing Then Me.ka2x.Dispose()
                     If Me.kax IsNot Nothing Then Me.kax.Dispose()

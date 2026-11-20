@@ -102,7 +102,11 @@ Namespace RestaurantPOS14.Configuration
             If settings.OnlineOrders Is Nothing Then
                 errors.Add("OnlineOrders settings are required.")
             ElseIf settings.Features IsNot Nothing AndAlso settings.Features.OnlineOrders Then
-                ValidateAbsoluteHttpsUrl(settings.OnlineOrders.BaseUrl, "OnlineOrders.BaseUrl", errors)
+                Try
+                    RestaurantPOS14.Security.ExternalResourceGuard.RequireHttpUri(settings.OnlineOrders.BaseUrl, True)
+                Catch ex As Exception
+                    errors.Add("OnlineOrders.BaseUrl must use HTTPS (loopback HTTP is allowed only for local testing).")
+                End Try
                 If String.IsNullOrWhiteSpace(settings.OnlineOrders.ApiKey) Then errors.Add("OnlineOrders.ApiKey is required when online orders are enabled.")
             End If
         End Sub

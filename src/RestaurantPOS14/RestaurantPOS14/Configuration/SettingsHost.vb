@@ -68,13 +68,14 @@ Namespace RestaurantPOS14.Configuration
                 If _service IsNot Nothing Then Return
 
                 Dim applicationDirectory = AppDomain.CurrentDomain.BaseDirectory
-                Dim machineDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "RestaurantPOS14")
-                Dim terminalDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RestaurantPOS14")
+                Dim machineDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), ProductEdition.SettingsDirectoryName)
+                Dim terminalDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductEdition.SettingsDirectoryName)
                 _machineSettingsPath = System.IO.Path.Combine(machineDirectory, "settings.json")
                 _terminalSettingsPath = System.IO.Path.Combine(terminalDirectory, "terminal.settings.json")
                 _secretStore = New ProtectedSecretStore(System.IO.Path.Combine(terminalDirectory, "secrets.dpapi.json"))
 
                 Dim migrator As New LegacySettingsMigrator(applicationDirectory, _terminalSettingsPath, _secretStore)
+                If ProductEdition.SupportsOnlineOrdering Then InheritStandardDatabaseConnection()
                 migrator.Migrate()
 
                 Dim defaults = ApplicationSettings.CreateDefaults()
@@ -105,6 +106,42 @@ Namespace RestaurantPOS14.Configuration
                 _service = New SettingsService(providers, _secretStore)
                 _service.Reload()
             End SyncLock
+        End Sub
+
+        Private Shared Sub InheritStandardDatabaseConnection()
+            Dim existing As String = Nothing
+            If _secretStore.TryGetSecret("Database.ConnectionString", existing) Then Return
+            Try
+                Dim standardLocal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RestaurantPOS14")
+                Dim standardMachine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "RestaurantPOS14")
+                Dim document = JObject.FromObject(ApplicationSettings.CreateDefaults())
+                For Each settingsFile In New String() {Path.Combine(standardMachine, "settings.json"), Path.Combine(standardLocal, "terminal.settings.json")}
+                    If File.Exists(settingsFile) Then JsonSettingsUtility.MergeInto(document, JObject.Parse(File.ReadAllText(settingsFile)))
+                Next
+                Dim standard = document.ToObject(Of ApplicationSettings)()
+                Dim source As New ProtectedSecretStore(Path.Combine(standardLocal, "secrets.dpapi.json"))
+                If source.TryGetSecret(standard.Database.ConnectionStringSecretKey, existing) Then
+                    _secretStore.SetSecret("Database.ConnectionString", existing)
+                ElseIf Not String.IsNullOrWhiteSpace(standard.Database.ConnectionString) Then
+                    _secretStore.SetSecret("Database.ConnectionString", standard.Database.ConnectionString)
+                End If
+                ' Image assets are shared with the installed Standard edition; online
+                ' credentials, exports and all other terminal state remain separate.
+                If Not File.Exists(_terminalSettingsPath) Then
+                    Dim sharedImages = standard.Paths.MenuImageDirectory
+                    Dim standardInstall = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Hitech Computers", "RestaurantPOS14")
+                    If String.IsNullOrWhiteSpace(sharedImages) Then sharedImages = "Menu Items Image"
+                    If Not Path.IsPathRooted(sharedImages) Then sharedImages = Path.Combine(standardInstall, sharedImages)
+                    If Directory.Exists(sharedImages) Then
+                        Dim terminal As New JObject()
+                        JsonSettingsUtility.SetPath(terminal, "Paths.MenuImageDirectory", New JValue(sharedImages))
+                        Directory.CreateDirectory(Path.GetDirectoryName(_terminalSettingsPath))
+                        File.WriteAllText(_terminalSettingsPath, terminal.ToString(Newtonsoft.Json.Formatting.Indented))
+                    End If
+                End If
+            Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse TypeOf ex Is Newtonsoft.Json.JsonException
+                Diagnostics.ApplicationDiagnostics.ReportNonFatal("Read existing Standard database connection for Online edition", ex)
+            End Try
         End Sub
     End Class
 

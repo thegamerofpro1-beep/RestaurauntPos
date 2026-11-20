@@ -35,3 +35,8 @@ settings.json
 *.pem
 .env
 .env.*
+!online-ordering/.env.example
+/online-ordering/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

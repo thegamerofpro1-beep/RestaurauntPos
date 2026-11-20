@@ -1,5 +1,11 @@
 # Operational validation
 
+## 20 November 2026 — editions and online ordering
+
+Five service tests, 25 generated SQL Server 2008 R2 integration checks, 14 compiled-edition checks and 20 non-installing Inno policy checks passed for 14.1.5.20. SQL fixtures start with the original blank schema plus compatibility migrations. Real TA and QR KOT forms were populated; saved native headers/lines were simulated to check association/partial-save safeguards. Only generated fixture databases were changed. Local browser menu, synthetic checkout confirmation and phone-width menu/cart were reviewed. Full cashier payment/printing, destination customer database acceptance and public hosting/TLS were not exercised. See [edition validation details](EDITIONS_ONLINE_ORDERING.md). Earlier sections below describe historical validation.
+
+Both full Release x86 installers compiled with the final shared directory-overlap policy. Their SHA-256 sidecars were verified. The deployment ZIP was extracted and started independently: menu/health/assets and private-data refusal passed, and all eleven approved files matched source hashes. No keys, order databases or test fixtures are included. Generated installers/ZIP remain local ignored output, not Git artifacts.
+
 ## 31 October 2026 - reviewed recovery activation (no app/installer change)
 
 - The supplied customer recovery report confirms full restore and CHECKDB with zero allocation/consistency errors, core POS table presence and populated historical rows. It is evidence of recovery-copy creation, not yet of activation/application startup.

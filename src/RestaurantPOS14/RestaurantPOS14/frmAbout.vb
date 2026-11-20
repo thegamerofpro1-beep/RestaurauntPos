@@ -199,8 +199,8 @@ Namespace RestaurantPOS14
         Private Sub frmAbout_Load(sender As Object, e As System.EventArgs)
             Dim str As String =(If((Microsoft.VisualBasic.CompilerServices.Operators.CompareString(RestaurantPOS14.My.MyProject.Application.Info.Title, "", TextCompare:=False) = 0), System.IO.Path.GetFileNameWithoutExtension(RestaurantPOS14.My.MyProject.Application.Info.AssemblyName), RestaurantPOS14.My.MyProject.Application.Info.Title))
             MyBase.Text = "About " & str
-            Me.LabelProductName.Text = RestaurantPOS14.My.MyProject.Application.Info.ProductName
-            Me.LabelVersion.Text = "Version " & RestaurantPOS14.My.MyProject.Application.Info.Version.ToString()
+            Me.LabelProductName.Text = RestaurantPOS14.Configuration.ProductEdition.DisplayName
+            Me.LabelVersion.Text = "Version " & System.Diagnostics.FileVersionInfo.GetVersionInfo(GetType(frmAbout).Assembly.Location).FileVersion
             Me.LabelCopyright.Text = RestaurantPOS14.My.MyProject.Application.Info.Copyright
             Me.LabelCompanyName.Text = RestaurantPOS14.My.MyProject.Application.Info.CompanyName
             Me.TextBoxDescription.Text = RestaurantPOS14.My.MyProject.Application.Info.Description

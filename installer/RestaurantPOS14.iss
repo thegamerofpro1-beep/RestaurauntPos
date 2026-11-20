@@ -1,25 +1,44 @@
-#define MyAppName "RestaurantPOS14"
-#define MyAppVersion GetVersionNumbersString("..\src\RestaurantPOS14\bin\Release\RestaurantPOS14.exe")
+#ifndef PosEdition
+  #define PosEdition "Standard"
+#endif
+#ifndef AppSource
+  #define AppSource "..\src\RestaurantPOS14\bin\Release"
+#endif
+#if PosEdition == "Online"
+  #define MyAppName "RestaurantPOS14 Online"
+  #define MyAppFolder "RestaurantPOS14 Online"
+  #define MySettingsFolder "RestaurantPOS14.Online"
+  #define MyAppGuid "2D3B9454-85F0-4DCA-8F19-8473F05E4CBA"
+  #define OtherAppFolder "RestaurantPOS14"
+  #define OtherAppGuid "CF8D9C8A-8B39-4F0E-9F0D-9E0D1A23C2B4"
+#else
+  #define MyAppName "RestaurantPOS14 Standard"
+  #define MyAppFolder "RestaurantPOS14"
+  #define MySettingsFolder "RestaurantPOS14"
+  #define MyAppGuid "CF8D9C8A-8B39-4F0E-9F0D-9E0D1A23C2B4"
+  #define OtherAppFolder "RestaurantPOS14 Online"
+  #define OtherAppGuid "2D3B9454-85F0-4DCA-8F19-8473F05E4CBA"
+#endif
+#define MyAppVersion GetVersionNumbersString(AppSource + "\RestaurantPOS14.exe")
 #define MyAppPublisher "Hitech Computers"
 #define MyAppExeName "RestaurantPOS14.exe"
-#define MyAppGuid "CF8D9C8A-8B39-4F0E-9F0D-9E0D1A23C2B4"
 #define CrystalRuntimeVersion "13.0.24.2970"
 #define VCRuntimeVersion "14.44.35211.0"
 
 [Setup]
-AppId={{CF8D9C8A-8B39-4F0E-9F0D-9E0D1A23C2B4}
+AppId={{{#MyAppGuid}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={commonpf32}\Hitech Computers\RestaurantPOS14
-DefaultGroupName=Hitech Computers\RestaurantPOS14
+DefaultDirName={commonpf32}\Hitech Computers\{#MyAppFolder}
+DefaultGroupName=Hitech Computers\{#MyAppName}
 DisableProgramGroupPage=yes
 UsePreviousAppDir=no
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\output\installer
-OutputBaseFilename=Hitech_RestaurantPOS14_Setup_{#MyAppVersion}
+OutputBaseFilename=Hitech_RestaurantPOS14_{#PosEdition}_Setup_{#MyAppVersion}
 SetupIconFile=..\src\RestaurantPOS14\app.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -58,16 +77,16 @@ Type: filesandordirs; Name: "{app}\lib"
 Name: "{app}\Menu Items Image"; Permissions: users-modify; Flags: uninsneveruninstall
 Name: "{app}\PDF Reports"; Permissions: users-modify; Flags: uninsneveruninstall
 Name: "{app}\Secondary Display Images"; Permissions: users-modify; Flags: uninsneveruninstall
-Name: "{commonappdata}\RestaurantPOS14\InstallLogs"; Permissions: users-modify; Flags: uninsneveruninstall
-Name: "{commonappdata}\RestaurantPOS14\UpgradeBackups"; Flags: uninsneveruninstall
+Name: "{commonappdata}\{#MySettingsFolder}\InstallLogs"; Permissions: users-modify; Flags: uninsneveruninstall
+Name: "{commonappdata}\{#MySettingsFolder}\UpgradeBackups"; Flags: uninsneveruninstall
 
 [Files]
-Source: "..\src\RestaurantPOS14\bin\Release\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,*Probe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\src\RestaurantPOS14\bin\Release\*.xml"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion
-Source: "..\src\RestaurantPOS14\bin\Release\LC.txt"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
-Source: "..\src\RestaurantPOS14\bin\Release\IDAutomationHC39M.ttf"; DestDir: "{autofonts}"; FontInstall: "IDAutomationHC39M"; Flags: onlyifdoesntexist uninsneveruninstall; Check: ShouldInstallBarcodeFont
-Source: "..\src\RestaurantPOS14\bin\Release\Menu Items Image\*"; DestDir: "{app}\Menu Items Image"; Flags: ignoreversion onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
-Source: "..\src\RestaurantPOS14\bin\Release\Secondary Display Images\*"; DestDir: "{app}\Secondary Display Images"; Flags: ignoreversion onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
+Source: "{#AppSource}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,*Probe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#AppSource}\*.xml"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion
+Source: "{#AppSource}\LC.txt"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
+Source: "{#AppSource}\IDAutomationHC39M.ttf"; DestDir: "{autofonts}"; FontInstall: "IDAutomationHC39M"; Flags: onlyifdoesntexist uninsneveruninstall; Check: ShouldInstallBarcodeFont
+Source: "{#AppSource}\Menu Items Image\*"; DestDir: "{app}\Menu Items Image"; Flags: ignoreversion onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
+Source: "{#AppSource}\Secondary Display Images\*"; DestDir: "{app}\Secondary Display Images"; Flags: ignoreversion onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
 Source: "prerequisites\NDP48-x86-x64-AllOS-ENU.exe"; Flags: dontcopy
 Source: "prerequisites\CRRuntime_32bit_13_0_24.msi"; Flags: dontcopy
 Source: "prerequisites\VC_redist.x86.exe"; Flags: dontcopy
@@ -76,9 +95,9 @@ Source: "..\output\sql2008-win11-fix\Fix-SQL2008R2-Windows11.exe"; Flags: dontco
 Source: "..\output\sql2008-win11-fix\SqlExpressBootstrap.exe"; Flags: dontcopy
 
 [Icons]
-Name: "{group}\RestaurantPOS14"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
-Name: "{group}\Uninstall RestaurantPOS14"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\RestaurantPOS14"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch RestaurantPOS14"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent; Check: CanLaunchApplication
@@ -91,7 +110,8 @@ const
   VCRuntimeRequiredVersion = '{#VCRuntimeVersion}';
   UninstallRoot = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\';
   LegacyUninstallKey = '{CF8D9C8A-8B39-4F0E-9F0D-9E0D1A23C2B4}}_is1';
-  CurrentUninstallKey = '{CF8D9C8A-8B39-4F0E-9F0D-9E0D1A23C2B4}_is1';
+  CurrentUninstallKey = '{{#MyAppGuid}}_is1';
+  OtherUninstallKey = '{{#OtherAppGuid}}_is1';
 
 var
   PrerequisiteRestartRequired: Boolean;
@@ -100,6 +120,7 @@ var
   RetainedLegacyDirectory: String;
 
 #include "UpgradePolicy.iss"
+#include "EditionPolicy.iss"
 
 function ShouldInstallBarcodeFont: Boolean;
 begin
@@ -499,18 +520,44 @@ var
   ResultCode: Integer;
 begin
   Result := '';
-  LegacyBackupDirectory := ExpandConstant('{commonappdata}\RestaurantPOS14\UpgradeBackups\') +
+#if PosEdition == "Online"
+  if EditionDirectoriesOverlap(ExpandConstant('{app}'), ExpandConstant('{commonpf32}\Hitech Computers\RestaurantPOS14')) or
+    EditionDirectoriesOverlap(ExpandConstant('{app}'), ExpandConstant('{commonpf32}\Hi Tech Computers\Rest Touch\RestaurantPOS14')) then
+#else
+  if EditionDirectoriesOverlap(ExpandConstant('{app}'), ExpandConstant('{commonpf32}\Hitech Computers\RestaurantPOS14 Online')) then
+#endif
+  begin
+    Result := 'The Standard and Online editions must use separate installation folders.';
+    exit;
+  end;
+  if RegQueryStringValue(HKLM32, UninstallRoot + OtherUninstallKey, 'InstallLocation', LegacyDirectory) then
+    if EditionDirectoriesOverlap(LegacyDirectory, ExpandConstant('{app}')) then
+    begin
+      Result := 'The other edition is installed in this folder. Choose a separate folder.';
+      exit;
+    end;
+  if RegQueryStringValue(HKCU, UninstallRoot + OtherUninstallKey, 'InstallLocation', LegacyDirectory) then
+    if EditionDirectoriesOverlap(LegacyDirectory, ExpandConstant('{app}')) then
+  begin
+    Result := 'The other edition is installed in this folder. Choose a separate folder.';
+    exit;
+  end;
+  LegacyBackupDirectory := ExpandConstant('{commonappdata}\{#MySettingsFolder}\UpgradeBackups\') +
     GetDateTimeString('yyyymmdd-hhnnss', '-', ':') + '-{#MyAppVersion}';
-  LogDirectory := ExpandConstant('{commonappdata}\RestaurantPOS14\InstallLogs');
+  LogDirectory := ExpandConstant('{commonappdata}\{#MySettingsFolder}\InstallLogs');
   ForceDirectories(LegacyBackupDirectory);
   ForceDirectories(LogDirectory);
 
+#if PosEdition == "Standard"
   LegacyDirectory := ExpandConstant('{commonpf32}\Hi Tech Computers\Rest Touch\RestaurantPOS14');
   if not BackupLegacyDataFrom(LegacyDirectory) then
   begin
     Result := 'The legacy RestaurantPOS14 data could not be backed up.';
     exit;
   end;
+#else
+  LegacyDirectory := '';
+#endif
   if not BackupLegacyDataFrom(ExpandConstant('{app}')) then
   begin
     Result := 'The current RestaurantPOS14 data could not be backed up.';
@@ -650,11 +697,57 @@ end;
 procedure RegisterExtraCloseApplicationsResources;
 begin
   RegisterCloseResources(ExpandConstant('{app}'));
+#if PosEdition == "Standard"
   RegisterCloseResources(ExpandConstant('{commonpf32}\Hi Tech Computers\Rest Touch\RestaurantPOS14'));
   RegisterRegisteredInstall(HKLM32, LegacyUninstallKey);
   RegisterRegisteredInstall(HKCU, LegacyUninstallKey);
+#endif
   RegisterRegisteredInstall(HKLM32, CurrentUninstallKey);
   RegisterRegisteredInstall(HKCU, CurrentUninstallKey);
+end;
+
+function IsThisEditionProcess(const ProcessPath: String): Boolean;
+var
+  Directory, RegisteredDirectory: String;
+begin
+  Directory := ExtractFileDir(ProcessPath);
+  Result := SameInstallDirectory(Directory, ExpandConstant('{app}'));
+  if RegQueryStringValue(HKLM32, UninstallRoot + CurrentUninstallKey, 'InstallLocation', RegisteredDirectory) then
+    Result := Result or SameInstallDirectory(Directory, RegisteredDirectory);
+  if RegQueryStringValue(HKCU, UninstallRoot + CurrentUninstallKey, 'InstallLocation', RegisteredDirectory) then
+    Result := Result or SameInstallDirectory(Directory, RegisteredDirectory);
+#if PosEdition == "Standard"
+  Result := Result or SameInstallDirectory(Directory, ExpandConstant('{commonpf32}\Hi Tech Computers\Rest Touch\RestaurantPOS14'));
+  if RegQueryStringValue(HKLM32, UninstallRoot + LegacyUninstallKey, 'InstallLocation', RegisteredDirectory) then
+    Result := Result or SameInstallDirectory(Directory, RegisteredDirectory);
+  if RegQueryStringValue(HKCU, UninstallRoot + LegacyUninstallKey, 'InstallLocation', RegisteredDirectory) then
+    Result := Result or SameInstallDirectory(Directory, RegisteredDirectory);
+#endif
+end;
+
+function RunningEditionProcesses: String;
+var
+  Locator, Services, Processes, Process: Variant;
+  I: Integer;
+begin
+  Result := '';
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Services := Locator.ConnectServer('.', 'root\CIMV2');
+    Processes := Services.ExecQuery('SELECT Name,ProcessId,ExecutablePath FROM Win32_Process WHERE Name=''RestaurantPOS14.exe''');
+    for I := 0 to Processes.Count - 1 do
+    begin
+      Process := Processes.ItemIndex(I);
+      if not VarIsNull(Process.ExecutablePath) then
+        if IsThisEditionProcess(Process.ExecutablePath) then
+        begin
+          if Result <> '' then Result := Result + ', ';
+          Result := Result + Process.Name + ' (PID ' + IntToStr(Process.ProcessId) + ')';
+        end;
+    end;
+  except
+    Log('Optional edition process listing unavailable: ' + GetExceptionMessage);
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -664,13 +757,16 @@ begin
   if CurStep = ssInstall then
   begin
     { Restart Manager has now had its normal opportunity to close file users. }
-    Running := RunningPosProcesses;
+    Running := RunningEditionProcesses;
     if Running <> '' then
       RaiseException('The POS is still running: ' + Running + '. Finish any pending work, then close ' +
         'RestaurantPOS14.exe in Task Manager > Details, or restart Windows and run setup before opening the POS. ' +
         'Setup stopped before uninstalling or replacing the application.');
+    ErrorMessage := '';
+#if PosEdition == "Standard"
     ErrorMessage := RunLegacyUninstaller(HKLM32, LegacyUninstallKey);
     if ErrorMessage = '' then ErrorMessage := RunLegacyUninstaller(HKCU, LegacyUninstallKey);
+#endif
     if ErrorMessage = '' then ErrorMessage := RunLegacyUninstaller(HKLM32, CurrentUninstallKey);
     if ErrorMessage = '' then ErrorMessage := RunLegacyUninstaller(HKCU, CurrentUninstallKey);
     if ErrorMessage <> '' then RaiseException(ErrorMessage);
@@ -678,6 +774,22 @@ begin
       RaiseException('Windows needs to restart after the old POS uninstall. Restart and run this setup again. ' +
         'Preserved files are kept in ' + LegacyBackupDirectory + '.');
   end;
+#if PosEdition == "Online"
+  if CurStep = ssInstall then
+  begin
+    { Reuse this PC's existing licence without replacing an Online licence. }
+    Running := ExpandConstant('{commonpf32}\Hitech Computers\RestaurantPOS14');
+    if not RegQueryStringValue(HKLM32, UninstallRoot + OtherUninstallKey, 'InstallLocation', Running) then
+      if not RegQueryStringValue(HKCU, UninstallRoot + OtherUninstallKey, 'InstallLocation', Running) then
+        Running := ExpandConstant('{commonpf32}\Hitech Computers\RestaurantPOS14');
+    if (not FileExists(ExpandConstant('{app}\LC.txt'))) and FileExists(AddBackslash(Running) + 'LC.txt') then
+    begin
+      ForceDirectories(ExpandConstant('{app}'));
+      if not FileCopy(AddBackslash(Running) + 'LC.txt', ExpandConstant('{app}\LC.txt'), True) then
+        RaiseException('The existing licence could not be copied. Close applications using LC.txt and retry. The existing licence was preserved.');
+    end;
+  end;
+#endif
   if CurStep = ssPostInstall then
     if not RestoreLegacyData then
       RaiseException('Some preserved files could not be restored. Your original files are retained at ' +

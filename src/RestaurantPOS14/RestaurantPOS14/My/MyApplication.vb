@@ -58,7 +58,18 @@ Namespace RestaurantPOS14.My
             System.Windows.Forms.Application.SetUnhandledExceptionMode(System.Windows.Forms.UnhandledExceptionMode.CatchException)
             AddHandler System.Windows.Forms.Application.ThreadException, AddressOf RestaurantPOS14.Diagnostics.ApplicationDiagnostics.HandleUnhandledUiException
             AddHandler System.AppDomain.CurrentDomain.UnhandledException, AddressOf RestaurantPOS14.Diagnostics.ApplicationDiagnostics.HandleUnhandledDomainException
-            Call RestaurantPOS14.My.MyProject.Application.Run(Args)
+            Dim created As Boolean = False
+            Using instance As New System.Threading.Mutex(True, "Local\Hitech.RestaurantPOS14." & RestaurantPOS14.Configuration.ProductEdition.Code, created)
+                If Not created Then
+                    MessageBox.Show(RestaurantPOS14.Configuration.ProductEdition.DisplayName & " is already running. Open its existing window.", "Restaurant POS", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Return
+                End If
+                Try
+                    Call RestaurantPOS14.My.MyProject.Application.Run(Args)
+                Finally
+                    instance.ReleaseMutex()
+                End Try
+            End Using
         End Sub
 
         <System.Diagnostics.DebuggerStepThroughAttribute>
@@ -75,6 +86,7 @@ Namespace RestaurantPOS14.My
         Protected Overrides Sub OnCreateMainForm()
             RestaurantPOS14.Customization.UiCustomizationHost.Initialize()
             MyBase.MainForm = RestaurantPOS14.My.MyProject.Forms.frmSplash
+            MyBase.MainForm.Text = RestaurantPOS14.Configuration.ProductEdition.DisplayName
         End Sub
     End Class
 End Namespace

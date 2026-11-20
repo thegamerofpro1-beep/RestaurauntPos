@@ -1,5 +1,7 @@
 # RestaurantPOS14 configuration
 
+From 14.1.5.20, this document's `RestaurantPOS14` folders refer to Standard. Online uses `RestaurantPOS14.Online` under ProgramData/LocalAppData with its own DPAPI secrets. Both should select the same existing restaurant catalog. Online saves its website address/receive flag in terminal JSON and key in protected storage through Front Office → Online orders → Website connection / QR. Standard cannot enable online ordering. See [edition documentation](EDITIONS_ONLINE_ORDERING.md).
+
 Phase 2 centralizes configuration behind `RestaurantPOS14.Configuration.SettingsHost`. The recovered application keeps its original defaults unless a later layer supplies an override.
 
 ## Precedence

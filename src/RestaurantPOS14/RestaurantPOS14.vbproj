@@ -3,6 +3,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <PosEdition Condition=" '$(PosEdition)' == '' ">Standard</PosEdition>
     <ProjectGuid>{4240C101-A2DA-4FAF-A6A5-4FC87343FDC6}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <StartupObject>RestaurantPOS14.My.MyApplication</StartupObject>
@@ -43,6 +44,16 @@
     <OutputPath>bin\Release\</OutputPath>
     <NoWarn>42016,41999,42017,42018,42019,42032,42314</NoWarn>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <IntermediateOutputPath>obj\$(Configuration)\$(PosEdition)\</IntermediateOutputPath>
+    <DefineConstants Condition=" '$(PosEdition)' == 'Online' ">$(DefineConstants),POS_ONLINE_EDITION=True</DefineConstants>
+    <DefineConstants Condition=" '$(PosEdition)' == 'Standard' ">$(DefineConstants),POS_ONLINE_EDITION=False</DefineConstants>
+  </PropertyGroup>
+
+  <Target Name="ValidatePosEdition" BeforeTargets="PrepareForBuild">
+    <Error Condition=" '$(PosEdition)' != 'Standard' And '$(PosEdition)' != 'Online' " Text="PosEdition must be Standard or Online." />
+  </Target>
 
   <ItemGroup>
     <Reference Include="System" />

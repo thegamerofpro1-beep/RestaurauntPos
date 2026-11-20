@@ -1,13 +1,15 @@
 [CmdletBinding()]
 param(
     [switch]$SkipAppBuild,
-    [string]$SqlInstallerPath
+    [string]$SqlInstallerPath,
+    [ValidateSet('Standard', 'Online')][string]$Edition = 'Standard'
 )
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $solutionPath = Join-Path $repoRoot 'src\RestaurantPOS14\RestaurantPOS14.sln'
-$releaseExe = Join-Path $repoRoot 'src\RestaurantPOS14\bin\Release\RestaurantPOS14.exe'
+$releaseDirectory = Join-Path $repoRoot "output\editions\$Edition"
+$releaseExe = Join-Path $releaseDirectory 'RestaurantPOS14.exe'
 $setupScript = Join-Path $PSScriptRoot 'RestaurantPOS14.iss'
 $prerequisiteDirectory = Join-Path $PSScriptRoot 'prerequisites'
 $sqlInstaller = Join-Path $prerequisiteDirectory 'SQLEXPRWT_x64_ENU.exe'
@@ -63,7 +65,8 @@ if (-not $SkipAppBuild) {
         throw 'Visual Studio MSBuild for .NET Framework was not found.'
     }
 
-    & $msbuild $solutionPath /t:Rebuild /p:Configuration=Release /p:Platform=x86 /m /nologo /v:minimal
+    $appBuildArguments = @($solutionPath, '/t:Rebuild', '/p:Configuration=Release', '/p:Platform=x86', "/p:PosEdition=$Edition", "/p:OutDir=$releaseDirectory\", '/m', '/nologo', '/v:minimal')
+    & $msbuild @appBuildArguments
     if ($LASTEXITCODE -ne 0) {
         throw "RestaurantPOS14 Release build failed with exit code $LASTEXITCODE."
     }
@@ -71,6 +74,9 @@ if (-not $SkipAppBuild) {
 
 if (-not (Test-Path -LiteralPath $releaseExe -PathType Leaf)) {
     throw "Release executable is missing: $releaseExe"
+}
+if ((Get-Item -LiteralPath $releaseExe).VersionInfo.ProductName -ne "Restaurant POS $Edition") {
+    throw "The staged executable is not the requested $Edition edition. Rebuild before packaging."
 }
 
 Assert-FileHash -Path (Join-Path $prerequisiteDirectory 'CRRuntime_32bit_13_0_24.msi') `
@@ -89,13 +95,13 @@ if ((Get-AuthenticodeSignature -LiteralPath $sqlInstaller).Status -ne 'Valid') {
 & (Join-Path $PSScriptRoot 'legacy-sql\Build-LegacySqlFix.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Legacy SQL prerequisite tools failed to build.' }
 
-& $innoCompiler $setupScript
+& $innoCompiler "/DPosEdition=$Edition" "/DAppSource=$releaseDirectory" $setupScript
 if ($LASTEXITCODE -ne 0) {
     throw "Installer compilation failed with exit code $LASTEXITCODE."
 }
 
 $version = (Get-Item -LiteralPath $releaseExe).VersionInfo.FileVersion
-$installerPath = Join-Path $repoRoot "output\installer\Hitech_RestaurantPOS14_Setup_$version.exe"
+$installerPath = Join-Path $repoRoot "output\installer\Hitech_RestaurantPOS14_${Edition}_Setup_$version.exe"
 if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
     throw "Installer compiler completed but the expected output was not found: $installerPath"
 }

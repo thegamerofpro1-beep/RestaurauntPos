@@ -1,0 +1,38 @@
+name: hitech-online-ordering
+services:
+  ordering:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: https://${ORDERING_DOMAIN:?Set ORDERING_DOMAIN in .env}
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      TRUST_PROXY: '1'
+      DATA_DIR: /app/data
+    volumes:
+      - order-data:/app/data
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      ordering:
+        condition: service_healthy
+    environment:
+      ORDERING_DOMAIN: ${ORDERING_DOMAIN}
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - https-data:/data
+      - https-config:/config
+volumes:
+  order-data:
+  https-data:
+  https-config:

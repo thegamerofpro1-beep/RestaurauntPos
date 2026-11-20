@@ -1,5 +1,9 @@
 Restaurant POS setup
 
+Standard and Online editions use separate application folders and shortcuts. Install Standard first when upgrading an existing POS. Online can inherit the same Windows user's saved Standard database connection. Select the same existing restaurant database in both editions; do not create a second blank database. Website connection keys and logs remain separate.
+
+The Online edition includes a front-office Online orders inbox, menu publishing and QR printing. Its companion website/server deployment package is supplied separately and requires an HTTPS domain and hosting. It is not automatically published by Windows setup. Orders support pickup and table QR dine-in, with payment handled at the restaurant through the normal POS workflow.
+
 The package includes the POS application, SQL Server 2008 R2 Express with management tools, the required PowerShell compatibility repair, .NET 4.8, the x86 Visual C++ runtime, Crystal Reports runtime and barcode font.
 
 Existing SQL installations, database files and POS connection settings are preserved. SQL is installed automatically only for a new local deployment. The installer never restores a backup, replaces a database, deletes records or recalculates historical bills.

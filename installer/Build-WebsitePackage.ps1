@@ -1,0 +1,24 @@
+[CmdletBinding()]
+param()
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$sourceDirectory = Join-Path $repoRoot 'online-ordering'
+$packagePath = Join-Path $repoRoot 'output\installer\Hitech_OnlineOrdering_Server_14.1.5.20.zip'
+$approvedFiles = @('README.md','package.json','server.mjs','Dockerfile','compose.yaml','Caddyfile','.dockerignore','.env.example','public\index.html','public\app.js','public\style.css')
+New-Item -ItemType Directory -Path (Split-Path -Parent $packagePath) -Force | Out-Null
+Add-Type -AssemblyName System.IO.Compression
+$stream = [IO.File]::Open($packagePath, [IO.FileMode]::Create, [IO.FileAccess]::Write)
+try {
+    $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $true)
+    try {
+        foreach ($relativePath in $approvedFiles) {
+            $entry = $archive.CreateEntry($relativePath.Replace('\','/'), [IO.Compression.CompressionLevel]::Optimal)
+            $inputStream = [IO.File]::OpenRead((Join-Path $sourceDirectory $relativePath))
+            $outputStream = $entry.Open()
+            try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
+        }
+    } finally { $archive.Dispose() }
+} finally { $stream.Dispose() }
+$hash = Get-FileHash -LiteralPath $packagePath -Algorithm SHA256
+"$($hash.Hash)  $([IO.Path]::GetFileName($packagePath))" | Set-Content -LiteralPath "$packagePath.sha256" -Encoding ascii
+Get-Item -LiteralPath $packagePath | Select-Object FullName,Length

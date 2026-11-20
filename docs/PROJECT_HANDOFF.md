@@ -1,13 +1,15 @@
 # RestaurantPOS14 project handoff
 
-- Last updated: 31 October 2026
+- Last updated: 20 November 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.19`
+- Application file version: `14.1.5.20`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
 ## Purpose
+
+Current release adds Standard and Online editions installed side by side, sharing an existing restaurant database. The user selected an owned internet website with table QR ordering and has no hosting/domain yet. Read [EDITIONS_ONLINE_ORDERING.md](EDITIONS_ONLINE_ORDERING.md) and the server README. Base schema stays 6; Online lazily adds its own inbox table. Customer production databases were not modified by these tests. Remote recovery activation/app launch remain unconfirmed; earlier 14.1.5.19 recovery notes below are historical, not proof of activation.
 
 This document is the durable context for continuing the RestaurantPOS14 work in a new Codex task or on another PC. It summarizes the user's requests and the implementation decisions established during the original task. It is not a verbatim chat transcript and does not contain credentials, production database contents, temporary screenshots, printer data, or generated installers.
 

@@ -20,7 +20,7 @@ Namespace RestaurantPOS14.Diagnostics
         Public Shared ReadOnly Property LogFilePath As String
             Get
                 Return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                    "Hitech Computers", "RestaurantPOS14", "Logs", "application.log")
+                                    "Hitech Computers", RestaurantPOS14.Configuration.ProductEdition.SettingsDirectoryName, "Logs", "application.log")
             End Get
         End Property
 

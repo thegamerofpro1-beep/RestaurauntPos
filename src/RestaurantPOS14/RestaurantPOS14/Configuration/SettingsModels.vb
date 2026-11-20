@@ -115,7 +115,15 @@ Namespace RestaurantPOS14.Configuration
         Public Property GiftCards As Boolean = True
         Public Property Delivery As Boolean = True
         Public Property EInvoicing As Boolean = False
-        Public Property OnlineOrders As Boolean = False
+        Private _onlineOrders As Boolean
+        Public Property OnlineOrders As Boolean
+            Get
+                Return ProductEdition.SupportsOnlineOrdering AndAlso _onlineOrders
+            End Get
+            Set(value As Boolean)
+                _onlineOrders = value
+            End Set
+        End Property
         Public Property SecondaryDisplay As Boolean = True
         Public Property CallerId As Boolean = True
         Public Property WeighingScale As Boolean = False
