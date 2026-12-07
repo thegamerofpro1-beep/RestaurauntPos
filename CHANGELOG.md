@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07 — Upgraded GrabFood-style ordering website, waiter portal, E-Receipt and auto-KOT dispatch (14.1.5.22)
+
+- Added Customer and Waiter/Staff login screen to the ordering website, authenticating active Back Office Registration staff accounts (`Waiter`, `Cashier`, `Admin`, `Super Admin`) server-side via POS-compatible PBKDF2-HMAC-SHA1 (`P1$`) hashes and HMAC-signed session tokens.
+- Added a Waiter Floor View table-selection screen with live table status (`Available`, `Occupied` with open totals/KOT count/elapsed minutes/operator, `Unpaid Bill`) synced from POS `R_Table`, `RestaurantPOS_OrderInfoKOT`, and `RestaurantPOS_BillingInfoKOT`.
+- Upgraded the menu UI to a GrabFood-style layout featuring restaurant logo sync (`Hotel.Logo` with fallback crest), hand-painted culinary hero artwork, subtle botanical background pattern, dish thumbnails (`Dish.Photo`), per-dish modifiers (`dbo.Modifiers`), quick-note chips (`dbo.NotesMaster`), custom item notes, floating basket bar, and 1-click stale-menu refresh recovery.
+- Added a printable E-Receipt confirmation and live kitchen progress screen preserving table QR or waiter context for follow-up orders.
+- Added an opt-in **Back Office → Advanced Setting → Online ordering** checkbox (`AutoSendAndPrintKot`, default off) that tightens polling to 3 seconds and immediately commits validated incoming orders to native KOT/TA records, marks dine-in tables occupied (Red), prints KOT slips to enabled Kitchen printers, and refreshes/displays the table in open POS windows.
+- Hardened reliability: fixed `OtherSetting.TA` misinterpretation, triggered auto-start from `frmFrontOffice` for Cashiers/Waiters, added `[WEB:guid]` marker fallback reconciliation and `frmPOS` cart-reset claim cleanup, added per-client `X-Forwarded-For` rate-limit isolation behind managed ngrok, ranked physical Wi-Fi/Ethernet adapters ahead of virtual NICs with a preferred LAN QR selector and dynamic IP refresh, and prevented status-outbox head-of-line blocking.
+- Verified with 10/10 Node 24 website/API tests, Release/x86 builds of both Standard and Online editions, `Audit-ResourceOwnership.ps1` (0 issues), local browser walkthrough, and fresh `14.1.5.22` Standard/Online installers + standalone server ZIP. Physical kitchen printers and live ngrok public tunnel remain destination workstation checks.
+
 ## 2026-12-07 — Integrated local and ngrok hosting (14.1.5.21)
 
 - Added Online-only Advanced Settings controls for account email, protected ngrok authtoken, local port, local/public start, stop, login auto-start and separate address/QR copy/open/print actions. Email alone cannot authenticate ngrok; account sign-in/token remains a user step.

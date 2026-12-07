@@ -65,7 +65,8 @@ if (-not $SkipAppBuild) {
         throw 'Visual Studio MSBuild for .NET Framework was not found.'
     }
 
-    $appBuildArguments = @($solutionPath, '/t:Rebuild', '/p:Configuration=Release', '/p:Platform=x86', "/p:PosEdition=$Edition", "/p:OutDir=$releaseDirectory\", '/m', '/nologo', '/v:minimal')
+    $outDirArg = if ($releaseDirectory.Contains(' ')) { "/p:OutDir=$releaseDirectory\\" } else { "/p:OutDir=$releaseDirectory\" }
+    $appBuildArguments = @($solutionPath, '/t:Rebuild', '/p:Configuration=Release', '/p:Platform=x86', "/p:PosEdition=$Edition", $outDirArg, '/m', '/nologo', '/v:minimal')
     & $msbuild @appBuildArguments
     if ($LASTEXITCODE -ne 0) {
         throw "RestaurantPOS14 Release build failed with exit code $LASTEXITCODE."

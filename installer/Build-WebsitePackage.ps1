@@ -3,7 +3,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $sourceDirectory = Join-Path $repoRoot 'online-ordering'
-$packagePath = Join-Path $repoRoot 'output\installer\Hitech_OnlineOrdering_Server_14.1.5.21.zip'
+$packagePath = Join-Path $repoRoot 'output\installer\Hitech_OnlineOrdering_Server_14.1.5.22.zip'
 $approvedFiles = @('README.md','LOCAL_NGROK_HOSTING.md','package.json','server.mjs','Dockerfile','compose.yaml','Caddyfile','.dockerignore','.env.example','public\index.html','public\app.js','public\style.css','public\bg-pattern.svg','public\default-logo.svg','public\hero-art.jpg')
 New-Item -ItemType Directory -Path (Split-Path -Parent $packagePath) -Force | Out-Null
 Add-Type -AssemblyName System.IO.Compression

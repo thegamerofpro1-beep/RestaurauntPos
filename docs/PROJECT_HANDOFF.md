@@ -3,7 +3,7 @@
 - Last updated: 7 December 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.21`
+- Application file version: `14.1.5.22`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
