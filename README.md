@@ -20,6 +20,8 @@ The latest user-supplied source updates add the redesigned menu, dish images/mod
 
 Machine-specific database credentials are not stored in Git. Configure them locally through the application or an ignored `appsettings.json`. Generated installers, runtime prerequisites, build output, logs and temporary receipt/PDF output are intentionally excluded.
 
+The existing installers, standalone server ZIP, complete source/context ZIP and checksums are available as [GitHub Release downloads](docs/RELEASE_DOWNLOADS.md). These installer packages predate the newest source updates; the download guide identifies both snapshots.
+
 ## Build
 
 Use Visual Studio 2022 Build Tools with the .NET desktop workload and target `Release|x86`:

@@ -289,7 +289,7 @@ After cloning and opening the repository, use a prompt similar to:
 - A first-version database upgrade should be tested on a backup/copy before production rollout even though automated migration coverage exists.
 - Crystal report editing requires the compatible 32-bit Crystal runtime and should be visually verified from rendered PDFs plus a physical 80 mm receipt.
 - The recovered application remains a large legacy WinForms codebase with shared form state and some inherited dynamic SQL. The defensive layer reduces risk but does not replace a future staged data-access refactor.
-- Generated installer packages are not hosted in this repository. Rebuild from the intended source snapshot and distribute separately through an approved release mechanism.
+- Existing installer packages and the source/context ZIP are distributed through the public `v14.1.5.21` GitHub Release, not normal Git history. See `docs/RELEASE_DOWNLOADS.md`. Installers use baseline `55f350a`, while the supplied source ZIP is `10196ec`; later source changes need a new build before distribution. Working credentials and real customer backups remain private.
 
 ## Source-of-truth documents
 
