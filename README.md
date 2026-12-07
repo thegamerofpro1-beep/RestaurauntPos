@@ -4,7 +4,7 @@ Windows restaurant point-of-sale application written in VB.NET for .NET Framewor
 
 The current source includes the SST and service-charge receipt work, legacy-database migrations, guarded receipt/cash-drawer printing, faster front/back-office loading, safe unpaid-bill cancellation, secondary customer-display options and final-bill rounding.
 
-Version 14.1.5.20 adds **Standard** and **Online** editions that install side by side and share an existing restaurant database. Online includes a customer website/QR companion, front-office inbox and kitchen progress tracking. A domain and hosting are still needed for internet use. See [edition setup](docs/EDITIONS_ONLINE_ORDERING.md) and [website deployment](online-ordering/README.md).
+Version 14.1.5.21 provides **Standard** and **Online** editions installed side by side on an existing restaurant database. Online includes the customer website/QR menu, inbox and kitchen progress. **Advanced Setting → Online ordering** starts a local Wi-Fi address and an ngrok public address directly from the POS, using the restaurant PC. Ngrok requires your account token as well as the email field. See [local/ngrok setup](docs/LOCAL_NGROK_HOSTING.md), [edition setup](docs/EDITIONS_ONLINE_ORDERING.md) and [standalone website deployment](online-ordering/README.md).
 
 ## Open on another PC with Codex
 

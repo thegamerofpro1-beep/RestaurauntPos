@@ -41,6 +41,7 @@ Namespace RestaurantPOS14.OnlineOrdering
         Public Sub Wake()
             If disposed Then Return
             lastMenu = ""
+            OnlineOrderSync.Invalidate()
             timer.Change(100, 15000)
         End Sub
         Public Sub ShowInbox()
@@ -67,26 +68,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                     OnlineStore.EnsureSchema(connection)
                     OnlineStore.Heartbeat(connection, token)
                     Dim linked = OnlineStore.Reconcile(connection)
-                    Using client As New OnlineClient(settings.OnlineOrders.BaseUrl, settings.OnlineOrders.ApiKey)
-                        Dim menu = OnlineMenu.Read(connection), version = CStr(menu("version"))
-                        If version <> lastMenu Then
-                            Await client.Send("api/pos/menu", menu, "PUT").ConfigureAwait(False)
-                            lastMenu = version
-                        End If
-                        Dim response = Await client.Send("api/pos/poll", New JObject()).ConfigureAwait(False)
-                        Dim ids = OnlineStore.Receive(connection, client.Origin, response)
-                        If ids.Count > 0 Then Await client.Send("api/pos/ack", New JObject From {{"ids", ids}}).ConfigureAwait(False)
-                        For Each row As DataRow In OnlineStore.PendingStatuses(connection, client.Origin).Rows
-                            Dim desired = CStr(row("DesiredStatus")), remote = CStr(row("RemoteStatus")), id = DirectCast(row("OrderId"), Guid)
-                            If remote = "Pending" AndAlso desired <> "Rejected" Then
-                                Await client.Send("api/pos/orders/" & id.ToString() & "/status", New JObject From {{"status", "Accepted"}}).ConfigureAwait(False)
-                                OnlineStore.MarkSynced(connection, id, "Accepted")
-                            End If
-                            If desired <> "Accepted" OrElse remote <> "Pending" Then
-                                Await client.Send("api/pos/orders/" & id.ToString() & "/status", New JObject From {{"status", desired}, {"reason", CStr(row("Reason"))}}).ConfigureAwait(False)
-                                OnlineStore.MarkSynced(connection, id, desired)
-                            End If
-                        Next
+                    Await OnlineOrderSync.RunOnce().ConfigureAwait(False)
                         Dim pending As Integer
                         Using command As New SqlCommand("SELECT COUNT(*) FROM dbo.HitechOnlineOrders WHERE State IN('New','Loading')", connection)
                             pending = CInt(command.ExecuteScalar())
@@ -97,7 +79,6 @@ Namespace RestaurantPOS14.OnlineOrdering
                             If active IsNot Nothing AndAlso linked.Contains(activeId) Then active = Nothing
                             button.Text = If(pending > 0, "Online orders (" & pending.ToString() & ")", "Online orders")
                         End Sub))
-                    End Using
                 End Using
             Catch ex As Exception
                 ConnectionStatus = "Website disconnected — saved orders remain in the inbox"

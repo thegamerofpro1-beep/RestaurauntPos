@@ -18,7 +18,7 @@ internal static class EditionIsolationSmoke
         Check((bool)edition.GetField("SupportsOnlineOrdering").GetRawConstantValue() == online, "Wrong online capability");
         Check((string)edition.GetField("SettingsDirectoryName").GetRawConstantValue() == (online ? "RestaurantPOS14.Online" : "RestaurantPOS14"), "Settings folders are not isolated");
         var version = FileVersionInfo.GetVersionInfo(args[0]);
-        Check(version.FileVersion == "14.1.5.20" && version.ProductName == "Restaurant POS " + args[1], "Wrong edition file identity");
+        Check(version.FileVersion == "14.1.5.21" && version.ProductName == "Restaurant POS " + args[1], "Wrong edition file identity");
         Check(assembly.GetName().Version.ToString() == "14.1.5.0", "Crystal/licensing assembly identity changed");
         var flags = assembly.GetType("RestaurantPOS14.Configuration.FeatureFlags", true);
         var instance = Activator.CreateInstance(flags);

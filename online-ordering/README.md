@@ -1,6 +1,6 @@
 # Hitech Restaurant POS — online ordering server
 
-Release 14.1.5.20 supplies a mobile customer menu, checkout, private order tracking and authenticated POS connection. A domain/hosting has not been provisioned. Local testing does not make the website public.
+Release 14.1.5.21 supplies a mobile menu, checkout, tracking and authenticated POS connection. **Online POS can now host it directly**: Back Office → Advanced Setting → Online ordering supports local Wi-Fi and ngrok public addresses, with a bundled portable runtime. Managed hosting instructions are in `docs/LOCAL_NGROK_HOSTING.md` in source and `LOCAL_NGROK_HOSTING.md` in the deployment ZIP. An ngrok account token is required for public access; email alone is insufficient. The standalone server instructions below remain available if you prefer separate hosting.
 
 ## Included scope
 

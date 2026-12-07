@@ -95,6 +95,9 @@ if ((Get-AuthenticodeSignature -LiteralPath $sqlInstaller).Status -ne 'Valid') {
 & (Join-Path $PSScriptRoot 'legacy-sql\Build-LegacySqlFix.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Legacy SQL prerequisite tools failed to build.' }
 
+if ($Edition -eq 'Online') {
+    & (Join-Path $PSScriptRoot 'Stage-OrderingRuntime.ps1') -Destination (Join-Path $releaseDirectory 'OnlineOrderingRuntime')
+}
 & $innoCompiler "/DPosEdition=$Edition" "/DAppSource=$releaseDirectory" $setupScript
 if ($LASTEXITCODE -ne 0) {
     throw "Installer compilation failed with exit code $LASTEXITCODE."

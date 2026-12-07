@@ -67,6 +67,7 @@ Namespace RestaurantPOS14.My
                 Try
                     Call RestaurantPOS14.My.MyProject.Application.Run(Args)
                 Finally
+                    If RestaurantPOS14.Configuration.ProductEdition.SupportsOnlineOrdering Then RestaurantPOS14.OnlineOrdering.OnlineHostingManager.Shutdown()
                     instance.ReleaseMutex()
                 End Try
             End Using

@@ -1,5 +1,9 @@
 # Operational validation
 
+## 7 December 2026 — local/ngrok hosting
+
+Seven tests passed on the pinned Node 24 runtime, including local/public shared queue, forwarded management refusal, origin checks and Wi-Fi random-key fallback. Eighteen managed-host checks passed on generated SQL 2008 R2 databases: actual process startup, local checkout/inbox, no financial record on receipt, busy-port protection, owned stop/restart/identity preservation, protected key storage, rendered Advanced Settings, synthetic agent discovery, official ngrok download/publisher verification and actual offline generated-config validation. The existing 25 native order/cart tests passed after the shared synchronisation refactor. No real ngrok account session/public endpoint or destination customer data was used. See [hosting validation boundaries](LOCAL_NGROK_HOSTING.md).
+
 ## 20 November 2026 — editions and online ordering
 
 Five service tests, 25 generated SQL Server 2008 R2 integration checks, 14 compiled-edition checks and 20 non-installing Inno policy checks passed for 14.1.5.20. SQL fixtures start with the original blank schema plus compatibility migrations. Real TA and QR KOT forms were populated; saved native headers/lines were simulated to check association/partial-save safeguards. Only generated fixture databases were changed. Local browser menu, synthetic checkout confirmation and phone-width menu/cart were reviewed. Full cashier payment/printing, destination customer database acceptance and public hosting/TLS were not exercised. See [edition validation details](EDITIONS_ONLINE_ORDERING.md). Earlier sections below describe historical validation.

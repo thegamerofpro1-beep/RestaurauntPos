@@ -81,7 +81,10 @@ Name: "{commonappdata}\{#MySettingsFolder}\InstallLogs"; Permissions: users-modi
 Name: "{commonappdata}\{#MySettingsFolder}\UpgradeBackups"; Flags: uninsneveruninstall
 
 [Files]
-Source: "{#AppSource}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,*Probe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#AppSource}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,*.ttf,LC.txt,*Smoke.*,*Probe.*,lib\*,Menu Items Image\*,PDF Reports\*,Secondary Display Images\*,OnlineOrderingRuntime\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+#if PosEdition == "Online"
+Source: "{#AppSource}\OnlineOrderingRuntime\*"; DestDir: "{app}\OnlineOrderingRuntime"; Flags: ignoreversion recursesubdirs createallsubdirs
+#endif
 Source: "{#AppSource}\*.xml"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion
 Source: "{#AppSource}\LC.txt"; DestDir: "{app}"; Permissions: users-modify; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
 Source: "{#AppSource}\IDAutomationHC39M.ttf"; DestDir: "{autofonts}"; FontInstall: "IDAutomationHC39M"; Flags: onlyifdoesntexist uninsneveruninstall; Check: ShouldInstallBarcodeFont
@@ -100,7 +103,16 @@ Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
+#if PosEdition == "Online"
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Hitech POS Online ordering"""; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Hitech POS Online ordering"" dir=in action=allow program=""{app}\OnlineOrderingRuntime\node.exe"" protocol=TCP profile=private enable=yes"; Flags: runhidden
+#endif
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch RestaurantPOS14"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent; Check: CanLaunchApplication
+
+[UninstallRun]
+#if PosEdition == "Online"
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Hitech POS Online ordering"""; Flags: runhidden; RunOnceId: "RemoveOnlineOrderingFirewallRule"
+#endif
 
 [Code]
 const

@@ -1,9 +1,17 @@
 const $ = id => document.getElementById(id);
 const money = cents => `RM ${(cents / 100).toFixed(2)}`;
+// HTTP on restaurant Wi-Fi is not a secure browser context. getRandomValues is
+// available there even when randomUUID is not; never use Math.random for keys.
+const newOrderKey = () => {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16)); bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+  const value = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return `${value.slice(0,8)}-${value.slice(8,12)}-${value.slice(12,16)}-${value.slice(16,20)}-${value.slice(20)}`;
+};
 const params = new URLSearchParams(location.search), table = params.get('table') ?? '', tableToken = params.get('token') ?? '';
-let menu, mode, category = '', cart = new Map(), quote, key = crypto.randomUUID(), submitting = false, cartRevision = 0;
+let menu, mode, category = '', cart = new Map(), quote, key = newOrderKey(), submitting = false, cartRevision = 0;
 function element(tag, cls, value) { const node = document.createElement(tag); if (cls) node.className = cls; if (value != null) node.textContent = value; return node; }
-async function api(path, options) { const response = await fetch(path, options); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? 'Please try again.'); return data; }
+async function api(path, options = {}) { const response = await fetch(path, { ...options, headers: { 'ngrok-skip-browser-warning': 'true', ...options.headers } }); const data = await response.json(); if (!response.ok) throw new Error(data.error ?? 'Please try again.'); return data; }
 function request() { return { menuVersion: menu.version, mode, table, tableToken, items: [...cart].map(([id, quantity]) => ({ id, quantity })) }; }
 function toast(message) { $('toast').textContent = message; $('toast').hidden = false; setTimeout(() => $('toast').hidden = true, 1700); }
 function renderMenu() {
@@ -22,7 +30,7 @@ function renderMenu() {
   for (const item of items) {
     const card = element('article', 'menu-item'); card.append(element('span', 'item-category', item.category || 'From the kitchen'), element('h3', '', item.name));
     const bottom = element('div', 'item-bottom'), add = element('button', 'add', '+'); add.setAttribute('aria-label', `Add ${item.name}`);
-    add.onclick = () => { const quantity = cart.get(item.id) ?? 0; if (quantity >= 99) return; cart.set(item.id, quantity + 1); key = crypto.randomUUID(); updateCount(); toast(`${item.name} added`); };
+    add.onclick = () => { const quantity = cart.get(item.id) ?? 0; if (quantity >= 99) return; cart.set(item.id, quantity + 1); key = newOrderKey(); updateCount(); toast(`${item.name} added`); };
     bottom.append(element('span', 'price', money(item.prices[mode])), add); card.append(bottom); $('items').append(card);
   }
   if (!items.length) $('items').append(element('div', 'empty', 'No dishes found. Try another category or search.'));
@@ -34,7 +42,7 @@ async function renderCart() {
   for (const [id, quantity] of cart) {
     const item = menu.items.find(item => item.id === id); if (!item) { cart.delete(id); continue; }
     const row = element('div', 'cart-line'), desc = element('div'), controls = element('div', 'quantity'); desc.append(element('strong', '', item.name), element('br'), element('small', '', money(item.prices[mode])));
-    for (const change of [-1, 1]) { const button = element('button', '', change === -1 ? '−' : '+'); button.type = 'button'; button.setAttribute('aria-label', `${change === -1 ? 'Remove' : 'Add'} one ${item.name}`); button.onclick = () => { const next = quantity + change; if (next > 99) return; next ? cart.set(id, next) : cart.delete(id); key = crypto.randomUUID(); updateCount(); renderCart(); }; controls.append(button); if (change === -1) controls.append(element('span', '', quantity)); }
+    for (const change of [-1, 1]) { const button = element('button', '', change === -1 ? '−' : '+'); button.type = 'button'; button.setAttribute('aria-label', `${change === -1 ? 'Remove' : 'Add'} one ${item.name}`); button.onclick = () => { const next = quantity + change; if (next > 99) return; next ? cart.set(id, next) : cart.delete(id); key = newOrderKey(); updateCount(); renderCart(); }; controls.append(button); if (change === -1) controls.append(element('span', '', quantity)); }
     row.append(desc, controls); $('cart-lines').append(row);
   }
   $('empty-cart').hidden = cart.size > 0; $('checkout-fields').hidden = cart.size === 0; $('address-label').hidden = mode !== 'delivery'; $('customer-address').required = mode === 'delivery'; $('customer-phone').required = mode !== 'dinein';

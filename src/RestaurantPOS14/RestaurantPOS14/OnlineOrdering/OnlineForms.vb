@@ -119,6 +119,7 @@ Namespace RestaurantPOS14.OnlineOrdering
             AddHandler save.Click, Async Sub()
                 save.Enabled = False : result.Text = "Checking the website and publishing the current menu…"
                 Try
+                    If OnlineHostingManager.IsRunning Then Throw New InvalidOperationException("Manage the running local website in Advanced Settings > Online ordering. Stop it there before switching servers.")
                     Using client As New OnlineClient(address.Text.Trim(), key.Text.Trim())
                         Dim menu As JObject
                         Using connection = OnlineStore.OpenConnection()
@@ -151,15 +152,9 @@ Namespace RestaurantPOS14.OnlineOrdering
             End Sub
         End Sub
         Private Shared Sub SaveSettings(origin As String, secret As String, enabled As Boolean)
-            Dim settingsPath = SettingsHost.TerminalSettingsPath, root = If(File.Exists(settingsPath), JObject.Parse(File.ReadAllText(settingsPath)), New JObject())
+            If OnlineHostingManager.IsRunning Then Throw New InvalidOperationException("The local website connection is managed in Back Office > Advanced Settings > Online ordering. Stop it there before switching to an external server.")
             SettingsHost.SecretStore.SetSecret(SettingsHost.Current.OnlineOrders.ApiKeySecretKey, secret)
-            JsonSettingsUtility.SetPath(root, "OnlineOrders.BaseUrl", New JValue(origin))
-            JsonSettingsUtility.SetPath(root, "Features.OnlineOrders", New JValue(enabled))
-            Directory.CreateDirectory(Path.GetDirectoryName(settingsPath))
-            Dim temporary = settingsPath & "." & Guid.NewGuid().ToString("N") & ".tmp"
-            File.WriteAllText(temporary, root.ToString(Formatting.Indented), New UTF8Encoding(False))
-            If File.Exists(settingsPath) Then File.Replace(temporary, settingsPath, Nothing) Else File.Move(temporary, settingsPath)
-            SettingsHost.Service.Reload()
+            OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"BaseUrl", origin}}}, {"Features", New JObject From {{"OnlineOrders", enabled}}}})
         End Sub
     End Class
 

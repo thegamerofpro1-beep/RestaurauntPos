@@ -10,11 +10,12 @@ import { createOrderingService, quoteOrder } from '../server.mjs';
 const sample = () => ({ name: 'Test Kitchen', address: 'Synthetic test menu', version: 'fixture-v1', taxType: 'Exclusive', parcelCents: 0, deliveryCents: 300,
   modes: ['dinein', 'takeaway', 'delivery'], tables: ["Chef's 台 10"], items: [{ id: 'cereal', name: 'Cereal', category: 'Breakfast', prices: { dinein: 2500, takeaway: 2500, delivery: 2600 }, sstBps: 600, serviceBps: 0 },
     { id: 'tea', name: 'Tea', category: 'Drinks', prices: { dinein: 105, takeaway: 105, delivery: 105 }, sstBps: 0, serviceBps: 0 }] });
-async function fixture(fn) {
+async function fixture(fn, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'hitech-online-test-')), key = randomBytes(32).toString('base64url');
-  const service = createOrderingService({ dataDirectory: dir, apiKey: key, publicOrigin: 'https://orders.example.test' });
+  const service = createOrderingService({ dataDirectory: dir, apiKey: key, publicOrigin: 'https://orders.example.test', ...options });
   service.server.listen(0, '127.0.0.1'); await once(service.server, 'listening');
   const base = `http://127.0.0.1:${service.server.address().port}`;
+  if (options.managedHosting) options.localOrigins.push(base, 'http://192.168.2.20:8080');
   const request = async (path, data, auth = false, method = 'POST', extra = {}) => {
     const response = await fetch(base + path, { method, headers: { ...(data === undefined ? {} : { 'Content-Type': 'application/json' }), ...(auth ? { Authorization: `Bearer ${key}` } : {}), ...extra }, body: data === undefined ? undefined : JSON.stringify(data) });
     return { status: response.status, data: await response.json() };
@@ -98,3 +99,22 @@ test('Invalid input fails without creating orders', async () => fixture(async ({
   assert.equal(oversized.status, 413);
   assert.equal((await request('/api/pos/poll', {}, true)).data.orders.length, 0);
 }));
+test('Managed local and ngrok addresses share orders; management is never forwarded publicly', async () => fixture(async ({ request }) => {
+  await request('/api/pos/menu', sample(), true, 'PUT');
+  const local = await request('/api/pos/qr-links?scope=local', undefined, true, 'GET');
+  assert.ok(local.data.links[0].url.startsWith('http://192.168.2.20:8080/'));
+  assert.equal((await request('/api/pos/hosting', { publicOrigin: 'http://unsafe.example' }, true, 'PUT')).status, 400);
+  assert.equal((await request('/api/pos/hosting', { publicOrigin: 'https://orders.ngrok-free.app' }, true, 'PUT')).status, 200);
+  const links = await request('/api/pos/qr-links', undefined, true, 'GET');
+  assert.ok(links.data.links[0].url.startsWith('https://orders.ngrok-free.app/'));
+  assert.equal((await request('/api/pos/poll', {}, true, 'POST', { 'X-Forwarded-For': '198.51.100.20' })).status, 403);
+  assert.equal((await request('/api/pos/hosting', undefined, false, 'GET')).status, 401);
+  const body = { menuVersion: 'fixture-v1', mode: 'takeaway', items: [{ id: 'tea', quantity: 1 }], customer: { name: 'Local fixture', phone: '0000000000' } };
+  assert.equal((await request('/api/orders', body, false, 'POST', { Origin: 'http://192.168.2.20:8080', 'Idempotency-Key': randomUUID() })).status, 201);
+  assert.equal((await request('/api/orders', body, false, 'POST', { Origin: 'https://orders.ngrok-free.app', 'Idempotency-Key': randomUUID() })).status, 201);
+  assert.equal((await request('/api/pos/poll', {}, true)).data.orders.length, 2);
+  assert.equal((await request('/api/orders', body, false, 'POST', { Origin: 'https://attacker.example', 'Idempotency-Key': randomUUID() })).status, 403);
+  await request('/api/pos/hosting', { publicOrigin: '' }, true, 'PUT');
+  assert.equal((await request('/api/quote', body, false, 'POST', { Origin: 'https://orders.ngrok-free.app' })).status, 403);
+  assert.equal((await request('/api/quote', body, false, 'POST', { Origin: 'http://192.168.2.20:8080' })).status, 200);
+}, { managedHosting: true, localOrigins: [] }));

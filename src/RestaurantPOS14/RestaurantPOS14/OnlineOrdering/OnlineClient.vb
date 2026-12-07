@@ -18,8 +18,9 @@ Namespace RestaurantPOS14.OnlineOrdering
             If uri.AbsolutePath <> "/" OrElse Not String.IsNullOrEmpty(uri.Query) OrElse Not String.IsNullOrEmpty(uri.UserInfo) Then Throw New ArgumentException("Enter the website address without a path, query or embedded credentials.")
             If String.IsNullOrWhiteSpace(key) OrElse Not System.Text.RegularExpressions.Regex.IsMatch(key, "^[A-Za-z0-9_-]{32,256}$") Then Throw New ArgumentException("Enter the website's POS connection key.")
             Origin = uri.GetLeftPart(UriPartial.Authority)
-            http = New HttpClient(New HttpClientHandler With {.AllowAutoRedirect = False}) With {.BaseAddress = New Uri(Origin & "/"), .Timeout = TimeSpan.FromSeconds(20), .MaxResponseContentBufferSize = 4000000}
+            http = New HttpClient(OrderingHttp.Handler()) With {.BaseAddress = New Uri(Origin & "/"), .Timeout = TimeSpan.FromSeconds(20), .MaxResponseContentBufferSize = 4000000}
             http.DefaultRequestHeaders.Authorization = New AuthenticationHeaderValue("Bearer", key)
+            http.DefaultRequestHeaders.Add("ngrok-skip-browser-warning", "true")
         End Sub
         Public Async Function Send(path As String, data As JObject, Optional method As String = "POST") As Task(Of JObject)
             If Not path.StartsWith("api/pos/", StringComparison.Ordinal) OrElse path.Contains("..") Then Throw New ArgumentException("Invalid online service operation.")

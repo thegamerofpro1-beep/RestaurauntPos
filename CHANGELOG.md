@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Integrated local and ngrok hosting (14.1.5.21)
+
+- Added Online-only Advanced Settings controls for account email, protected ngrok authtoken, local port, local/public start, stop, login auto-start and separate address/QR copy/open/print actions. Email alone cannot authenticate ngrok; account sign-in/token remains a user step.
+- Online setup bundles the website and verified portable Node 24.23.0 runtime/licence, and installs a Private-network firewall rule limited to that runtime. Ngrok downloads from its official HTTPS endpoint and must pass Windows signature/publisher verification. Other ngrok instances/configuration are untouched. Managed helpers run in a Windows job and stop with the POS.
+- Local and public addresses share one persistent queue/menu. An app-wide worker keeps receiving in Back Office; native financial saves remain cashier actions. Loopback-only authenticated management, origin/host checks, inspection disabled, protected secrets and per-client TLS 1.2 preserve the network boundary. Added secure checkout-key fallback for Wi-Fi HTTP browsers.
+- Seven Node 24 tests and 18 managed-host checks passed against generated SQL 2008 R2 fixtures, including restart persistence, local checkout/inbox, busy-port protection, actual settings rendering, official ngrok signature and offline agent-config validation. The existing 25 order/cart checks also passed. Public URL discovery/origin checks used synthetic responses. No real public tunnel or customer database was exercised; destination account/token and second-network acceptance remain required.
+
 ## 2026-11-20 — Standard and Online editions (14.1.5.20)
 
 - Separate compiled editions/installers with independent identities, folders, configuration, secrets, logs and shortcuts. Standard retains its old upgrade identity and cannot enable online ordering. Online can inherit the same user's protected Standard SQL connection; both select the same existing restaurant database.

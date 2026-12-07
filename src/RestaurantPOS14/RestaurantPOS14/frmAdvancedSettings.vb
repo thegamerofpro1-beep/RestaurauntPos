@@ -116,6 +116,19 @@ Namespace RestaurantPOS14
             MyBase.Controls.Add(Me.cboEnvironment)
             MyBase.Controls.Add(Me.btnSave)
             MyBase.Controls.Add(Me.btnClose)
+            If Configuration.ProductEdition.SupportsOnlineOrdering Then
+                MyBase.Size = New Drawing.Size(640, Math.Min(760, Screen.PrimaryScreen.WorkingArea.Height - 30))
+                Dim existing(MyBase.Controls.Count - 1) As Control
+                MyBase.Controls.CopyTo(existing, 0)
+                Dim tabs As New TabControl With {.Dock = DockStyle.Fill}
+                Dim general As New TabPage("General") With {.AutoScroll = True}
+                Dim website As New TabPage("Online ordering")
+                For Each control In existing
+                    general.Controls.Add(control)
+                Next
+                website.Controls.Add(New OnlineOrdering.OnlineHostingPanel(Function() ModFunc.IsSaveAllowed(Me.lblUser.Text, "Settings")))
+                tabs.TabPages.Add(general) : tabs.TabPages.Add(website) : MyBase.Controls.Add(tabs)
+            End If
             AddHandler MyBase.Load, Sub() Me.Reset()
         End Sub
 

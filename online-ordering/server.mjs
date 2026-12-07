@@ -77,8 +77,15 @@ export function createOrderingService(options = {}) {
     apiKey = readFileSync(keyFile, 'utf8').trim();
   }
   if (!/^[A-Za-z0-9_-]{32,256}$/.test(apiKey)) throw new Error('The POS connection key must be 32–256 letters, digits, underscores or hyphens.');
-  const publicOrigin = options.publicOrigin ?? process.env.PUBLIC_ORIGIN ?? '';
-  if (process.env.NODE_ENV === 'production' && !publicOrigin) throw new Error('Set PUBLIC_ORIGIN to the public HTTPS website address before production startup.');
+  let publicOrigin = options.publicOrigin ?? process.env.PUBLIC_ORIGIN ?? '';
+  const managedHosting = options.managedHosting ?? process.env.MANAGED_HOSTING === '1';
+  const localOrigins = options.localOrigins ?? JSON.parse(process.env.LOCAL_ORIGINS ?? '[]');
+  const validLocalOrigin = value => {
+    try { const u = new URL(value); return u.origin === value && u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || /^10\./.test(u.hostname) || /^192\.168\./.test(u.hostname) || /^172\.(1[6-9]|2\d|3[01])\./.test(u.hostname)) && (u.hostname === 'localhost' || isIP(u.hostname) === 4); } catch { return false; }
+  };
+  if (!Array.isArray(localOrigins) || localOrigins.length > 30 || localOrigins.some(value => !validLocalOrigin(value))) throw new Error('Invalid local ordering addresses.');
+  const isLoopback = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+  if (process.env.NODE_ENV === 'production' && !publicOrigin && !managedHosting) throw new Error('Set PUBLIC_ORIGIN to the public HTTPS website address before production startup.');
   if (publicOrigin && (new URL(publicOrigin).protocol !== 'https:' || new URL(publicOrigin).origin !== publicOrigin || new URL(publicOrigin).username || new URL(publicOrigin).password)) throw new Error('PUBLIC_ORIGIN must be the website HTTPS origin without a path.');
   const db = new DatabaseSync(join(dataDirectory, 'orders.sqlite'));
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -121,9 +128,26 @@ export function createOrderingService(options = {}) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const isPos = url.pathname.startsWith('/api/pos/');
+      // Managed POS operations are loopback-only and never forwarded from ngrok/LAN.
+      if (isPos && managedHosting && (!isLoopback(req) || ![`127.0.0.1:${server.address().port}`, `localhost:${server.address().port}`].includes(req.headers.host) || req.headers['x-forwarded-for'] || req.headers['forwarded'] || req.headers['x-forwarded-host'])) throw fail(403, 'POS management is available only on the restaurant computer.');
       if (isPos && !sameSecret(req.headers.authorization ?? '', `Bearer ${apiKey}`)) { limit(req, 'auth', 20, 60000); throw fail(401, 'POS connection not authorized.'); }
-      if (req.headers.origin && publicOrigin && req.headers.origin !== publicOrigin) throw fail(403, 'This request did not originate from the ordering website.');
+      if (req.headers.origin && req.headers.origin !== publicOrigin && !localOrigins.includes(req.headers.origin)) {
+        const loopbackOrigin = !publicOrigin && isLoopback(req) && req.headers.origin === `http://127.0.0.1:${server.address().port}`;
+        if (!loopbackOrigin) throw fail(403, 'This request did not originate from the ordering website.');
+      }
+      if (managedHosting && !localOrigins.some(value => new URL(value).host === req.headers.host) && (!publicOrigin || new URL(publicOrigin).host !== req.headers.host)) throw fail(403, 'Unknown ordering address.');
       if (isPos) limit(req, 'pos', 300, 60000); else limit(req, 'public', 1200, 60000);
+      if (managedHosting && isPos && req.method === 'GET' && url.pathname === '/api/pos/hosting') return respond(res, 200, { publicOrigin, localOrigins, instanceId: process.env.RPOS_HOST_INSTANCE ?? '' });
+      if (managedHosting && isPos && req.method === 'POST' && url.pathname === '/api/pos/shutdown') {
+        await body(req); respond(res, 200, { stopped: true });
+        setImmediate(() => { server.closeAllConnections(); server.close(() => db.close()); }); return;
+      }
+      if (managedHosting && isPos && req.method === 'PUT' && url.pathname === '/api/pos/hosting') {
+        const supplied = await body(req), value = supplied.publicOrigin;
+        if (typeof value !== 'string' || (value !== '' && (!/^https:\/\/[^/]+$/.test(value) || new URL(value).origin !== value || !/\.(ngrok-free\.app|ngrok-free\.dev|ngrok\.app|ngrok\.dev|ngrok\.io)$/.test(new URL(value).hostname)))) throw fail(400, 'Invalid ngrok public address.');
+        publicOrigin = value;
+        return respond(res, 200, { publicOrigin });
+      }
       if (req.method === 'GET' && url.pathname === '/api/health') return respond(res, 200, { orderingAvailable: online(), configured: !!menu });
       if (req.method === 'GET' && url.pathname === '/api/menu') {
         if (!menu) return respond(res, 503, { error: 'The restaurant is preparing its online menu. Please check back shortly.' });
@@ -183,7 +207,7 @@ export function createOrderingService(options = {}) {
       }
       if (req.method === 'GET' && url.pathname === '/api/pos/qr-links') {
         if (!menu) throw fail(409, 'Publish the menu first.');
-        const origin = publicOrigin || (req.socket.remoteAddress === '127.0.0.1' ? `http://127.0.0.1:${server.address().port}` : '');
+        const origin = url.searchParams.get('scope') === 'local' && managedHosting ? (localOrigins.find(value => !['localhost', '127.0.0.1'].includes(new URL(value).hostname)) ?? localOrigins[0]) : publicOrigin || (isLoopback(req) ? `http://127.0.0.1:${server.address().port}` : '');
         if (!origin) throw fail(409, 'Configure the public HTTPS website address on the server before generating QR links.');
         return respond(res, 200, { links: [{ table: '', url: `${origin}/` }, ...menu.tables.map(table => ({ table, url: `${origin}/?table=${encodeURIComponent(table)}&token=${tableToken(table)}` }))] });
       }

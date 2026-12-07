@@ -89,6 +89,7 @@ Namespace RestaurantPOS14.Configuration
             If _secretStore.TryGetSecret(settings.EInvoice.ClientSecretSecretKey, value) Then settings.EInvoice.ClientSecret = value
             If _secretStore.TryGetSecret(settings.OnlineOrders.ApiKeySecretKey, value) Then settings.OnlineOrders.ApiKey = value
             If _secretStore.TryGetSecret(settings.OnlineOrders.SharedSecretSecretKey, value) Then settings.OnlineOrders.SharedSecret = value
+            If settings.OnlineOrders.Hosting IsNot Nothing AndAlso _secretStore.TryGetSecret(settings.OnlineOrders.Hosting.NgrokTokenSecretKey, value) Then settings.OnlineOrders.Hosting.NgrokToken = value
         End Sub
 
         Private Shared Function FindRestartRequiredChanges(previous As ApplicationSettings, current As ApplicationSettings) As IReadOnlyList(Of String)

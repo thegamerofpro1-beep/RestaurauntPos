@@ -44,7 +44,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                         command.Parameters.AddWithValue("@id", id)
                         Using reader = command.ExecuteReader()
                             If reader.Read() Then
-                                If CStr(reader(1)) <> origin OrElse DirectCast(reader(2), Guid) <> merchant OrElse Not JToken.DeepEquals(JObject.Parse(CStr(reader(0))), order) Then Throw New InvalidOperationException("An existing online order was delivered with different contents. Nothing was replaced.")
+                                If DirectCast(reader(2), Guid) <> merchant OrElse Not JToken.DeepEquals(JObject.Parse(CStr(reader(0))), order) Then Throw New InvalidOperationException("An existing online order was delivered with different contents. Nothing was replaced.")
                                 acknowledgements.Add(id.ToString())
                                 Continue For
                             End If
@@ -57,6 +57,11 @@ Namespace RestaurantPOS14.OnlineOrdering
                     End Using
                     acknowledgements.Add(id.ToString())
                 Next
+                ' Address/port changes retain the same server identity and queue.
+                ' Refresh only inbox delivery metadata, never native sales records.
+                Using command As New SqlCommand("UPDATE dbo.HitechOnlineOrders SET Origin=@origin WHERE MerchantId=@merchant AND Origin<>@origin", connection, transaction)
+                    command.Parameters.AddWithValue("@origin", origin) : command.Parameters.AddWithValue("@merchant", merchant) : command.ExecuteNonQuery()
+                End Using
                 transaction.Commit()
             End Using
             Return acknowledgements

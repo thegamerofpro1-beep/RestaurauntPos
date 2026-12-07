@@ -1,13 +1,15 @@
 # RestaurantPOS14 project handoff
 
-- Last updated: 20 November 2026
+- Last updated: 7 December 2026
 - Repository: `https://github.com/thegamerofpro1-beep/RestaurauntPos`
 - Default branch: `main`
-- Application file version: `14.1.5.20`
+- Application file version: `14.1.5.21`
 - Assembly version: `14.1.5.0`
 - Database schema version: `6`
 
 ## Purpose
+
+14.1.5.21 integrates local Wi-Fi and ngrok public hosting into Online's Advanced Settings. Read [LOCAL_NGROK_HOSTING.md](LOCAL_NGROK_HOSTING.md) first. The email is an account label; ngrok still requires the user's protected token. Online setup includes the portable website runtime, supports app-wide receiving/auto-start, and preserves the user data directory across updates. A live public tunnel has not been tested without a user token; synthetic and local SQL tests do not establish destination internet reachability. The older no-hosting/domain decision below describes the standalone deployment; managed ngrok mode now avoids needing separate hosting.
 
 Current release adds Standard and Online editions installed side by side, sharing an existing restaurant database. The user selected an owned internet website with table QR ordering and has no hosting/domain yet. Read [EDITIONS_ONLINE_ORDERING.md](EDITIONS_ONLINE_ORDERING.md) and the server README. Base schema stays 6; Online lazily adds its own inbox table. Customer production databases were not modified by these tests. Remote recovery activation/app launch remain unconfirmed; earlier 14.1.5.19 recovery notes below are historical, not proof of activation.
 

@@ -3,8 +3,8 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $sourceDirectory = Join-Path $repoRoot 'online-ordering'
-$packagePath = Join-Path $repoRoot 'output\installer\Hitech_OnlineOrdering_Server_14.1.5.20.zip'
-$approvedFiles = @('README.md','package.json','server.mjs','Dockerfile','compose.yaml','Caddyfile','.dockerignore','.env.example','public\index.html','public\app.js','public\style.css')
+$packagePath = Join-Path $repoRoot 'output\installer\Hitech_OnlineOrdering_Server_14.1.5.21.zip'
+$approvedFiles = @('README.md','LOCAL_NGROK_HOSTING.md','package.json','server.mjs','Dockerfile','compose.yaml','Caddyfile','.dockerignore','.env.example','public\index.html','public\app.js','public\style.css')
 New-Item -ItemType Directory -Path (Split-Path -Parent $packagePath) -Force | Out-Null
 Add-Type -AssemblyName System.IO.Compression
 $stream = [IO.File]::Open($packagePath, [IO.FileMode]::Create, [IO.FileAccess]::Write)
@@ -13,7 +13,8 @@ try {
     try {
         foreach ($relativePath in $approvedFiles) {
             $entry = $archive.CreateEntry($relativePath.Replace('\','/'), [IO.Compression.CompressionLevel]::Optimal)
-            $inputStream = [IO.File]::OpenRead((Join-Path $sourceDirectory $relativePath))
+            $sourcePath = if ($relativePath -eq 'LOCAL_NGROK_HOSTING.md') { Join-Path $repoRoot 'docs\LOCAL_NGROK_HOSTING.md' } else { Join-Path $sourceDirectory $relativePath }
+            $inputStream = [IO.File]::OpenRead($sourcePath)
             $outputStream = $entry.Open()
             try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
         }

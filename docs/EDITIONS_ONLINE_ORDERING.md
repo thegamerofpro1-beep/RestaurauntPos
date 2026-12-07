@@ -1,5 +1,7 @@
 # Standard and Online editions — 14.1.5.20
 
+**14.1.5.21 update:** Online now includes managed local Wi-Fi and ngrok public hosting in Advanced Settings, with the portable runtime in setup. Separate domain/hosting is needed only for the standalone deployment option. See [local/ngrok instructions](LOCAL_NGROK_HOSTING.md). Edition identities/paths and base schema 6 below are retained.
+
 The user selected an owned internet ordering website with table QR ordering. Both editions install on the same PC and share the existing restaurant SQL database. No domain/hosting is available yet: the website is a deployment package, not a live public service.
 
 | Item | Standard | Online |

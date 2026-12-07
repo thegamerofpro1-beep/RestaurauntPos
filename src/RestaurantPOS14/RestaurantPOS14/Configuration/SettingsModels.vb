@@ -96,6 +96,7 @@ Namespace RestaurantPOS14.Configuration
     End Class
 
     Public NotInheritable Class OnlineOrderSettings
+        Public Property Hosting As New OnlineHostingSettings()
         Public Property BaseUrl As String = String.Empty
         Public Property PollIntervalSeconds As Integer = 30
         Public Property RequestTimeoutSeconds As Integer = 30
@@ -107,6 +108,17 @@ Namespace RestaurantPOS14.Configuration
 
         <Newtonsoft.Json.JsonIgnore>
         Public Property SharedSecret As String = String.Empty
+    End Class
+
+    Public NotInheritable Class OnlineHostingSettings
+        Public Property Enabled As Boolean = False
+        Public Property PublicEnabled As Boolean = False
+        Public Property AutoStart As Boolean = False
+        Public Property Port As Integer = 8080
+        Public Property AccountEmail As String = String.Empty
+        Public Property NgrokTokenSecretKey As String = "OnlineOrders.NgrokToken"
+        <Newtonsoft.Json.JsonIgnore>
+        Public Property NgrokToken As String = String.Empty
     End Class
 
     Public NotInheritable Class FeatureFlags
