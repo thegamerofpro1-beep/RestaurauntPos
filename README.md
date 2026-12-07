@@ -16,6 +16,8 @@ Version 14.1.5.22 provides **Standard** and **Online** editions installed side b
 The durable project and conversation handoff is in [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md). A new Codex task should read it before starting work.
 The conversation decisions and latest continuation state are also summarised in [`docs/CHAT_CONTEXT.md`](docs/CHAT_CONTEXT.md); cloning the repository does not copy the live Codex chat.
 
+The [v14.1.5.22 online ordering validation report](docs/ONLINE_ORDERING_VALIDATION_14.1.5.22.md) records passing website checks and three open issues affecting the desktop inbox, automatic KOT dispatch and menu updates.
+
 The latest user-supplied source updates add the redesigned menu, dish images/modifiers, waiter features, e-receipts and optional automatic KOT dispatch. Ten website tests and an Online Release/x86 build passed before upload. The previously generated 14.1.5.21 installer predates these source updates; rebuild it before distributing the newer behaviour.
 
 Machine-specific database credentials are not stored in Git. Configure them locally through the application or an ignored `appsettings.json`. Generated installers, runtime prerequisites, build output, logs and temporary receipt/PDF output are intentionally excluded.
