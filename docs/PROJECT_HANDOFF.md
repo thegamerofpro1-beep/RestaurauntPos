@@ -291,6 +291,8 @@ After cloning and opening the repository, use a prompt similar to:
 
 ## Source-of-truth documents
 
+- Conversation decisions and cross-PC continuation context: `docs/CHAT_CONTEXT.md` (curated summary, not a verbatim chat export).
+
 - Full chronological changes: `CHANGELOG.md`.
 - Architecture and recovery context: `docs/ARCHITECTURE.md`, `docs/RECON.md`, `docs/FIDELITY_REPORT.md`.
 - Build/dependencies: `docs/BUILD.md`, `docs/DEPENDENCIES.md`.

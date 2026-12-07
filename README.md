@@ -14,6 +14,7 @@ Version 14.1.5.21 provides **Standard** and **Online** editions installed side b
 4. Read `AGENTS.md`, `docs/BUILD.md`, `docs/CONFIGURATION.md` and `docs/DATABASE_UPGRADES.md` before changing or running the application.
 
 The durable project and conversation handoff is in [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md). A new Codex task should read it before starting work.
+The conversation decisions and latest continuation state are also summarised in [`docs/CHAT_CONTEXT.md`](docs/CHAT_CONTEXT.md); cloning the repository does not copy the live Codex chat.
 
 Machine-specific database credentials are not stored in Git. Configure them locally through the application or an ignored `appsettings.json`. Generated installers, runtime prerequisites, build output, logs and temporary receipt/PDF output are intentionally excluded.
 
