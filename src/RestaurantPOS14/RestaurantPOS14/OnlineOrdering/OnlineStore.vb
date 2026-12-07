@@ -74,33 +74,61 @@ Namespace RestaurantPOS14.OnlineOrdering
                     table.Load(reader)
                 End Using
             End Using
-            table.Columns.Add("Customer", GetType(String)) : table.Columns.Add("Mode", GetType(String)) : table.Columns.Add("Total", GetType(String))
+            table.Columns.Add("Customer", GetType(String)) : table.Columns.Add("Mode", GetType(String)) : table.Columns.Add("Total", GetType(String)) : table.Columns.Add("KitchenStatus", GetType(String))
             For Each row As DataRow In table.Rows
                 Dim order = JObject.Parse(CStr(row("Payload")))
-                row("Customer") = CStr(order("customer")("name"))
-                row("Mode") = CStr(order("mode"))
+                Dim waiterName = CStr(order("waiter")?("name"))
+                Dim custName = CStr(order("customer")("name"))
+                row("Customer") = If(String.IsNullOrWhiteSpace(waiterName), custName, custName & " [Waiter: " & waiterName & "]")
+                row("Mode") = If(CStr(order("mode")) = "dinein", "Table " & CStr(order("table")), CStr(order("mode")))
                 row("Total") = "RM " & (CDec(order("quote")("grandTotalCents")) / 100D).ToString("N2")
+                row("KitchenStatus") = Convert.ToString(row("DesiredStatus"))
             Next
             Return table
         End Function
+        Private Shared Function FindNativeRecordByMarker(connection As SqlConnection, transaction As SqlTransaction, kind As String, id As Guid, ByRef foundId As Integer, ByRef nativeNumber As String, ByRef nativeStatus As String) As Boolean
+            Dim table = If(kind = "TA", "RestaurantPOS_BillingInfoTA", "RestaurantPOS_OrderInfoKOT")
+            Dim note = If(kind = "TA", "BillNote", "TicketNote"), number = If(kind = "TA", "BillNo", "TicketNo"), status = If(kind = "TA", "TA_Status", "KOT_Status")
+            Using cmd As New SqlCommand("SELECT TOP(1) ID," & number & "," & status & " FROM dbo." & table & " WHERE " & note & " LIKE @marker ORDER BY ID DESC", connection, transaction)
+                cmd.Parameters.AddWithValue("@marker", "%" & Marker(id) & "%")
+                Using reader = cmd.ExecuteReader()
+                    If reader.Read() Then
+                        foundId = Convert.ToInt32(reader(0))
+                        nativeNumber = Convert.ToString(reader(1)).Trim()
+                        nativeStatus = Convert.ToString(reader(2)).Trim()
+                        Return True
+                    End If
+                End Using
+            End Using
+            Return False
+        End Function
         Public Shared Function Claim(connection As SqlConnection, id As Guid, token As Guid, user As String, resumeOrder As Boolean) As JObject
-            ' A crashed save may have persisted its header before all lines. Never
-            ' resume that order into a second cart; keep the partial record for review.
+            ' A crashed save may have persisted its header before all lines, or a concurrent
+            ' auto()/auto2() call may have shifted its ID. Check both LegacyId and [WEB:guid].
             Dim legacy As Integer = 0, kind As String = ""
-            Using check As New SqlCommand("SELECT LegacyType,LegacyId FROM dbo.HitechOnlineOrders WHERE OrderId=@id AND State='Loading'", connection)
+            Using check As New SqlCommand("SELECT LegacyType,LegacyId,Payload FROM dbo.HitechOnlineOrders WHERE OrderId=@id AND State='Loading'", connection)
                 check.Parameters.AddWithValue("@id", id)
                 Using reader = check.ExecuteReader()
                     If reader.Read() Then
                         kind = Convert.ToString(reader(0)) : legacy = If(reader.IsDBNull(1), 0, CInt(reader(1)))
+                        If kind = "" AndAlso Not reader.IsDBNull(2) Then
+                            kind = If(CStr(JObject.Parse(CStr(reader(2)))("mode")) = "takeaway", "TA", "KOT")
+                        End If
                     End If
                 End Using
             End Using
-            If legacy > 0 Then
-                Dim table = If(kind = "TA", "RestaurantPOS_BillingInfoTA", "RestaurantPOS_OrderInfoKOT"), note = If(kind = "TA", "BillNote", "TicketNote")
-                Using check As New SqlCommand("SELECT " & note & " FROM dbo." & table & " WHERE ID=@id", connection)
-                    check.Parameters.AddWithValue("@id", legacy)
-                    If Convert.ToString(check.ExecuteScalar()).Contains(Marker(id)) Then Throw New InvalidOperationException("This order already has a saved or partial POS record. Review that record instead of loading it again.")
-                End Using
+            If kind <> "" Then
+                If legacy > 0 Then
+                    Dim table = If(kind = "TA", "RestaurantPOS_BillingInfoTA", "RestaurantPOS_OrderInfoKOT"), note = If(kind = "TA", "BillNote", "TicketNote")
+                    Using check As New SqlCommand("SELECT " & note & " FROM dbo." & table & " WHERE ID=@id", connection)
+                        check.Parameters.AddWithValue("@id", legacy)
+                        If Convert.ToString(check.ExecuteScalar()).Contains(Marker(id)) Then Throw New InvalidOperationException("This order already has a saved or partial POS record. Review that record instead of loading it again.")
+                    End Using
+                End If
+                Dim foundId As Integer = 0, foundNum As String = Nothing, foundStatus As String = Nothing
+                If FindNativeRecordByMarker(connection, Nothing, kind, id, foundId, foundNum, foundStatus) Then
+                    Throw New InvalidOperationException("This order already has a saved or partial POS record (" & foundNum & "). Review that record instead of loading it again.")
+                End If
             End If
             Using command As New SqlCommand("UPDATE dbo.HitechOnlineOrders SET State='Loading',ClaimToken=@token,ClaimUser=@user,ClaimHeartbeatUtc=GETUTCDATE() WHERE OrderId=@id AND (State='New' OR (State='Loading' AND (ClaimToken=@token OR (@resume=1 AND ClaimHeartbeatUtc<DATEADD(second,-120,GETUTCDATE()))))); IF @@ROWCOUNT<>1 RAISERROR('This order is already open or has been processed. Close the other online cart before resuming.',16,1); ELSE SELECT Payload FROM dbo.HitechOnlineOrders WHERE OrderId=@id;", connection)
                 command.Parameters.AddWithValue("@id", id) : command.Parameters.AddWithValue("@token", token) : command.Parameters.AddWithValue("@user", user) : command.Parameters.AddWithValue("@resume", resumeOrder)
@@ -142,12 +170,18 @@ Namespace RestaurantPOS14.OnlineOrdering
                         kind = Convert.ToString(reader(0)) : legacy = If(reader.IsDBNull(1), 0, CInt(reader(1)))
                     End Using
                 End Using
-                If legacy > 0 Then
-                    Dim table = If(kind = "TA", "RestaurantPOS_BillingInfoTA", "RestaurantPOS_OrderInfoKOT"), note = If(kind = "TA", "BillNote", "TicketNote")
-                    Using command As New SqlCommand("SELECT " & note & " FROM dbo." & table & " WHERE ID=@id", connection, transaction)
-                        command.Parameters.AddWithValue("@id", legacy)
-                        If Convert.ToString(command.ExecuteScalar()).Contains(Marker(id)) Then Throw New InvalidOperationException("This order already has a saved or partial POS record. Review that record instead of creating another.")
-                    End Using
+                If kind <> "" Then
+                    If legacy > 0 Then
+                        Dim table = If(kind = "TA", "RestaurantPOS_BillingInfoTA", "RestaurantPOS_OrderInfoKOT"), note = If(kind = "TA", "BillNote", "TicketNote")
+                        Using command As New SqlCommand("SELECT " & note & " FROM dbo." & table & " WHERE ID=@id", connection, transaction)
+                            command.Parameters.AddWithValue("@id", legacy)
+                            If Convert.ToString(command.ExecuteScalar()).Contains(Marker(id)) Then Throw New InvalidOperationException("This order already has a saved or partial POS record. Review that record instead of creating another.")
+                        End Using
+                    End If
+                    Dim foundId As Integer = 0, foundNum As String = Nothing, foundStatus As String = Nothing
+                    If FindNativeRecordByMarker(connection, transaction, kind, id, foundId, foundNum, foundStatus) Then
+                        Throw New InvalidOperationException("This order already has a saved or partial POS record (" & foundNum & "). Review that record instead of creating another.")
+                    End If
                 End If
                 Using command As New SqlCommand("UPDATE dbo.HitechOnlineOrders SET State='New',ClaimToken=NULL,ClaimUser=NULL,ClaimHeartbeatUtc=NULL,LegacyType=NULL,LegacyId=NULL WHERE OrderId=@id", connection, transaction)
                     command.Parameters.AddWithValue("@id", id) : command.ExecuteNonQuery()
@@ -157,7 +191,7 @@ Namespace RestaurantPOS14.OnlineOrdering
         End Sub
         Public Shared Function Reconcile(connection As SqlConnection) As List(Of Guid)
             Dim rows As New DataTable(), linked As New List(Of Guid)()
-            Using command As New SqlCommand("SELECT TOP(100) OrderId,LegacyType,LegacyId,Payload,State FROM dbo.HitechOnlineOrders WHERE State IN('Loading','Bound') AND LegacyId IS NOT NULL AND DesiredStatus NOT IN('Completed','Cancelled') ORDER BY CASE WHEN State='Loading' THEN 0 ELSE 1 END,ReceivedUtc", connection)
+            Using command As New SqlCommand("SELECT TOP(150) OrderId,LegacyType,LegacyId,Payload,State FROM dbo.HitechOnlineOrders WHERE State IN('Loading','Bound') AND LegacyId IS NOT NULL AND DesiredStatus NOT IN('Completed','Cancelled') ORDER BY CASE WHEN State='Loading' THEN 0 ELSE 1 END,ReceivedUtc DESC", connection)
                 Using reader = command.ExecuteReader()
                     rows.Load(reader)
                 End Using
@@ -167,17 +201,25 @@ Namespace RestaurantPOS14.OnlineOrdering
                 Dim header = If(mode = "TA", "RestaurantPOS_BillingInfoTA", "RestaurantPOS_OrderInfoKOT")
                 Dim note = If(mode = "TA", "BillNote", "TicketNote"), number = If(mode = "TA", "BillNo", "TicketNo"), status = If(mode = "TA", "TA_Status", "KOT_Status")
                 Dim nativeNumber As String = Nothing, nativeStatus As String = Nothing
+                Dim actualLegacy As Integer = legacy
                 Using command As New SqlCommand("SELECT " & note & "," & number & "," & status & " FROM dbo." & header & " WHERE ID=@id", connection)
                     command.Parameters.AddWithValue("@id", legacy)
                     Using reader = command.ExecuteReader()
-                        If Not reader.Read() OrElse Not Convert.ToString(reader(0)).Contains(Marker(id)) Then
-                            If CStr(row("State")) = "Bound" Then nativeStatus = "Void"
-                        Else
-                        nativeNumber = Convert.ToString(reader(1)).Trim() : nativeStatus = Convert.ToString(reader(2)).Trim()
+                        If reader.Read() AndAlso Convert.ToString(reader(0)).Contains(Marker(id)) Then
+                            nativeNumber = Convert.ToString(reader(1)).Trim() : nativeStatus = Convert.ToString(reader(2)).Trim()
                         End If
                     End Using
                 End Using
-                If nativeStatus Is Nothing Then Continue For
+                ' Fallback for multi-terminal ID shift when frmPOS.auto()/auto2() bumped the ID at save time.
+                If nativeStatus Is Nothing AndAlso CStr(row("State")) = "Loading" Then
+                    Dim shiftedId As Integer = 0
+                    If FindNativeRecordByMarker(connection, Nothing, mode, id, shiftedId, nativeNumber, nativeStatus) Then
+                        actualLegacy = shiftedId
+                    End If
+                End If
+                If nativeStatus Is Nothing Then
+                    If CStr(row("State")) = "Bound" Then nativeStatus = "Void" Else Continue For
+                End If
                 If nativeStatus = "Void" AndAlso CStr(row("State")) = "Bound" Then
                     Using command As New SqlCommand("UPDATE dbo.HitechOnlineOrders SET DesiredStatus='Cancelled',Reason='The POS order was cancelled. Contact the restaurant about payment arrangements.' WHERE OrderId=@id", connection)
                         command.Parameters.AddWithValue("@id", id) : command.ExecuteNonQuery()
@@ -188,7 +230,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                     Dim table = If(mode = "TA", "RestaurantPOS_OrderedProductBillTA", "RestaurantPOS_OrderedProductKOT"), key = If(mode = "TA", "BillID", "TicketID")
                     Dim count As Integer, qty As Decimal, total As Decimal
                     Using command As New SqlCommand("SELECT COUNT(*),ISNULL(SUM(Quantity),0),ISNULL(SUM(TotalAmount),0) FROM dbo." & table & " WHERE " & key & "=@id", connection)
-                        command.Parameters.AddWithValue("@id", legacy)
+                        command.Parameters.AddWithValue("@id", actualLegacy)
                         Using reader = command.ExecuteReader()
                             reader.Read() : count = CInt(reader(0)) : qty = CDec(reader(1)) : total = CDec(reader(2))
                         End Using
@@ -196,8 +238,8 @@ Namespace RestaurantPOS14.OnlineOrdering
                     Dim lines = DirectCast(order("quote")("lines"), JArray)
                     Dim expectedTotal As Decimal = lines.Cast(Of JObject)().Sum(Function(line) CDec(line("totalCents")) / 100D)
                     If count <> lines.Count OrElse qty <> CDec(order("quote")("quantity")) OrElse total <> expectedTotal Then Continue For
-                    Using command As New SqlCommand("UPDATE dbo.HitechOnlineOrders SET State='Bound',DesiredStatus='Accepted',LegacyNumber=@number WHERE OrderId=@id AND State='Loading'", connection)
-                        command.Parameters.AddWithValue("@number", nativeNumber) : command.Parameters.AddWithValue("@id", id) : command.ExecuteNonQuery()
+                    Using command As New SqlCommand("UPDATE dbo.HitechOnlineOrders SET State='Bound',DesiredStatus='Accepted',LegacyId=@legacy,LegacyNumber=@number WHERE OrderId=@id AND State='Loading'", connection)
+                        command.Parameters.AddWithValue("@legacy", actualLegacy) : command.Parameters.AddWithValue("@number", nativeNumber) : command.Parameters.AddWithValue("@id", id) : command.ExecuteNonQuery()
                     End Using
                     linked.Add(id)
                 End If

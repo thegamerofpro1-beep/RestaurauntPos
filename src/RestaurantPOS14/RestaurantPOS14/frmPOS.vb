@@ -16165,6 +16165,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub Reset2()
+            If Me.onlineOrderHost IsNot Nothing Then Me.onlineOrderHost.HandleCartCleared("TA")
             Me.btnRevert1.Visible = False
             Me.lblBillNo1.Text = ""
             Me.cmbTADiscountType.SelectedIndex = 0
@@ -19908,6 +19909,7 @@ Namespace RestaurantPOS14
         End Sub
 
         Public Sub Reset(Optional suppressAutoTablePicker As Boolean = False)
+            If Me.onlineOrderHost IsNot Nothing Then Me.onlineOrderHost.HandleCartCleared("KOT")
             Me.DataGridView1.Rows.Clear()
             Me.Clear()
             Me.btnSave.Enabled = True

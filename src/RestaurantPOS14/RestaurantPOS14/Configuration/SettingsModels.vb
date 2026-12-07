@@ -114,6 +114,7 @@ Namespace RestaurantPOS14.Configuration
         Public Property Enabled As Boolean = False
         Public Property PublicEnabled As Boolean = False
         Public Property AutoStart As Boolean = False
+        Public Property AutoSendAndPrintKot As Boolean = False
         Public Property Port As Integer = 8080
         Public Property AccountEmail As String = String.Empty
         Public Property NgrokTokenSecretKey As String = "OnlineOrders.NgrokToken"

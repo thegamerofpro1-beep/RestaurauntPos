@@ -24,6 +24,7 @@ Namespace RestaurantPOS14.OnlineOrdering
         Private activeId As Guid
         Private activeType As String
         Private normalizing As Boolean
+        Private suppressingReset As Boolean
         Public Property ConnectionStatus As String = "Website not connected"
 
         Private Sub New(pos As frmPOS)
@@ -32,17 +33,47 @@ Namespace RestaurantPOS14.OnlineOrdering
             pos.Controls.Add(button) : button.BringToFront()
             AddHandler button.Click, Sub() ShowInbox()
             timer = New System.Threading.Timer(Sub() RunCycle(), Nothing, Timeout.Infinite, Timeout.Infinite)
+            AddHandler OnlineAutoDispatcher.OrderAutoDispatched, AddressOf HandleAutoDispatched
             AddHandler pos.Shown, Sub() Wake()
         End Sub
         Public Shared Function Attach(pos As frmPOS) As OnlineOrderHost
             If Not ProductEdition.SupportsOnlineOrdering Then Return Nothing
             Return New OnlineOrderHost(pos)
         End Function
+        Private Shared Function PollIntervalMs() As Integer
+            Dim hosting = SettingsHost.Current.OnlineOrders.Hosting
+            Return If(hosting IsNot Nothing AndAlso hosting.AutoSendAndPrintKot, 3000, 15000)
+        End Function
         Public Sub Wake()
             If disposed Then Return
             lastMenu = ""
             OnlineOrderSync.Invalidate()
-            timer.Change(100, 15000)
+            timer.Change(100, PollIntervalMs())
+        End Sub
+        Private Sub HandleAutoDispatched(info As AutoDispatchedOrder)
+            If disposed OrElse owner.IsDisposed OrElse Not owner.IsHandleCreated Then Return
+            owner.BeginInvoke(New Action(Sub()
+                If disposed OrElse owner.IsDisposed Then Return
+                Try
+                    ' Refresh any open Table List / Table Layout windows so the occupied table appears immediately.
+                    For Each openForm As Form In Application.OpenForms
+                        If openForm.IsDisposed OrElse Not openForm.Visible Then Continue For
+                        Dim tableList = TryCast(openForm, frmTableList)
+                        If tableList IsNot Nothing Then tableList.FillFloorNo()
+                        Dim tableLayout = TryCast(openForm, frmTableLayout)
+                        If tableLayout IsNot Nothing Then tableLayout.FillFloorNo()
+                    Next
+                    ' If Dine-In tab has no unsaved items, show the newly ordered table right away.
+                    If info.Mode = "dinein" AndAlso Not String.IsNullOrWhiteSpace(info.TableNo) AndAlso active Is Nothing AndAlso Not owner.DataGridView1.Rows.Cast(Of DataGridViewRow)().Any(Function(r) Not r.IsNewRow) Then
+                        owner.TabControl1.SelectedIndex = 0
+                        owner.lblTableNo.Text = info.TableNo
+                    End If
+                    button.Text = If(info.Mode = "dinein", "Table " & info.TableNo & " (" & info.Reference & ")", "Online " & info.Reference)
+                    button.BackColor = Drawing.Color.FromArgb(0, 143, 63)
+                Catch ex As Exception
+                    Diagnostics.ApplicationDiagnostics.ReportNonFatal("Online auto-dispatch UI refresh", ex)
+                End Try
+            End Sub))
         End Sub
         Public Sub ShowInbox()
             Try
@@ -68,24 +99,32 @@ Namespace RestaurantPOS14.OnlineOrdering
                     OnlineStore.EnsureSchema(connection)
                     OnlineStore.Heartbeat(connection, token)
                     Dim linked = OnlineStore.Reconcile(connection)
-                    Await OnlineOrderSync.RunOnce().ConfigureAwait(False)
-                        Dim pending As Integer
-                        Using command As New SqlCommand("SELECT COUNT(*) FROM dbo.HitechOnlineOrders WHERE State IN('New','Loading')", connection)
-                            pending = CInt(command.ExecuteScalar())
-                        End Using
-                        ConnectionStatus = "Website connected · " & DateTime.Now.ToShortTimeString()
+                    If active IsNot Nothing AndAlso linked.Contains(activeId) Then
                         If Not owner.IsDisposed AndAlso owner.IsHandleCreated Then owner.BeginInvoke(New Action(Sub()
-                            If disposed Then Return
-                            If active IsNot Nothing AndAlso linked.Contains(activeId) Then active = Nothing
-                            button.Text = If(pending > 0, "Online orders (" & pending.ToString() & ")", "Online orders")
+                            If Not disposed Then active = Nothing
                         End Sub))
+                    End If
                 End Using
+                Await OnlineOrderSync.RunOnce().ConfigureAwait(False)
+                Dim pending As Integer
+                Using connection = OnlineStore.OpenConnection()
+                    Using command As New SqlCommand("SELECT COUNT(*) FROM dbo.HitechOnlineOrders WHERE State IN('New','Loading')", connection)
+                        pending = CInt(command.ExecuteScalar())
+                    End Using
+                End Using
+                ConnectionStatus = "Website connected · " & DateTime.Now.ToShortTimeString()
+                If Not owner.IsDisposed AndAlso owner.IsHandleCreated Then owner.BeginInvoke(New Action(Sub()
+                    If disposed Then Return
+                    button.Text = If(pending > 0, "Online orders (" & pending.ToString() & ")", "Online orders")
+                    button.BackColor = Drawing.Color.FromArgb(23, 87, 69)
+                End Sub))
             Catch ex As Exception
                 ConnectionStatus = "Website disconnected — saved orders remain in the inbox"
                 If DateTime.UtcNow - lastError > TimeSpan.FromMinutes(5) Then
                     Diagnostics.ApplicationDiagnostics.ReportNonFatal("Online order connection", ex) : lastError = DateTime.UtcNow
                 End If
             Finally
+                If Not disposed Then timer.Change(PollIntervalMs(), PollIntervalMs())
                 gate.Release()
             End Try
         End Sub
@@ -104,10 +143,11 @@ Namespace RestaurantPOS14.OnlineOrdering
                     Dim rows = grid.Rows.Cast(Of DataGridViewRow)().Where(Function(row) Not row.IsNewRow).ToList()
                     If rows.Count <> lines.Count Then Throw New InvalidOperationException("Save this online order as received. Return it to the inbox before changing its items.")
                     For index As Integer = 0 To lines.Count - 1
-                        Dim line = lines(index), row = rows(index)
-                        If Convert.ToString(row.Cells(0).Value) <> CStr(line("name")) OrElse Convert.ToDecimal(row.Cells(1).Value) <> CDec(line("rateCents")) / 100D OrElse Convert.ToDecimal(row.Cells(2).Value) <> CDec(line("quantity")) OrElse Convert.ToDecimal(row.Cells(12).Value) <> CDec(line("totalCents")) / 100D Then Throw New InvalidOperationException("The online cart differs from the customer's order. Return it to the inbox before changing its items.")
+                        Dim line = DirectCast(lines(index), JObject), row = rows(index)
+                        Dim expectedName = OnlineMenu.FormatNativeDishName(line)
+                        If Convert.ToString(row.Cells(0).Value) <> expectedName OrElse Convert.ToDecimal(row.Cells(1).Value) <> CDec(line("rateCents")) / 100D OrElse Convert.ToDecimal(row.Cells(2).Value) <> CDec(line("quantity")) OrElse Convert.ToDecimal(row.Cells(12).Value) <> CDec(line("totalCents")) / 100D Then Throw New InvalidOperationException("The online cart differs from the customer's order. Return it to the inbox before changing its items.")
                     Next
-                    If mode = "TA" AndAlso Convert.ToDecimal(owner.txtGrandTotal1.Text) <> CDec(active("quote")("grandTotalCents")) / 100D Then Throw New InvalidOperationException("The payable total differs from the customer's online quote. Return this order before changing charges or discounts.")
+                    If mode = "TA" AndAlso ParseDecimalSafe(owner.txtGrandTotal1.Text) <> CDec(active("quote")("grandTotalCents")) / 100D Then Throw New InvalidOperationException("The payable total differs from the customer's online quote. Return this order before changing charges or discounts.")
                 End Using
                 Return True
             Catch ex As Exception
@@ -123,7 +163,8 @@ Namespace RestaurantPOS14.OnlineOrdering
             Dim rows = owner.DataGridView3.Rows.Cast(Of DataGridViewRow)().Where(Function(row) Not row.IsNewRow).ToList()
             If rows.Count <> lines.Count Then Return False
             For index As Integer = 0 To rows.Count - 1
-                If Convert.ToString(rows(index).Cells(0).Value) <> CStr(lines(index)("name")) OrElse Convert.ToDecimal(rows(index).Cells(1).Value) <> CDec(lines(index)("rateCents")) / 100D OrElse Convert.ToDecimal(rows(index).Cells(2).Value) <> CDec(lines(index)("quantity")) Then Return False
+                Dim line = DirectCast(lines(index), JObject)
+                If Convert.ToString(rows(index).Cells(0).Value) <> OnlineMenu.FormatNativeDishName(line) OrElse Convert.ToDecimal(rows(index).Cells(1).Value) <> CDec(line("rateCents")) / 100D OrElse Convert.ToDecimal(rows(index).Cells(2).Value) <> CDec(line("quantity")) Then Return False
             Next
             For Each field In New TextBox() {owner.txtTADiscountPer, owner.txtTADiscountAmount, owner.txtTip1, owner.txtLA1, owner.txtGFA1}
                 If Microsoft.VisualBasic.Conversion.Val(field.Text) <> 0 Then Return False
@@ -153,6 +194,29 @@ Namespace RestaurantPOS14.OnlineOrdering
                 normalizing = False
             End Try
         End Function
+        Private Shared Function ParseDecimalSafe(value As String) As Decimal
+            Dim parsed As Decimal
+            If Decimal.TryParse(If(value, "").Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.InvariantCulture, parsed) Then Return parsed
+            If Decimal.TryParse(If(value, "").Trim(), Globalization.NumberStyles.Number, Globalization.CultureInfo.CurrentCulture, parsed) Then Return parsed
+            Return CDec(Microsoft.VisualBasic.Conversion.Val(value))
+        End Function
+        Public Sub HandleCartCleared(mode As String)
+            If suppressingReset OrElse active Is Nothing OrElse activeType <> mode Then Return
+            Try
+                Using connection = OnlineStore.OpenConnection()
+                    Dim linked = OnlineStore.Reconcile(connection)
+                    If linked.Contains(activeId) OrElse IsSaved(connection, activeId) Then
+                        active = Nothing
+                        Return
+                    End If
+                    OnlineStore.ReleaseClaim(connection, activeId, token)
+                    active = Nothing
+                End Using
+            Catch ex As Exception
+                ' If a partial native record already exists, log without deleting anything; staff must review it.
+                Diagnostics.ApplicationDiagnostics.ReportNonFatal("Online cart reset cleanup", ex)
+            End Try
+        End Sub
         Private Shared Function IsSaved(connection As SqlConnection, id As Guid) As Boolean
             Using command As New SqlCommand("SELECT State FROM dbo.HitechOnlineOrders WHERE OrderId=@id", connection)
                 command.Parameters.AddWithValue("@id", id)
@@ -182,21 +246,28 @@ Namespace RestaurantPOS14.OnlineOrdering
                 Dim takeaway = CStr(order("mode")) = "takeaway"
                 activeType = If(takeaway, "TA", "KOT")
                 active = order : activeId = id
-                If takeaway Then
-                    owner.TabControl1.SelectedIndex = 2
-                    owner.Reset2()
-                    owner.txtTACustomerName.Text = CStr(order("customer")("name"))
-                    owner.txtTAContactNo.Text = CStr(order("customer")("phone"))
-                Else
-                    owner.TabControl1.SelectedIndex = 0
-                    owner.Reset(True)
-                    owner.auto()
-                    owner.lblTableNo.Text = CStr(order("table"))
-                    owner.txtNoofPeople.Text = "1"
-                End If
+                suppressingReset = True
+                Try
+                    If takeaway Then
+                        owner.TabControl1.SelectedIndex = 2
+                        owner.Reset2()
+                        owner.txtTACustomerName.Text = CStr(order("customer")("name"))
+                        owner.txtTAContactNo.Text = CStr(order("customer")("phone"))
+                    Else
+                        owner.TabControl1.SelectedIndex = 0
+                        owner.Reset(True)
+                        owner.auto()
+                        owner.lblTableNo.Text = CStr(order("table"))
+                        owner.txtNoofPeople.Text = "1"
+                    End If
+                Finally
+                    suppressingReset = False
+                End Try
                 Dim grid = If(takeaway, owner.DataGridView3, owner.DataGridView1)
                 For Each line As JObject In DirectCast(order("quote")("lines"), JArray)
-                    Dim values As Object() = {CStr(line("name")), CDec(line("rateCents")) / 100D, CInt(line("quantity")), CDec(line("amountCents")) / 100D, 0D, 0D, CDec(line("sstBps")) / 100D, CDec(line("sstCents")) / 100D, CDec(line("serviceBps")) / 100D, CDec(line("serviceCents")) / 100D, 0D, 0D, CDec(line("totalCents")) / 100D, "", 0D, CStr(line("category")), ""}
+                    Dim dishText = OnlineMenu.FormatNativeDishName(line)
+                    Dim itemNote = If(CStr(line("note")), "")
+                    Dim values As Object() = {dishText, CDec(line("rateCents")) / 100D, CInt(line("quantity")), CDec(line("amountCents")) / 100D, 0D, 0D, CDec(line("sstBps")) / 100D, CDec(line("sstCents")) / 100D, CDec(line("serviceBps")) / 100D, CDec(line("serviceCents")) / 100D, 0D, 0D, CDec(line("totalCents")) / 100D, itemNote, 0D, CStr(line("category")), ""}
                     If takeaway Then grid.Rows.Add(values) Else grid.Rows.Add(values.Concat(New Object() {"New"}).ToArray())
                 Next
                 owner.txtNotes.Text = OnlineStore.Marker(id) & " " & CStr(order("reference")) & " | " & CStr(order("customer")("name")) & " " & CStr(order("customer")("phone")) & Environment.NewLine & CStr(order("notes"))
@@ -218,11 +289,18 @@ Namespace RestaurantPOS14.OnlineOrdering
             Using connection = OnlineStore.OpenConnection()
                 OnlineStore.ReleaseClaim(connection, activeId, token)
             End Using
-            If activeType = "TA" Then owner.Reset2() Else owner.Reset(True)
+            suppressingReset = True
+            Try
+                If activeType = "TA" Then owner.Reset2() Else owner.Reset(True)
+            Finally
+                suppressingReset = False
+            End Try
             active = Nothing
         End Sub
         Public Sub Dispose() Implements IDisposable.Dispose
-            disposed = True : timer.Dispose()
+            disposed = True
+            RemoveHandler OnlineAutoDispatcher.OrderAutoDispatched, AddressOf HandleAutoDispatched
+            timer.Dispose()
         End Sub
     End Class
 End Namespace

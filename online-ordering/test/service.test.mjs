@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve, basename } from 'node:path';
-import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import { randomBytes, randomUUID, createHash, pbkdf2Sync } from 'node:crypto';
 import { once } from 'node:events';
-import { createOrderingService, quoteOrder } from '../server.mjs';
+import { createOrderingService, quoteOrder, verifyPinHash } from '../server.mjs';
 
 const sample = () => ({ name: 'Test Kitchen', address: 'Synthetic test menu', version: 'fixture-v1', taxType: 'Exclusive', parcelCents: 0, deliveryCents: 300,
   modes: ['dinein', 'takeaway', 'delivery'], tables: ["Chef's 台 10"], items: [{ id: 'cereal', name: 'Cereal', category: 'Breakfast', prices: { dinein: 2500, takeaway: 2500, delivery: 2600 }, sstBps: 600, serviceBps: 0 },
@@ -117,4 +118,118 @@ test('Managed local and ngrok addresses share orders; management is never forwar
   await request('/api/pos/hosting', { publicOrigin: '' }, true, 'PUT');
   assert.equal((await request('/api/quote', body, false, 'POST', { Origin: 'https://orders.ngrok-free.app' })).status, 403);
   assert.equal((await request('/api/quote', body, false, 'POST', { Origin: 'http://192.168.2.20:8080' })).status, 200);
+}, { managedHosting: true, localOrigins: [] }));
+
+test('Modifiers, custom notes and POS PinSecurity PBKDF2-SHA1 hash verification', () => {
+  const menu = sample();
+  menu.items[0].modifiers = [{ id: 'mod-egg', name: 'Extra Egg', rateCents: 200 }, { id: 'mod-cheese', name: 'Cheese', rateCents: 150 }];
+  const q = quoteOrder(menu, {
+    mode: 'takeaway',
+    items: [
+      { id: 'cereal', quantity: 1, modifiers: [{ id: 'mod-egg', quantity: 2 }], note: 'No milk' },
+      { id: 'cereal', quantity: 1, modifiers: [], note: 'Extra hot' }
+    ]
+  });
+  assert.equal(q.lines.length, 2);
+  assert.equal(q.quantity, 2);
+  const withMod = q.lines.find(l => l.modifiers.length === 1);
+  assert.equal(withMod.baseRateCents, 2500);
+  assert.equal(withMod.rateCents, 2900);
+  assert.equal(withMod.note, 'No milk');
+  assert.throws(() => quoteOrder(menu, { mode: 'takeaway', items: [{ id: 'cereal', quantity: 1, modifiers: [{ id: 'unknown', quantity: 1 }] }] }));
+
+  const salt = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]);
+  const derived = pbkdf2Sync(Buffer.from('1234', 'utf8'), salt, 100000, 24, 'sha1');
+  const toCompact = buf => buf.toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const stored = `P1$${toCompact(salt)}$${toCompact(derived)}`;
+  assert.equal(verifyPinHash('1234', stored), true);
+  assert.equal(verifyPinHash('9999', stored), false);
+  assert.equal(verifyPinHash('1234', 'invalid'), false);
+});
+
+test('Waiter login, live table status, dish images, modifiers and E-Receipt', async () => fixture(async ({ request, base, key }) => {
+  const salt = Buffer.from([11, 22, 33, 44, 55, 66, 77, 88]);
+  const derived = pbkdf2Sync(Buffer.from('4321', 'utf8'), salt, 100000, 24, 'sha1');
+  const toCompact = buf => buf.toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const pinHash = `P1$${toCompact(salt)}$${toCompact(derived)}`;
+
+  const fakeJpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('synthetic-image-payload-bytes')]);
+  const imgHash = createHash('sha256').update(fakeJpeg).digest('hex');
+  const missing = await request('/api/pos/images/missing', { hashes: [imgHash] }, true, 'POST');
+  assert.deepEqual(missing.data.missing, [imgHash]);
+  const uploadRes = await fetch(`${base}/api/pos/images/${imgHash}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'image/jpeg' },
+    body: fakeJpeg
+  });
+  assert.equal(uploadRes.status, 200);
+  const fetchedImg = await fetch(`${base}/api/images/${imgHash}`);
+  assert.equal(fetchedImg.status, 200);
+  assert.equal(Buffer.from(await fetchedImg.arrayBuffer()).equals(fakeJpeg), true);
+
+  const m = sample();
+  m.items[0].imageHash = imgHash;
+  m.items[0].modifiers = [{ id: 'mod-egg', name: 'Extra Egg', rateCents: 200 }];
+  m.quickNotes = ['Less spicy', 'No onions'];
+  m.staff = [{ userId: 'waiter1', name: 'Alice Waiter', userType: 'Waiter', pinHash }];
+  m.tableStatuses = [{ tableNo: "Chef's 台 10", floor: 'Main', status: 'occupied', openTotalCents: 3500, openKots: 1, elapsedMinutes: 12, operator: 'waiter1' }];
+  assert.equal((await request('/api/pos/menu', m, true, 'PUT')).status, 200);
+
+  assert.equal((await request('/api/waiter/login', { userId: 'waiter1', password: '0000' })).status, 401);
+  const login = await request('/api/waiter/login', { userId: 'waiter1', password: '4321' });
+  assert.equal(login.status, 200);
+  assert.equal(login.data.waiter.name, 'Alice Waiter');
+  const wHeaders = { 'X-Waiter-Token': login.data.token };
+
+  const tables = await request('/api/waiter/tables', undefined, false, 'GET', wHeaders);
+  assert.equal(tables.status, 200);
+  assert.equal(tables.data.tables[0].status, 'occupied');
+  assert.equal(tables.data.tables[0].openTotalCents, 3500);
+
+  // Waiter can place dine-in order for any active table without QR token and without phone
+  const orderBody = {
+    menuVersion: 'fixture-v1',
+    mode: 'dinein',
+    table: "Chef's 台 10",
+    items: [{ id: 'cereal', quantity: 1, modifiers: [{ id: 'mod-egg', quantity: 1 }], note: 'Less spicy' }],
+    customer: { name: '' },
+    notes: 'Serve together'
+  };
+  const placed = await request('/api/orders', orderBody, false, 'POST', { ...wHeaders, 'Idempotency-Key': randomUUID() });
+  assert.equal(placed.status, 201);
+  const receipt = await request(`/api/orders/${placed.data.tracking}`, undefined, false, 'GET');
+  assert.equal(receipt.status, 200);
+  assert.equal(receipt.data.waiterName, 'Alice Waiter');
+  assert.equal(receipt.data.restaurant.name, 'Test Kitchen');
+  assert.equal(receipt.data.quote.lines[0].modifiers[0].name, 'Extra Egg');
+  assert.equal(receipt.data.quote.lines[0].note, 'Less spicy');
+  assert.equal(receipt.data.notes, 'Serve together');
+}));
+
+test('Dynamic localOrigins refresh, preferred local QR origin, and per-client ngrok rate limits', async () => fixture(async ({ request, base }) => {
+  await request('/api/pos/menu', sample(), true, 'PUT');
+  // Update localOrigins dynamically (simulating DHCP / Wi-Fi reconnect)
+  const updatedOrigins = [base, 'http://192.168.10.55:8080', 'http://172.24.0.1:8080'];
+  assert.equal((await request('/api/pos/hosting', { localOrigins: updatedOrigins, publicOrigin: 'https://orders.ngrok-free.app' }, true, 'PUT')).status, 200);
+  // Preferred local origin selection
+  const chosen = await request(`/api/pos/qr-links?scope=local&origin=${encodeURIComponent('http://192.168.10.55:8080')}`, undefined, true, 'GET');
+  assert.equal(chosen.status, 200);
+  assert.ok(chosen.data.links[0].url.startsWith('http://192.168.10.55:8080/'));
+  assert.equal((await request(`/api/pos/qr-links?scope=local&origin=${encodeURIComponent('http://192.168.99.99:8080')}`, undefined, true, 'GET')).status, 400);
+  // New LAN IP is accepted without restarting server
+  const quoteBody = { menuVersion: 'fixture-v1', mode: 'takeaway', items: [{ id: 'tea', quantity: 1 }] };
+  assert.equal((await request('/api/quote', quoteBody, false, 'POST', { Origin: 'http://192.168.10.55:8080' })).status, 200);
+  // Per-client ngrok X-Forwarded-For rate-limit isolation (using http.request so Host header is sent like ngrok)
+  const rawQuote = (xff) => new Promise((resolveReq, rejectReq) => {
+    const u = new URL(base);
+    const payload = JSON.stringify(quoteBody);
+    const r = http.request({ hostname: u.hostname, port: u.port, path: '/api/quote', method: 'POST', headers: { Host: 'orders.ngrok-free.app', Origin: 'https://orders.ngrok-free.app', 'X-Forwarded-For': xff, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } }, res => { res.resume(); res.on('end', () => resolveReq(res.statusCode)); });
+    r.on('error', rejectReq);
+    r.end(payload);
+  });
+  for (let i = 0; i < 60; i++) {
+    assert.equal(await rawQuote('203.0.113.10'), 200);
+  }
+  assert.equal(await rawQuote('203.0.113.10'), 429);
+  assert.equal(await rawQuote('203.0.113.11'), 200);
 }, { managedHosting: true, localOrigins: [] }));

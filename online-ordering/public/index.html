@@ -1,15 +1,276 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183f35"><title>Order from our kitchen</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d5c38">
+  <title>Order from our kitchen</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
 <body>
-  <header><a class="brand" href="/" aria-label="Restaurant menu"><span class="brand-mark">H</span><span id="brand">Our kitchen</span></a><span class="header-note">Freshly prepared. Made for you.</span><button id="cart-link" class="cart-button">Your order <span id="cart-count">0</span></button></header>
-  <main id="menu-page">
-    <section class="hero"><div><span class="eyebrow">GOOD FOOD, YOUR WAY</span><h1>A little hungry?<br><em>You're in the right place.</em></h1><p id="restaurant-address">Browse the menu and order your favourites.</p><div class="status-pill" id="connection">Connecting to the kitchen…</div></div><div class="hero-art" aria-hidden="true"><span class="plate"><span>Made<br>with care.</span></span><span class="leaf leaf-one"></span><span class="leaf leaf-two"></span><span class="art-caption">FROM OUR KITCHEN<br>TO YOUR TABLE</span></div></section>
-    <section class="ordering-tools"><div id="mode-buttons" class="mode-buttons" aria-label="Order type"></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find your favourite dish" aria-label="Search menu"></label></section>
-    <div class="menu-layout"><aside><span class="eyebrow">EXPLORE THE MENU</span><nav id="categories" aria-label="Menu categories"></nav><p class="payment-note">Pay at the restaurant. Your order is confirmed when the restaurant accepts it.</p></aside><section><div class="section-heading"><h2 id="category-heading">The menu</h2><span id="item-count"></span></div><div id="menu-error" class="notice" hidden></div><div id="items" class="items" aria-live="polite"></div></section></div>
-    <footer><strong id="footer-brand">Our kitchen</strong><span>Powered by Hitech Computers</span></footer>
+  <header class="topbar">
+    <a id="brand-link" class="brand" href="/" aria-label="Restaurant menu">
+      <img id="topbar-logo" class="brand-logo" src="/default-logo.svg" alt="Restaurant logo">
+      <span id="brand">Our kitchen</span>
+    </a>
+    <div class="header-actions">
+      <span id="role-badge" class="role-badge" hidden></span>
+      <button id="switch-table-btn" class="ghost-btn" type="button" hidden>Tables</button>
+      <button id="switch-login-btn" class="ghost-btn" type="button" hidden>Staff Login</button>
+      <button id="logout-btn" class="ghost-btn" type="button" hidden>Sign out</button>
+      <button id="cart-link" class="cart-button" type="button" hidden>
+        Basket <span id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 1. LOGIN / WELCOME SCREEN -->
+  <section id="login-page" class="auth-page" hidden>
+    <div class="auth-card">
+      <div class="auth-hero">
+        <div class="auth-logo-wrap">
+          <img id="login-logo" class="auth-logo" src="/default-logo.svg" alt="Company logo">
+        </div>
+        <span class="eyebrow">WELCOME TO</span>
+        <h1 id="login-brand">Our kitchen</h1>
+        <p id="login-address">Freshly prepared food ordered directly to your table or for pick up.</p>
+        <div id="login-connection" class="status-pill">Connecting to the kitchen…</div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-customer" class="auth-tab active" type="button" role="tab" aria-selected="true">Customer</button>
+        <button id="tab-waiter" class="auth-tab" type="button" role="tab" aria-selected="false">Waiter / Staff</button>
+      </div>
+
+      <div id="panel-customer" class="auth-panel">
+        <p id="customer-welcome-note" class="auth-note">Order directly from your phone — no account needed.</p>
+        <label>Your name <span class="optional">(optional)</span>
+          <input id="guest-name" maxlength="150" autocomplete="name" placeholder="e.g. Alex">
+        </label>
+        <button id="enter-customer" class="primary" type="button">Start Ordering</button>
+      </div>
+
+      <form id="panel-waiter" class="auth-panel" hidden>
+        <p class="auth-note">Sign in with your POS Back Office Registration account to manage tables and send orders.</p>
+        <label>Waiter User ID
+          <input id="waiter-userid" maxlength="100" autocomplete="username" placeholder="Enter User ID" required>
+        </label>
+        <label>Password / PIN
+          <input id="waiter-password" type="password" maxlength="50" autocomplete="current-password" placeholder="Enter PIN / password" required>
+        </label>
+        <p id="waiter-login-error" class="notice" hidden></p>
+        <button id="waiter-login-submit" class="primary" type="submit">Sign In as Waiter</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. WAITER TABLE SELECTION SCREEN -->
+  <section id="tables-page" class="tables-page" hidden>
+    <div class="tables-banner">
+      <div class="tables-header">
+        <div class="tables-header-brand">
+          <img id="tables-logo" class="banner-logo" src="/default-logo.svg" alt="Company logo">
+          <div>
+            <span class="eyebrow">WAITER FLOOR VIEW</span>
+            <h1>Select a Table</h1>
+            <p id="waiter-subtitle">Tap any table to take a new order or add items to an open table.</p>
+          </div>
+        </div>
+        <div class="tables-header-actions">
+          <button id="refresh-tables-btn" class="banner-btn" type="button">↻ Refresh</button>
+          <button id="waiter-takeaway-btn" class="banner-btn primary-light" type="button" hidden>Pick Up Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="table-summary" class="table-summary"></div>
+    <div id="floor-tabs" class="floor-tabs" aria-label="Floors"></div>
+    <div id="tables-error" class="notice" hidden></div>
+    <div id="tables-grid" class="tables-grid" aria-live="polite"></div>
+  </section>
+
+  <!-- 3. GRABFOOD-STYLE MENU SCREEN -->
+  <main id="menu-page" hidden>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-brand-row">
+          <img id="hero-logo" class="banner-logo" src="/default-logo.svg" alt="Company logo">
+          <span class="eyebrow">FRESHLY PREPARED · ORDER ONLINE</span>
+        </div>
+        <h1 id="menu-title">What are you craving today?</h1>
+        <p id="restaurant-address">Browse the menu and customize your dishes.</p>
+        <div class="hero-pills">
+          <div class="status-pill" id="connection">Connecting to the kitchen…</div>
+          <div class="context-pill" id="active-context" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ordering-tools">
+      <div id="mode-buttons" class="mode-buttons" aria-label="Order type"></div>
+      <label class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="search" type="search" placeholder="Search dishes or categories…" aria-label="Search menu">
+      </label>
+    </section>
+
+    <div class="menu-layout">
+      <aside>
+        <span class="eyebrow">CATEGORIES</span>
+        <nav id="categories" aria-label="Menu categories"></nav>
+        <p class="payment-note">Pay at the restaurant. Prices include applicable restaurant charges and 10-sen final rounding.</p>
+      </aside>
+      <section>
+        <div class="section-heading">
+          <h2 id="category-heading">All Dishes</h2>
+          <span id="item-count"></span>
+        </div>
+        <div id="menu-error" class="notice" hidden></div>
+        <div id="items" class="items" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <footer>
+      <strong id="footer-brand">Our kitchen</strong>
+      <span>Powered by Hitech Computers</span>
+    </footer>
   </main>
-  <section id="tracking-page" hidden><div class="tracking-card"><span class="eyebrow">YOUR ORDER</span><h1 id="order-reference">Checking your order…</h1><div id="order-status" class="status-pill"></div><p id="order-message"></p><div id="tracking-lines"></div><div id="tracking-total" class="tracking-total"></div><a class="primary button-link" href="/">Back to menu</a></div></section>
-  <dialog id="checkout"><form id="order-form"><div class="dialog-heading"><div><span class="eyebrow">FRESH FROM OUR KITCHEN</span><h2>Your order</h2></div><button type="button" id="close-cart" class="icon-button" aria-label="Close order">×</button></div><div id="cart-lines"></div><div id="empty-cart" class="empty">Something delicious is waiting.<br>Add a dish to get started.</div><div id="checkout-fields" hidden><div id="totals" class="totals"></div><p id="table-note" class="payment-note"></p><label>Your name<input id="customer-name" maxlength="150" autocomplete="name" required></label><label>Contact number<input id="customer-phone" maxlength="50" autocomplete="tel" type="tel"></label><label id="address-label" hidden>Delivery address<textarea id="customer-address" maxlength="250" autocomplete="street-address"></textarea></label><label>A note for the kitchen <span class="optional">(optional)</span><textarea id="notes" maxlength="500" placeholder="Allergies or special requests"></textarea></label><p class="payment-note">Please contact the restaurant directly about severe allergies. Payment is collected by the restaurant.</p><p id="checkout-error" class="notice" hidden></p><button id="submit-order" class="primary" type="submit">Place order</button></div></form></dialog>
+
+  <!-- Floating GrabFood-style Basket Bar -->
+  <div id="floating-basket" class="floating-basket" hidden>
+    <button id="floating-basket-btn" type="button">
+      <span id="floating-basket-count" class="basket-pill">0</span>
+      <span class="basket-label">View Basket</span>
+      <strong id="floating-basket-total">RM 0.00</strong>
+    </button>
+  </div>
+
+  <!-- 4. E-RECEIPT & LIVE ORDER TRACKING SCREEN -->
+  <section id="tracking-page" hidden>
+    <div class="receipt-shell">
+      <div class="receipt-card" id="ereceipt">
+        <div class="receipt-top">
+          <img id="receipt-logo" class="receipt-logo" src="/default-logo.svg" alt="Company logo">
+          <div><span class="receipt-badge">E-RECEIPT</span></div>
+          <h1 id="receipt-restaurant">Restaurant</h1>
+          <p id="receipt-address" class="muted"></p>
+        </div>
+
+        <div class="receipt-status-box">
+          <div class="receipt-status-head">
+            <strong id="order-reference">Checking order…</strong>
+            <span id="order-status" class="status-pill">Pending</span>
+          </div>
+          <p id="order-message" class="receipt-status-msg"></p>
+          <div id="progress-steps" class="progress-steps">
+            <span data-step="Pending">Placed</span>
+            <span data-step="Accepted">Sent to Kitchen</span>
+            <span data-step="Preparing">Preparing</span>
+            <span data-step="Ready">Ready</span>
+            <span data-step="Completed">Served</span>
+          </div>
+        </div>
+
+        <div class="receipt-meta" id="receipt-meta"></div>
+
+        <div class="receipt-divider"></div>
+        <div id="tracking-lines" class="receipt-lines"></div>
+        <div class="receipt-divider"></div>
+        <div id="tracking-summary" class="receipt-summary"></div>
+        <div id="tracking-total" class="tracking-total"></div>
+
+        <p id="receipt-notes" class="receipt-notes" hidden></p>
+        <p class="receipt-footer-note">Payment is settled at the restaurant. Thank you for dining with us!</p>
+      </div>
+
+      <div class="receipt-actions no-print">
+        <button id="print-receipt-btn" class="secondary-btn" type="button">🖨 Print / Save E-Receipt</button>
+        <button id="order-more-btn" class="primary" type="button">Order More Items</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRABFOOD-STYLE ITEM CUSTOMIZATION MODAL -->
+  <dialog id="item-modal" class="item-modal">
+    <form id="item-modal-form" method="dialog">
+      <button type="button" id="close-item-modal" class="modal-close-fab" aria-label="Close dish">×</button>
+      <div id="item-modal-media" class="item-modal-media" hidden>
+        <img id="item-modal-img" alt="">
+      </div>
+      <div class="item-modal-body">
+        <span id="item-modal-category" class="eyebrow"></span>
+        <div class="item-modal-head">
+          <h2 id="item-modal-name"></h2>
+          <strong id="item-modal-price"></strong>
+        </div>
+
+        <div id="item-modal-modifiers-wrap" class="modal-section" hidden>
+          <div class="modal-section-head">
+            <h3>Add-ons &amp; Modifiers</h3>
+            <span class="optional">Optional</span>
+          </div>
+          <div id="item-modal-modifiers" class="modifier-list"></div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-head">
+            <h3>Special Instructions</h3>
+            <span class="optional">Optional</span>
+          </div>
+          <div id="item-quick-notes" class="quick-notes" hidden></div>
+          <textarea id="item-custom-note" maxlength="200" placeholder="e.g. No spicy, less oil, sauce on the side"></textarea>
+        </div>
+      </div>
+
+      <div class="item-modal-footer">
+        <div class="qty-stepper">
+          <button type="button" id="item-qty-minus" aria-label="Decrease quantity">−</button>
+          <span id="item-qty-value">1</span>
+          <button type="button" id="item-qty-plus" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="submit" id="item-add-btn" class="primary">Add to Basket · RM 0.00</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- BASKET / CHECKOUT MODAL -->
+  <dialog id="checkout">
+    <form id="order-form">
+      <div class="dialog-heading">
+        <div>
+          <span class="eyebrow">YOUR BASKET</span>
+          <h2>Review &amp; Place Order</h2>
+        </div>
+        <button type="button" id="close-cart" class="icon-button" aria-label="Close basket">×</button>
+      </div>
+
+      <div id="cart-lines"></div>
+      <div id="empty-cart" class="empty">Your basket is empty.<br>Tap any dish to customize and add it.</div>
+
+      <div id="checkout-fields" hidden>
+        <div id="totals" class="totals"></div>
+        <p id="table-note" class="payment-note"></p>
+        <label id="name-label">Your name
+          <input id="customer-name" maxlength="150" autocomplete="name" required>
+        </label>
+        <label id="phone-label">Contact number
+          <input id="customer-phone" maxlength="50" autocomplete="tel" type="tel">
+        </label>
+        <label id="address-label" hidden>Delivery address
+          <textarea id="customer-address" maxlength="250" autocomplete="street-address"></textarea>
+        </label>
+        <label>Order note for the kitchen <span class="optional">(optional)</span>
+          <textarea id="notes" maxlength="500" placeholder="Allergies, cutlery, or table requests"></textarea>
+        </label>
+        <p class="payment-note">Please inform staff directly about severe allergies. Payment is collected at the restaurant.</p>
+        <p id="checkout-error" class="notice" hidden></p>
+        <button id="refresh-menu-btn" class="secondary-btn full-width-btn" type="button" hidden>↻ Refresh Menu &amp; Recalculate</button>
+        <button id="submit-order" class="primary" type="submit">Place Order</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" role="status" hidden></div>
-</body></html>
+</body>
+</html>

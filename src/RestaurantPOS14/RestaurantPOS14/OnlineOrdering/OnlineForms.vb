@@ -64,13 +64,22 @@ Namespace RestaurantPOS14.OnlineOrdering
                 If grid.SelectedRows.Count = 0 Then Return
                 Dim row = DirectCast(grid.SelectedRows(0).DataBoundItem, DataRowView).Row
                 Dim order = JObject.Parse(CStr(row("Payload"))), lines As New StringBuilder()
-                lines.AppendLine(CStr(order("reference")) & " · " & CStr(order("mode")) & " " & CStr(order("table")))
+                Dim waiterName = CStr(order("waiter")?("name"))
+                lines.AppendLine(CStr(order("reference")) & " · " & CStr(order("mode")) & " " & CStr(order("table")) & If(String.IsNullOrWhiteSpace(waiterName), "", " · Waiter: " & waiterName))
                 lines.AppendLine(CStr(order("customer")("name")) & " · " & CStr(order("customer")("phone")))
                 For Each item As JObject In DirectCast(order("quote")("lines"), JArray)
                     lines.AppendLine(CInt(item("quantity")).ToString() & " × " & CStr(item("name")) & "   RM " & (CDec(item("totalCents")) / 100D).ToString("N2"))
+                    Dim mods = TryCast(item("modifiers"), JArray)
+                    If mods IsNot Nothing Then
+                        For Each m As JObject In mods
+                            lines.AppendLine("   + " & CStr(m("name")) & " ×" & CInt(m("quantity")).ToString())
+                        Next
+                    End If
+                    Dim itemNote = CStr(item("note"))
+                    If Not String.IsNullOrWhiteSpace(itemNote) Then lines.AppendLine("   Note: " & itemNote)
                 Next
-                lines.AppendLine(CStr(order("notes")))
-                lines.AppendLine("POS record: " & Convert.ToString(row("LegacyNumber")) & " · Website status: " & Convert.ToString(row("RemoteStatus")))
+                If Not String.IsNullOrWhiteSpace(CStr(order("notes"))) Then lines.AppendLine("Kitchen note: " & CStr(order("notes")))
+                lines.AppendLine("POS record: " & Convert.ToString(row("LegacyNumber")) & " · Kitchen status: " & Convert.ToString(row("DesiredStatus")) & " · Website: " & Convert.ToString(row("RemoteStatus")))
                 detail.Text = lines.ToString()
             End Sub
         End Sub

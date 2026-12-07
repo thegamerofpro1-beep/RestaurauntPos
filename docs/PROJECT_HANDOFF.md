@@ -9,6 +9,8 @@
 
 ## Purpose
 
+**Latest source snapshot, 7 December 2026:** the user supplied further online-ordering changes before the GitHub push: redesigned website/assets, dish images/modifiers/notes, waiter PIN authentication and table features, e-receipts, improved hosting/address handling, cart lifecycle handling, and `OnlineAutoDispatcher`. `Hosting.AutoSendAndPrintKot` defaults to false; when explicitly enabled, validated incoming orders can create native KOT/take-away records and print kitchen slips automatically. This supersedes the earlier manual-only receiving description for that opt-in mode. Ten website tests and an isolated Online Release/x86 compilation passed for this snapshot. The automatic native dispatch/payment/hardware paths were not executed for the upload check. The file version is still 14.1.5.21; existing installer artifacts were built before these newer source changes and must be rebuilt for distribution. The user explicitly chose public GitHub publication; do not repeat the earlier private/public question.
+
 14.1.5.21 integrates local Wi-Fi and ngrok public hosting into Online's Advanced Settings. Read [LOCAL_NGROK_HOSTING.md](LOCAL_NGROK_HOSTING.md) first. The email is an account label; ngrok still requires the user's protected token. Online setup includes the portable website runtime, supports app-wide receiving/auto-start, and preserves the user data directory across updates. A live public tunnel has not been tested without a user token; synthetic and local SQL tests do not establish destination internet reachability. The older no-hosting/domain decision below describes the standalone deployment; managed ngrok mode now avoids needing separate hosting.
 
 Current release adds Standard and Online editions installed side by side, sharing an existing restaurant database. The user selected an owned internet website with table QR ordering and has no hosting/domain yet. Read [EDITIONS_ONLINE_ORDERING.md](EDITIONS_ONLINE_ORDERING.md) and the server README. Base schema stays 6; Online lazily adds its own inbox table. Customer production databases were not modified by these tests. Remote recovery activation/app launch remain unconfirmed; earlier 14.1.5.19 recovery notes below are historical, not proof of activation.
@@ -27,7 +29,7 @@ A new agent should read this document, `AGENTS.md`, `README.md`, `CHANGELOG.md`,
 - Main solution: `src/RestaurantPOS14/RestaurantPOS14.sln`.
 - Main project: `src/RestaurantPOS14/RestaurantPOS14.vbproj`.
 - Installation directory: `%ProgramFiles(x86)%\Hitech Computers\RestaurantPOS14`.
-- The repository is private because it contains commercial application source and bundled third-party reference assemblies. Do not make it public without a licence review.
+- Repository visibility is public, explicitly selected by the user on 7 December 2026. Public publication does not make workstation credentials, customer databases or private runtime state part of the source project.
 - Machine-specific credentials and runtime state must stay outside Git.
 
 ## User-visible requirements established in the original task
@@ -258,7 +260,7 @@ Most harness executables are generated locally and excluded from Git. Build them
 - Do not alter existing receipt order/layout unless the latest user request explicitly supersedes the current invariants.
 - Do not silently switch a terminal from a physical printer to PDF.
 - Do not log secrets or include connection strings in diagnostics, screenshots, commits or test output.
-- Keep the repository private while third-party DLLs remain tracked.
+- Preserve the user's explicit public repository choice. Do not publish customer databases, credentials, protected secrets or local runtime state.
 - Bump `AssemblyFileVersion`, update `CHANGELOG.md`, rebuild, run risk-proportionate tests, regenerate the installer, verify its SHA-256 and then commit a release change.
 
 ## Machine-specific state intentionally absent from Git
@@ -287,7 +289,7 @@ After cloning and opening the repository, use a prompt similar to:
 - A first-version database upgrade should be tested on a backup/copy before production rollout even though automated migration coverage exists.
 - Crystal report editing requires the compatible 32-bit Crystal runtime and should be visually verified from rendered PDFs plus a physical 80 mm receipt.
 - The recovered application remains a large legacy WinForms codebase with shared form state and some inherited dynamic SQL. The defensive layer reduces risk but does not replace a future staged data-access refactor.
-- Generated installer packages are not hosted in this repository. Build or distribute them separately through an approved private release mechanism.
+- Generated installer packages are not hosted in this repository. Rebuild from the intended source snapshot and distribute separately through an approved release mechanism.
 
 ## Source-of-truth documents
 

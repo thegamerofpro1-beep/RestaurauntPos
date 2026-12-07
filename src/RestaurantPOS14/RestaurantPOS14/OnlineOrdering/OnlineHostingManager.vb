@@ -22,12 +22,19 @@ Namespace RestaurantPOS14.OnlineOrdering
         Private Shared cycleTimer As System.Threading.Timer
         Private Shared initialized As Integer, closing As Boolean
         Private Shared apiKey As String = "", loopback As String = "", instance As String = ""
+        Private Shared runningPort As Integer = 0
         Private Shared localAddresses As String() = {}
         Public Shared Property PublicAddress As String = ""
         Public Shared Property Status As String = "Ordering website stopped"
         Public Shared ReadOnly Property LocalAddress As String
             Get
                 Return localAddresses.FirstOrDefault(Function(value) Not value.Contains("127.0.0.1"))
+            End Get
+        End Property
+        Public Shared ReadOnly Property DetectedLocalAddresses As String()
+            Get
+                Dim lan = localAddresses.Where(Function(value) Not value.Contains("127.0.0.1")).ToArray()
+                Return If(lan.Length > 0, lan, localAddresses.ToArray())
             End Get
         End Property
         Public Shared ReadOnly Property LocalAddressesText As String
@@ -40,16 +47,27 @@ Namespace RestaurantPOS14.OnlineOrdering
                 Return node IsNot Nothing AndAlso node.IsRunning
             End Get
         End Property
+        Private Shared Function AdapterRank(adapter As NetworkInterface, bytes As Byte()) As Integer
+            Dim label = (If(adapter.Name, "") & " " & If(adapter.Description, "")).ToLowerInvariant()
+            Dim isVirtual = label.Contains("vethernet") OrElse label.Contains("virtual") OrElse label.Contains("hyper-v") OrElse label.Contains("wsl") OrElse label.Contains("vmware") OrElse label.Contains("virtualbox") OrElse label.Contains("docker") OrElse label.Contains("vpn") OrElse label.Contains("tailscale") OrElse label.Contains("zerotier") OrElse label.Contains("tap-") OrElse label.Contains("wireguard") OrElse label.Contains("bluetooth") OrElse label.Contains("hamachi")
+            Dim baseRank As Integer = If(isVirtual, 100, If(adapter.NetworkInterfaceType = NetworkInterfaceType.Wireless80211, 0, If(adapter.NetworkInterfaceType = NetworkInterfaceType.Ethernet, 10, 30)))
+            Dim subnetRank As Integer = If(bytes(0) = 192 AndAlso bytes(1) = 168, 0, If(bytes(0) = 10, 1, 2))
+            Return baseRank + subnetRank
+        End Function
         Public Shared Function PrivateAddresses(port As Integer) As String()
-            Dim result As New List(Of String) From {"http://127.0.0.1:" & port.ToString()}
+            Dim candidates As New List(Of Tuple(Of Integer, String))()
             For Each adapter In NetworkInterface.GetAllNetworkInterfaces().Where(Function(item) item.OperationalStatus = OperationalStatus.Up AndAlso item.NetworkInterfaceType <> NetworkInterfaceType.Loopback)
                 For Each unicast In adapter.GetIPProperties().UnicastAddresses
                     Dim address = unicast.Address
                     If address.AddressFamily <> AddressFamily.InterNetwork Then Continue For
                     Dim bytes = address.GetAddressBytes()
-                    If bytes(0) = 10 OrElse (bytes(0) = 192 AndAlso bytes(1) = 168) OrElse (bytes(0) = 172 AndAlso bytes(1) >= 16 AndAlso bytes(1) <= 31) Then result.Add("http://" & address.ToString() & ":" & port.ToString())
+                    If bytes(0) = 10 OrElse (bytes(0) = 192 AndAlso bytes(1) = 168) OrElse (bytes(0) = 172 AndAlso bytes(1) >= 16 AndAlso bytes(1) <= 31) Then
+                        candidates.Add(Tuple.Create(AdapterRank(adapter, bytes), "http://" & address.ToString() & ":" & port.ToString()))
+                    End If
                 Next
             Next
+            Dim result As New List(Of String) From {"http://127.0.0.1:" & port.ToString()}
+            result.AddRange(candidates.OrderBy(Function(c) c.Item1).Select(Function(c) c.Item2))
             Return result.Distinct().Take(30).ToArray()
         End Function
         Private Shared Function FreeLoopbackPort() As Integer
@@ -74,6 +92,16 @@ Namespace RestaurantPOS14.OnlineOrdering
             If port < 1024 OrElse port > 65535 Then Throw New ArgumentOutOfRangeException(NameOf(port))
             Return "version: 3" & vbLf & "agent:" & vbLf & "  web_addr: 127.0.0.1:" & port.ToString() & vbLf & "  console_ui: false" & vbLf & "  remote_management: false" & vbLf & "  log: stdout" & vbLf & "  log_format: json" & vbLf & "  log_level: warn" & vbLf
         End Function
+        Private Shared Function CycleIntervalMs() As Integer
+            Dim hosting = SettingsHost.Current.OnlineOrders.Hosting
+            Return If(hosting IsNot Nothing AndAlso hosting.AutoSendAndPrintKot, 3000, 15000)
+        End Function
+        Public Shared Sub RefreshPollInterval()
+            If cycleTimer IsNot Nothing AndAlso Not closing Then
+                Dim interval = CycleIntervalMs()
+                cycleTimer.Change(Math.Min(500, interval), interval)
+            End If
+        End Sub
         Public Shared Sub InitializeAfterLogin()
             If Not ProductEdition.SupportsOnlineOrdering OrElse Interlocked.Exchange(initialized, 1) <> 0 Then Return
             Task.Run(Async Function()
@@ -127,6 +155,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                         SettingsHost.SecretStore.SetSecret(settings.OnlineOrders.ApiKeySecretKey, apiKey)
                     End If
                     localAddresses = PrivateAddresses(hosting.Port)
+                    runningPort = hosting.Port
                     loopback = "http://127.0.0.1:" & hosting.Port.ToString() : instance = Guid.NewGuid().ToString("N")
                     Dim start = HostStartInfo(executable, """" & script & """")
                     start.EnvironmentVariables("POS_API_KEY") = apiKey
@@ -158,7 +187,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                     End If
                     OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"BaseUrl", loopback}, {"Hosting", New JObject From {{"Enabled", True}, {"PublicEnabled", False}}}}}, {"Features", New JObject From {{"OnlineOrders", True}}}})
                     OnlineOrderSync.Invalidate()
-                    If cycleTimer Is Nothing Then cycleTimer = New System.Threading.Timer(Sub() Cycle(), Nothing, 1000, 15000)
+                    If cycleTimer Is Nothing Then cycleTimer = New System.Threading.Timer(Sub() Cycle(), Nothing, 1000, CycleIntervalMs()) Else RefreshPollInterval()
                 End If
                 If Not publicInternet Then
                     If tunnel IsNot Nothing Then tunnel.Dispose() : tunnel = Nothing
@@ -208,6 +237,18 @@ Namespace RestaurantPOS14.OnlineOrdering
                 If publicInternet Then
                     If tunnel IsNot Nothing Then tunnel.Dispose() : tunnel = Nothing
                     PublicAddress = ""
+                    If IsRunning AndAlso loopback <> "" AndAlso apiKey <> "" Then
+                        Try
+                            Using client As New OnlineClient(loopback, apiKey)
+                                client.Send("api/pos/hosting", New JObject From {{"publicOrigin", ""}}, "PUT").GetAwaiter().GetResult()
+                            End Using
+                        Catch
+                        End Try
+                    End If
+                    Try
+                        OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"Hosting", New JObject From {{"PublicEnabled", False}}}}}})
+                    Catch
+                    End Try
                 End If
                 Status = If(IsRunning, "Local website running. Check Advanced Settings for the public connection.", "Ordering website stopped. Check Advanced Settings.")
                 Throw
@@ -219,6 +260,19 @@ Namespace RestaurantPOS14.OnlineOrdering
             If closing OrElse Not Await Gate.WaitAsync(0).ConfigureAwait(False) Then Return
             Try
                 If Not IsRunning Then Status = "The local website stopped. Restart it in Advanced Settings." : Return
+                If runningPort > 0 Then
+                    Dim refreshed = PrivateAddresses(runningPort)
+                    If Not refreshed.SequenceEqual(localAddresses) Then
+                        localAddresses = refreshed
+                        Try
+                            Using client As New OnlineClient(loopback, apiKey)
+                                Await client.Send("api/pos/hosting", New JObject From {{"localOrigins", New JArray(localAddresses)}}, "PUT").ConfigureAwait(False)
+                            End Using
+                        Catch ex As Exception
+                            Diagnostics.ApplicationDiagnostics.ReportNonFatal("Online local IP refresh", ex)
+                        End Try
+                    End If
+                End If
                 If tunnel IsNot Nothing AndAlso Not tunnel.IsRunning Then
                     PublicAddress = ""
                     Using client As New OnlineClient(loopback, apiKey)
@@ -251,7 +305,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                 End If
                 If node IsNot Nothing Then node.Dispose() : node = Nothing
                 OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"Hosting", New JObject From {{"Enabled", False}, {"PublicEnabled", False}}}}}, {"Features", New JObject From {{"OnlineOrders", False}}}})
-                localAddresses = {} : Status = "Ordering website stopped. Saved orders were retained."
+                localAddresses = {} : runningPort = 0 : Status = "Ordering website stopped. Saved orders were retained."
             Finally
                 Gate.Release()
             End Try

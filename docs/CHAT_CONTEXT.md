@@ -8,6 +8,12 @@ A Windows restaurant POS that upgrades old customer installations safely. There 
 
 Current file version: **14.1.5.21**. Assembly version remains **14.1.5.0** for vendor compatibility. Base SQL schema remains **6**, with a separate optional additive online-inbox table. Target: VB.NET / .NET Framework 4.8 / x86. SQL Server 2008 R2 compatibility remains required. See `BUILD.md` for toolchain and prerequisite details.
 
+## Latest user updates included in the public push
+
+On 7 December 2026 the user explicitly selected **public** GitHub publication and then asked to include their additional working-tree updates. These include the redesigned ordering website and new visual assets, dish images/modifiers/custom notes, waiter authentication/table features, e-receipts, hosting improvements and optional automatic KOT dispatch. The new `Hosting.AutoSendAndPrintKot` setting defaults to false. When enabled, `OnlineAutoDispatcher` writes validated incoming orders into native KOT/take-away records and attempts kitchen printing; the earlier manual-only receiving descriptions below describe the default/baseline workflow, not this new opt-in mode.
+
+Ten website tests and an isolated Online Release/x86 build passed for the upload snapshot. Native automatic dispatch, real payment/printing hardware and a live ngrok tunnel were not exercised during this upload check. The file version remains 14.1.5.21, and the previously generated installer predates these latest source updates. Rebuild before distributing them. The repository is public at the user's explicit request; keep customer data, passwords, tokens and local runtime files out of Git.
+
 ## Requests and corrections that remain binding
 
 - SST is a manually editable percentage beside Service Charge in Back Office settings and applies consistently across billing modes. Show numeric percentages and amounts on receipts.

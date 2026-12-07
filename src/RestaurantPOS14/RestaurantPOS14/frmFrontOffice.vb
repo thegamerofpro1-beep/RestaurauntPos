@@ -478,6 +478,7 @@ Namespace RestaurantPOS14
 
         <System.Diagnostics.DebuggerNonUserCodeAttribute>
         Public Sub New()
+            AddHandler MyBase.Shown, Sub() RestaurantPOS14.OnlineOrdering.OnlineHostingManager.InitializeAfterLogin()
             AddHandler MyBase.Load, AddressOf Me.frmFrontOffice_Load
             Call RestaurantPOS14.frmFrontOffice.__ENCAddToList(Me)
             Me.InitializeComponent()

@@ -3,6 +3,7 @@ Imports System
 Imports System.Net.Http
 Imports System.Net.Http.Headers
 Imports System.Text
+Imports System.Text.RegularExpressions
 Imports System.Threading.Tasks
 Imports Newtonsoft.Json.Linq
 Imports RestaurantPOS14.Configuration
@@ -16,7 +17,7 @@ Namespace RestaurantPOS14.OnlineOrdering
             If Not ProductEdition.SupportsOnlineOrdering Then Throw New InvalidOperationException("Online ordering is unavailable in the Standard edition.")
             Dim uri = RestaurantPOS14.Security.ExternalResourceGuard.RequireHttpUri(address, True)
             If uri.AbsolutePath <> "/" OrElse Not String.IsNullOrEmpty(uri.Query) OrElse Not String.IsNullOrEmpty(uri.UserInfo) Then Throw New ArgumentException("Enter the website address without a path, query or embedded credentials.")
-            If String.IsNullOrWhiteSpace(key) OrElse Not System.Text.RegularExpressions.Regex.IsMatch(key, "^[A-Za-z0-9_-]{32,256}$") Then Throw New ArgumentException("Enter the website's POS connection key.")
+            If String.IsNullOrWhiteSpace(key) OrElse Not Regex.IsMatch(key, "^[A-Za-z0-9_-]{32,256}$") Then Throw New ArgumentException("Enter the website's POS connection key.")
             Origin = uri.GetLeftPart(UriPartial.Authority)
             http = New HttpClient(OrderingHttp.Handler()) With {.BaseAddress = New Uri(Origin & "/"), .Timeout = TimeSpan.FromSeconds(20), .MaxResponseContentBufferSize = 4000000}
             http.DefaultRequestHeaders.Authorization = New AuthenticationHeaderValue("Bearer", key)
@@ -30,6 +31,20 @@ Namespace RestaurantPOS14.OnlineOrdering
                     Dim body = Await response.Content.ReadAsStringAsync().ConfigureAwait(False)
                     If body.Length > 4000000 Then Throw New InvalidOperationException("The online service response is too large.")
                     If Not response.IsSuccessStatusCode Then Throw New InvalidOperationException("The ordering website returned " & CInt(response.StatusCode).ToString() & ". Check the connection, key and website status.")
+                    Return JObject.Parse(body)
+                End Using
+            End Using
+        End Function
+        Public Async Function UploadImage(hash As String, bytes As Byte(), Optional contentType As String = "image/jpeg") As Task(Of JObject)
+            If String.IsNullOrWhiteSpace(hash) OrElse Not Regex.IsMatch(hash, "^[a-f0-9]{64}$") Then Throw New ArgumentException("Invalid image digest.")
+            If bytes Is Nothing OrElse bytes.Length = 0 OrElse bytes.Length > 512000 Then Throw New ArgumentException("Invalid image size.")
+            Using request As New HttpRequestMessage(HttpMethod.Put, "api/pos/images/" & hash)
+                Dim content As New ByteArrayContent(bytes)
+                content.Headers.ContentType = New MediaTypeHeaderValue(contentType)
+                request.Content = content
+                Using response = Await http.SendAsync(request).ConfigureAwait(False)
+                    Dim body = Await response.Content.ReadAsStringAsync().ConfigureAwait(False)
+                    If Not response.IsSuccessStatusCode Then Throw New InvalidOperationException("The ordering website rejected an image upload (" & CInt(response.StatusCode).ToString() & ").")
                     Return JObject.Parse(body)
                 End Using
             End Using

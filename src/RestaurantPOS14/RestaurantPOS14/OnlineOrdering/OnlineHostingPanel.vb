@@ -2,6 +2,7 @@ Option Strict On
 Imports System
 Imports System.Diagnostics
 Imports System.Drawing
+Imports System.Linq
 Imports System.Net.Mail
 Imports System.Threading.Tasks
 Imports System.Windows.Forms
@@ -16,7 +17,9 @@ Namespace RestaurantPOS14.OnlineOrdering
         Private ReadOnly token As New TextBox With {.Width = 510, .Name = "NgrokAuthtoken", .UseSystemPasswordChar = True}
         Private ReadOnly port As New NumericUpDown With {.Minimum = 1024, .Maximum = 65535, .Value = 8080, .Width = 110}
         Private ReadOnly autoStart As New CheckBox With {.Text = "Start automatically after I log in to Online POS", .AutoSize = True}
+        Private ReadOnly autoSendKot As New CheckBox With {.Text = "Immediately send placed orders to POS, print KOT bills, and display table", .AutoSize = True, .Name = "AutoSendAndPrintKot"}
         Private ReadOnly local As New TextBox With {.Width = 510, .Height = 54, .Multiline = True, .ReadOnly = True, .ScrollBars = ScrollBars.Vertical, .Name = "LocalOrderingAddresses"}
+        Private ReadOnly preferredLocal As New ComboBox With {.Width = 510, .DropDownStyle = ComboBoxStyle.DropDownList, .Name = "PreferredLocalAddress"}
         Private ReadOnly internet As New TextBox With {.Width = 510, .ReadOnly = True, .Name = "PublicOrderingAddress"}
         Private ReadOnly status As New Label With {.Width = 510, .Height = 65, .Name = "OrderingHostingStatus"}
         Private ReadOnly actions As New FlowLayoutPanel With {.Width = 530, .Height = 40}
@@ -34,10 +37,11 @@ Namespace RestaurantPOS14.OnlineOrdering
             panel.Controls.Add(account)
             AddField(panel, "ngrok authtoken (stored protected on this PC)", token)
             panel.Controls.Add(New Label With {.Text = "Email alone cannot sign in. Paste the token from ngrok. Free accounts may show a visitor notice and have usage limits.", .Width = 510, .Height = 36})
-            AddField(panel, "Local website port", port) : panel.Controls.Add(autoStart)
+            AddField(panel, "Local website port", port) : panel.Controls.Add(autoStart) : panel.Controls.Add(autoSendKot)
             AddAction("Start local only", False) : AddAction("Start public + local", True) : AddAction("Stop website", Nothing)
             panel.Controls.Add(actions) : panel.Controls.Add(status)
             AddField(panel, "Local addresses — restaurant Wi-Fi", local)
+            AddField(panel, "Selected Wi-Fi address for Open / Copy / Local QR", preferredLocal)
             AddAddressActions(panel, True)
             AddField(panel, "Public address — internet", internet)
             AddAddressActions(panel, False)
@@ -47,8 +51,23 @@ Namespace RestaurantPOS14.OnlineOrdering
                                  Dim settings = SettingsHost.Current.OnlineOrders.Hosting
                                  email.Text = settings.AccountEmail : token.Text = settings.NgrokToken
                                  port.Value = Math.Max(port.Minimum, Math.Min(port.Maximum, settings.Port)) : autoStart.Checked = settings.AutoStart
+                                 autoSendKot.Checked = settings.AutoSendAndPrintKot
+                                 autoSendKot.Enabled = permission()
                                  actions.Enabled = permission() : RefreshState() : timer.Start()
                              End Sub
+            AddHandler autoSendKot.Click, Sub()
+                                              If Not permission() Then
+                                                  autoSendKot.Checked = SettingsHost.Current.OnlineOrders.Hosting.AutoSendAndPrintKot
+                                                  Return
+                                              End If
+                                              Try
+                                                  OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"Hosting", New JObject From {{"AutoSendAndPrintKot", autoSendKot.Checked}}}}}})
+                                                  OnlineHostingManager.RefreshPollInterval()
+                                                  status.Text = If(autoSendKot.Checked, "Auto-send to POS and KOT printing enabled.", "Auto-send disabled. Orders will wait in the Online orders inbox.")
+                                              Catch ex As Exception
+                                                  failure = ex.Message : status.Text = failure
+                                              End Try
+                                          End Sub
             AddHandler timer.Tick, Sub() RefreshState()
         End Sub
         Private Shared Sub AddField(panel As FlowLayoutPanel, caption As String, control As Control)
@@ -56,9 +75,26 @@ Namespace RestaurantPOS14.OnlineOrdering
         End Sub
         Private Sub RefreshState()
             local.Text = OnlineHostingManager.LocalAddressesText : internet.Text = OnlineHostingManager.PublicAddress
+            Dim candidates = OnlineHostingManager.DetectedLocalAddresses
+            Dim existing = preferredLocal.Items.Cast(Of Object)().Select(Function(x) Convert.ToString(x)).ToArray()
+            If Not candidates.SequenceEqual(existing) Then
+                Dim previous = Convert.ToString(preferredLocal.SelectedItem)
+                preferredLocal.Items.Clear()
+                For Each addr In candidates
+                    preferredLocal.Items.Add(addr)
+                Next
+                If Not String.IsNullOrEmpty(previous) AndAlso preferredLocal.Items.Contains(previous) Then
+                    preferredLocal.SelectedItem = previous
+                ElseIf preferredLocal.Items.Count > 0 Then
+                    preferredLocal.SelectedIndex = 0
+                End If
+            End If
             If Not busy Then status.Text = If(failure <> "", failure, OnlineHostingManager.Status)
         End Sub
         Private Sub SavePreferences(publicInternet As Boolean)
+            If OnlineHostingManager.IsRunning AndAlso CInt(port.Value) <> SettingsHost.Current.OnlineOrders.Hosting.Port Then
+                Throw New InvalidOperationException("Stop the website before changing its local port.")
+            End If
             If publicInternet Then
                 Dim address As MailAddress
                 Try
@@ -70,7 +106,7 @@ Namespace RestaurantPOS14.OnlineOrdering
                 If Not System.Text.RegularExpressions.Regex.IsMatch(token.Text.Trim(), "^[A-Za-z0-9_-]{20,512}$") Then Throw New InvalidOperationException("Paste the authtoken from your ngrok dashboard.")
             End If
             If Not String.IsNullOrWhiteSpace(token.Text) Then SettingsHost.SecretStore.SetSecret(SettingsHost.Current.OnlineOrders.Hosting.NgrokTokenSecretKey, token.Text.Trim())
-            OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"Hosting", New JObject From {{"AccountEmail", email.Text.Trim()}, {"Port", CInt(port.Value)}, {"AutoStart", autoStart.Checked}}}}}})
+            OnlineSettingsWriter.Save(New JObject From {{"OnlineOrders", New JObject From {{"Hosting", New JObject From {{"AccountEmail", email.Text.Trim()}, {"Port", CInt(port.Value)}, {"AutoStart", autoStart.Checked}, {"AutoSendAndPrintKot", autoSendKot.Checked}}}}}})
         End Sub
         Private Sub AddAction(caption As String, publicInternet As Boolean?)
             Dim button As New Button With {.Text = caption, .AutoSize = True, .Height = 30}
@@ -102,7 +138,8 @@ Namespace RestaurantPOS14.OnlineOrdering
                 Dim actionName = caption, button As New Button With {.Text = caption, .AutoSize = True}
                 AddHandler button.Click, Async Sub()
                                              Try
-                                                 Dim address = If(localScope, If(OnlineHostingManager.LocalAddress, OnlineHostingManager.LocalAddressesText.Split({Environment.NewLine}, StringSplitOptions.None)(0)), internet.Text)
+                                                 Dim selectedLocal = Convert.ToString(preferredLocal.SelectedItem)
+                                                 Dim address = If(localScope, If(Not String.IsNullOrWhiteSpace(selectedLocal), selectedLocal, If(OnlineHostingManager.LocalAddress, OnlineHostingManager.LocalAddressesText.Split({Environment.NewLine}, StringSplitOptions.None)(0))), internet.Text)
                                                  If Not OnlineHostingManager.IsRunning OrElse String.IsNullOrWhiteSpace(address) Then Throw New InvalidOperationException("Start this website address first.")
                                                  If actionName = "Open" Then
                                                      OpenAddress(address)
@@ -111,7 +148,8 @@ Namespace RestaurantPOS14.OnlineOrdering
                                                  Else
                                                      Dim settings = SettingsHost.Current.OnlineOrders
                                                      Using client As New OnlineClient(settings.BaseUrl, settings.ApiKey)
-                                                         Dim result = Await client.Send("api/pos/qr-links" & If(localScope, "?scope=local", ""), Nothing, "GET")
+                                                         Dim qrPath = If(localScope, "api/pos/qr-links?scope=local&origin=" & Uri.EscapeDataString(address), "api/pos/qr-links")
+                                                         Dim result = Await client.Send(qrPath, Nothing, "GET")
                                                          Using dialog As New OnlineQrForm(DirectCast(result("links"), JArray))
                                                              dialog.ShowDialog(Me)
                                                          End Using
